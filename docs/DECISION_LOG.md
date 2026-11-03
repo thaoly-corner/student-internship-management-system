@@ -26,6 +26,7 @@
 | DEC-08 | OQ-06 | **BA-08 is confirmed.** The Company and Term entities, the term application window (open and close date) and the Open/Closed status set by the Coordinator are adopted. Students see postings of Open terms only. | Project owner ("kêu nó confirm đi") | 2026-11-03 |
 | DEC-09 | OQ-22 (part) | **Completion is evaluated after the period has ended.** A placement can become Completed only once its period has ended (FR-58: planned end date reached, or the Coordinator's override). The four conditions are checked from then on. The trigger mechanism is a proposal: PA-22b in [PROPOSED_ANSWERS.md](PROPOSED_ANSWERS.md). | Project owner ("chắc nên để là đánh giá hoàn thành sau thời gian kết thúc") | 2026-11-03 |
 | DEC-10 | Prompt 2 (art direction) | Visual direction **1, "Hồ sơ thực tập" (the placement dossier)**, with the palette changed **from green to blue**. The direction contract is in `.impeccable/surfaces/frontend-src.md`, and the reference sketch is `.impeccable/mocks/decision/assigned.html` (the green original is kept as `assigned-green.html`). | Project owner ("Chọn 1 nhưng muốn đổi màu xanh lá thành xanh dương") | 2026-11-03 |
+| DEC-11 | Prompt 3 review | A completion cell turns **green** (`#247B50`, the done-tone family) when its condition is met, instead of data blue. Blue stays for actions, focus and the today marker. | Project owner ("Mấy ô status chắc nên chuyển thành xanh lá nếu đã hoàn thành") | 2026-11-03 |
 
 ---
 
@@ -86,5 +87,6 @@ The Vietnamese panel labels are working labels. The final wording is set with `D
 | Date | Change |
 |---|---|
 | 2026-11-03 | Created: DEC-01 … DEC-07. |
+| 2026-11-03 | Added DEC-11 (green completion cells).
 | 2026-11-03 | Added DEC-10 (visual direction).
 | 2026-11-03 | Added DEC-08 and DEC-09. Remaining open questions answered as proposals in PROPOSED_ANSWERS.md (PA-xx), pending team review. |

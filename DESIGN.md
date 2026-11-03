@@ -19,6 +19,7 @@ colors:
   dossier-blue-hover: "#173F74"
   dossier-blue-pressed: "#123360"
   data-blue: "#2A66B0"
+  condition-met: "#247B50"
   focus-ring: "#2A66B0"
   danger: "#B4232A"
   danger-hover: "#951D23"
@@ -172,7 +173,8 @@ The strategy is **restrained, with a tinted world**. A pale blue card-stock fram
 
 ### Primary
 - **Dossier blue** `#1D4F91` (8.1:1 on white) is used for the one primary action per view, the active tab underline, links in identity cells, and the SIMS mark. Its hover is `#173F74` and its pressed state `#123360`.
-- **Data blue** `#2A66B0` (5.8:1 on white) is used for filled completion cells, the "today" marker, selected checkboxes and the focus ring.
+- **Data blue** `#2A66B0` (5.8:1 on white) is used for the "today" marker, selected checkboxes and the focus ring.
+- **Condition met** `#247B50` (5.2:1 on white) is green, matching the *done* tone. It fills a completion cell once its condition is met (DEC-11, project owner).
 
 ### Neutral
 - **Frame card stock** `#EEF2F7` is the application frame: the sidebar and the ground around the sheet.
@@ -274,7 +276,7 @@ The design is flat by default. Depth comes from **tone steps**: frame card stock
 - **Radii** are tight and nested: sheet 16, then panels, the dossier cover and dialogs 10, then controls 6, then pills and checkboxes 4.
 - **The folder tab** is the one non-rectangular shape: the dossier cover's top-left tab, 26px tall with 8px top radii and a square bottom. It joins the cover with no line between them.
 - **Completion cells** are 18×18 squares with a 4px radius and a 2px stroke:
-  - met: filled with data blue;
+  - met: filled with condition-met green `#247B50`, the same family as the *Hoàn thành* status;
   - missing: hollow, with a 45° hatch in danger red and the word beside it;
   - not yet applicable: hollow with a muted stroke.
 - **Icons** come from one outline set at 16px with a 1.5px stroke, in ink-muted. They appear only before labels in the nav, as single affordances (chevron, kebab, close, upload) and as status glyphs. They never sit in tinted squares. The library is chosen in Prompt 4 (architecture); the proposal is Lucide.
