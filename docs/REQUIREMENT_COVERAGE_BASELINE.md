@@ -1,0 +1,268 @@
+# SIMS — Requirement Coverage Baseline
+
+> Phase 0 / Prompt 1 deliverable. Baseline date: 2026-11-03, at commit `56323cd`.
+> This is the starting point of the coverage checklist that CLAUDE.md rule 10 requires. Update it after every module.
+> Tables were generated from the original `source/SIMS-SRS.docx` (§6, §7, §9) and `source/SIMS-UI-Screen-Inventory.docx` (§2, §6). FR text is abridged; the SRS remains authoritative.
+
+## Status legend
+
+| Status | Meaning |
+|---|---|
+| Not started | Nothing exists in the repository. |
+| Partial | Some of the workflow, state, validation, permission or feedback exists. The notes must say what is missing. |
+| Done (mock) | *Not used.* Delivery is full stack (DEC-01). The status is kept only so that any temporary stub can be reported honestly. |
+| Done | Works end-to-end on React + Spring Boot + PostgreSQL, with test evidence linked. |
+| Excluded / Not planned | Out of scope per source (inventory §4, SRS 2.3) unless you approve otherwise. |
+
+Per CLAUDE.md's completion standard, a screen that renders is not "Done". Its workflow, state changes, validation, permissions, feedback and edge cases must work, and test evidence must be linked.
+
+## 1. Baseline totals
+
+| | Total | Not started | Partial | Done (mock) | Done | Excluded / Not planned |
+|---|---|---|---|---|---|---|
+| FR — Must | 57 | 57 | 0 | 0 | 0 | 0 |
+| FR — Should | 19 | 19 | 0 | 0 | 0 | 0 |
+| FR — Could | 4 | 1 (FR-49) | 0 | 0 | 0 | 3 (FR-71, FR-72, FR-73) |
+| Screens — Must | 27 | 27 | 0 | 0 | 0 | 0 |
+| Screens — Should | 4 | 4 | 0 | 0 | 0 | 0 |
+| NFR | 12 | 11 | 1 (NFR-09: no secrets in repo ✅; hashing and session expiry not built) | 0 | 0 | 0 |
+
+The repository contains only a React placeholder page and an empty Spring Boot application (see audit §1). FR-71 is Could with no planned screen, and FR-72 and FR-73 are listed as "not built" in inventory §4. Their status was taken from the source, not decided here.
+
+## 2. Screens (31) — ordered Must first, then by increment
+
+Build order for Must screens: I1 (10) → I2 (10) → I3 (4) → I4 (3). The increment mismatches inside screens are tracked as OQ-10.
+
+| ID | Screen | Tiêu đề (UI) | Roles | FRs | Incr. | Priority | Status |
+|---|---|---|---|---|---|---|---|
+| C-01 | Company Home | Trang chủ doanh nghiệp | Company | FR-68 | I1 | Must | Not started |
+| C-02 | My Postings | Tin thực tập của tôi | Company | FR-11, FR-15 | I1 | Must | Not started |
+| C-03 | Posting Form | Tạo/sửa tin thực tập | Company | FR-09, FR-14 | I1 | Must | Not started |
+| K-01 | Coordinator Home / Overview | Trang chủ điều phối viên | Coordinator | FR-65 | I1 | Must | Not started |
+| K-02 | Postings Review | Duyệt tin thực tập | Coordinator | FR-12 | I1 | Must | Not started |
+| L-01 | Lecturer Home | Trang chủ giảng viên | Lecturer | FR-68 | I1 | Must | Not started |
+| S-01 | Student Home | Trang chủ sinh viên | Student | FR-22, FR-68 | I1 | Must | Not started |
+| S-02 | My Profile | Hồ sơ của tôi | Student | FR-05 | I1 | Must | Not started |
+| X-01 | Login | Đăng nhập | All | FR-01, FR-02 | I1 | Must | Not started |
+| X-02 | Access Denied / Error | Không có quyền truy cập / Lỗi | All | FR-04 | I1 | Must | Not started |
+| C-04 | Interns at My Company | Sinh viên thực tập tại công ty | Company | FR-52 | I2 | Must | Not started |
+| K-03 | Applications List | Danh sách đơn ứng tuyển | Coordinator | FR-24, FR-80 | I2 | Must | Not started |
+| K-04 | Application Decision | Xét duyệt đơn ứng tuyển | Coordinator | FR-25, FR-26 | I2 | Must | Not started |
+| K-05 | Placements List | Danh sách thực tập | Coordinator | FR-62, FR-80 | I2 | Must | Not started |
+| K-06 | Placement Management | Quản lý thực tập | Coordinator | FR-59, FR-32, FR-75, FR-33, FR-56 | I2 | Must | Not started |
+| L-02 | My Students | Sinh viên hướng dẫn | Lecturer | FR-54, FR-74 | I2 | Must | Not started |
+| S-03 | Browse Postings | Danh sách tin thực tập | Student | FR-16, FR-17 | I2 | Must | Not started |
+| S-04 | Posting Detail and Apply | Chi tiết tin và ứng tuyển | Student | FR-18, FR-16 | I2 | Must | Not started |
+| S-05 | My Applications | Đơn ứng tuyển của tôi | Student | FR-22, FR-23 | I2 | Must | Not started |
+| X-04 | Student Profile (read-only) | Hồ sơ sinh viên | Lecturer, Coordinator | FR-08 | I2 | Must | Not started |
+| S-06 | My Internship | Kỳ thực tập của tôi | Student | FR-38, FR-39, FR-77 | I3 | Must | Not started |
+| S-07 | Progress Updates | Báo cáo tiến độ | Student | FR-40, FR-41, FR-42 | I3 | Must | Not started |
+| S-08 | Documents and Final Report | Tài liệu và báo cáo cuối kỳ | Student | FR-45, FR-47, FR-48, FR-49 | I3 | Must | Not started |
+| X-05 | Progress Update Detail and Comments | Chi tiết báo cáo tiến độ và nhận xét | Student, Lecturer, Coordinator | FR-42, FR-43, FR-46 | I3 | Must | Not started |
+| C-05 | Company Evaluation Form | Đánh giá của doanh nghiệp | Company | FR-50, FR-51 | I4 | Must | Not started |
+| L-04 | Lecturer Evaluation Form | Đánh giá của giảng viên | Lecturer | FR-53 | I4 | Must | Not started |
+| X-03 | Internship Trace | Truy vết quá trình thực tập | Student, Lecturer, Coordinator (Company: limited) | FR-64, FR-62, FR-63 | I4 | Must | Not started |
+| K-08 | Term Management | Quản lý kỳ thực tập | Coordinator | FR-79 | I2 | Should | Not started |
+| K-07 | Milestone Template | Mẫu mốc công việc | Coordinator | FR-36 | I3 | Should | Not started |
+| L-03 | Milestone Management | Quản lý mốc công việc | Lecturer | FR-37 | I3 | Should | Not started |
+| S-09 | My Result | Kết quả thực tập | Student | FR-57 | I4 | Should | Not started |
+
+## 2a. Increment delivery schedule (DEC-06 / DEC-07)
+
+The rules are in [DECISION_LOG.md](DECISION_LOG.md):
+- A screen is first built in its inventory increment, with every mapped FR whose increment is ≤ that increment.
+- Each later FR is added in its own SRS increment.
+- No placeholder controls are added.
+- (S), (C) mark Should and Could FRs. Every other FR is Must. "Panel" means a home-screen summary panel under DEC-07.
+
+| Screen | Built in | I1 | I2 | I3 | I4 | Must-complete in |
+|---|---|---|---|---|---|---|
+| X-01 | I1 | FR-01, FR-02 | | | | I1 |
+| X-02 | I1 | FR-04 | | | | I1 |
+| S-01 | I1 | Landing, navigation, FR-68 (S) | FR-22 applications panel; placement-status panel | Next-milestone panel | | I2 |
+| S-02 | I1 | FR-05 (+FR-06, FR-07) | | | | I1 |
+| C-01 | I1 | Landing, navigation, FR-68 (S); postings-by-status panel | Interns panel | | Evaluations-to-submit panel | I1 (core) |
+| C-02 | I1 | FR-11 | FR-15 (S) close | | | I1 |
+| C-03 | I1 | FR-09, FR-14 (S) (+FR-10) | | | | I1 |
+| L-01 | I1 | Landing, navigation, FR-68 (S) | Assigned-students panel | Updates-awaiting-comments panel | Evaluations-to-submit panel | I1 (core) |
+| K-01 | I1 | Landing, navigation; FR-65 (S) pending-postings count | FR-65 pending applications, "Lecturer needed" | FR-65 open cancellation requests | FR-65 needs-attention (FR-65 complete) | I1 (core) |
+| K-02 | I1 | FR-12 | FR-15 (S) close | | | I1 |
+| X-04 | I2 | | FR-08 | | | I2 |
+| S-03 | I2 | | FR-16, FR-17 (S) | | | I2 |
+| S-04 | I2 | | FR-18, FR-16 (+FR-19, FR-20, FR-21 (S)) | | | I2 |
+| S-05 | I2 | | FR-22, FR-23 (S) | | | I2 |
+| C-04 | I2 | | List scoped by FR-31 | | FR-52 evaluation link | I4 |
+| L-02 | I2 | | List scoped by FR-31; link to X-04 | FR-74 (S) filter/sort; link to X-05 | FR-54; completion conditions (FR-62); link to X-03 | I4 |
+| K-03 | I2 | | FR-24, FR-80 (S) | | | I2 |
+| K-04 | I2 | | FR-25, FR-26 (+FR-27, FR-28 (S), FR-29, FR-30) | | | I2 |
+| K-05 | I2 | | Status, "Lecturer needed" flag (FR-75), FR-80 (S) term filter | | Period-ended flag (FR-58), missing conditions (FR-62), attention filter | I4 |
+| K-06 | I2 | | FR-75 assign Lecturer, FR-32 cancel | FR-33 (S) change Lecturer; handle cancellation requests (FR-77) | FR-59 planned end date / period override, FR-56 (S) reopen | I4 |
+| K-08 (Should) | I2 | | FR-79 (S) | | | — |
+| X-05 | I3 | | | FR-42, FR-43, FR-46 | | I3 |
+| S-06 | I3 | | | FR-38, FR-39 (S), FR-77 (S) (+FR-76) | | I3 |
+| S-07 | I3 | | | FR-40, FR-41 (S), FR-42 (+FR-76) | | I3 |
+| S-08 | I3 | | | FR-45 (+FR-44) | FR-47, FR-48, FR-49 (C, needs confirmation, OQ-12) | I4 |
+| L-03 (Should) | I3 | | | FR-37 (S) | | — |
+| K-07 (Should) | I3 | | | FR-36 (S) | | — |
+| X-03 | I4 | | | | FR-64, FR-62, FR-63 | I4 |
+| C-05 | I4 | | | | FR-50, FR-51 | I4 |
+| L-04 | I4 | | | | FR-53 | I4 |
+| S-09 (Should) | I4 | | | | FR-57 (S) | — |
+
+Non-screen FRs by increment (inventory §5, SRS increments):
+- **I1:** FR-03, FR-06, FR-07, FR-10, FR-13, FR-66, FR-67, FR-70 (seed, extended every increment), FR-78
+- **I2:** FR-19, FR-20, FR-21 (S), FR-27, FR-28 (S), FR-29, FR-30, FR-31, FR-69
+- **I3:** FR-34, FR-35, FR-44, FR-76
+- **I4:** FR-55, FR-58, FR-60, FR-61
+- **Could, not planned:** FR-71, FR-72, FR-73
+
+## 3. Functional requirements (80)
+
+Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D demonstration, I inspection) from SRS §6. Screens from inventory §6, where "—" means no own screen: the FR is satisfied by server rules, seed data or cross-screen behaviour, and still has to be implemented.
+
+| FR | Group | Priority | Incr. | Verif. | Screens (inventory §6) | Requirement (SRS v0.3, abridged) | Status | Notes |
+|---|---|---|---|---|---|---|---|---|
+| FR-01 | MUST-01 | Must | I1 | T | X-01 | The system shall authenticate a user by university email and password and open the home screen of the user's role. | Not started |  |
+| FR-02 | MUST-01 | Must | I1 | T | X-01 | The system shall end the session on logout and shall refuse every screen and API call without a valid session. | Not started | Inventory §5 also lists it as having no screen. See RA-D3. |
+| FR-03 | MUST-01 | Must | I1 | T | — (no screen) | The system shall enforce the role permissions of Section 5.2 on the server for every API call, not only by hiding … | Not started | Backend-only (server RBAC). A mock cannot satisfy it. |
+| FR-04 | MUST-01 | Must | I1 | T | X-02 | The system shall show an access-denied message when a user requests a function or record outside his/her role or scope. | Not started |  |
+| FR-05 | MUST-02 | Must | I1 | T | S-02 | A Student shall view and update the own profile: student ID, full name, university email, class, major, contact number … | Not started |  |
+| FR-06 | MUST-02 | Must | I1 | T | — (no screen) | The system shall validate the profile: mandatory fields present, email format valid, student ID and email unique. | Not started |  |
+| FR-07 | MUST-02 | Must | I1 | T | — (no screen) | Profile data shall persist after logout and login. | Not started |  |
+| FR-08 | MUST-02 | Must | I2 | T | X-04 | The Coordinator, and the assigned Lecturer for the own students, shall view a Student profile read-only. | Not started |  |
+| FR-09 | MUST-03 | Must | I1 | T | C-03 | A Company user shall create an internship posting with: company, term, title, description, requirements/skills, … | Not started |  |
+| FR-10 | MUST-03 | Must | I1 | T | — (no screen) | The system shall validate a posting: mandatory fields present; slots at least 1; application deadline on or before the … | Not started |  |
+| FR-11 | MUST-03 | Must | I1 | T | C-02 | A Company user shall see only the postings of the own company and their status. | Not started |  |
+| FR-12 | MUST-03 | Must | I1 | T | K-02 | The Coordinator shall list postings by status and confirm (publish) or reject a Pending posting; a rejection requires a … | Not started |  |
+| FR-13 | MUST-03 | Must | I1 | T | — (no screen) | Only Published postings shall be visible to Students. | Not started |  |
+| FR-14 | SHOULD-05 | Should | I1 | T | C-03 | A Company user shall edit a posting while it is Pending or Rejected; saving a Rejected posting returns it to Pending. | Not started |  |
+| FR-15 | SHOULD-05 | Should | I2 | T | C-02 | A Company user or the Coordinator shall close a Published posting; a Closed posting accepts no new applications. | Not started |  |
+| FR-16 | MUST-04 | Must | I2 | T | S-03, S-04 | A Student shall see a list of Published postings of the Open terms and the detail of each. | Not started |  |
+| FR-17 | SHOULD-01 | Should | I2 | T | S-03 | A Student shall filter/search Published postings by keyword, company or work mode. | Not started |  |
+| FR-18 | MUST-04 | Must | I2 | T | S-04 | A Student shall apply to a Published posting; the application starts with status Pending and records the submission … | Not started |  |
+| FR-19 | MUST-04 | Must | I2 | T | — (no screen) | A Student shall be able to hold several applications in the same term, but at most one application per posting. | Not started | Unclear whether a Withdrawn or Rejected application blocks a new one to the same posting (OQ-18). |
+| FR-20 | MUST-04 | Must | I2 | T | — (no screen) | The system shall refuse an application to a posting that is not Published. | Not started |  |
+| FR-21 | SHOULD-05 | Should | I2 | T | — (no screen) | The system shall refuse an application after the application deadline of the posting or when the application window of … | Not started |  |
+| FR-22 | MUST-04 | Must | I2 | T | S-01, S-05 | A Student shall see the own applications with status, decision date and decision note. | Not started |  |
+| FR-23 | SHOULD-06 | Should | I2 | T | S-05 | A Student shall withdraw an own Pending application; its status becomes Withdrawn and the record is kept. | Not started |  |
+| FR-24 | MUST-05 | Must | I2 | T | K-03 | The Coordinator shall list applications filtered by status, posting and student. | Not started |  |
+| FR-25 | MUST-05 | Must | I2 | T | K-04 | The Coordinator shall approve a Pending application; approval creates a Placement linked to the student, posting, … | Not started |  |
+| FR-26 | MUST-05 | Must | I2 | T | K-04 | The Coordinator shall reject a Pending application with an optional note. | Not started |  |
+| FR-27 | MUST-05 | Must | I2 | T | — (no screen) | The system shall refuse to approve an application when the student already has a valid (not Cancelled) approved … | Not started |  |
+| FR-28 | SHOULD-05 | Should | I2 | T | — (no screen) | The system shall refuse an approval when the number of non-cancelled placements of the posting already equals its … | Not started |  |
+| FR-29 | MUST-05 | Must | I2 | T | — (no screen) | Only the Coordinator shall approve or reject; a Student shall never change the status of an own application except by … | Not started |  |
+| FR-30 | MUST-05 | Must | I2 | T | — (no screen) | The system shall record decision date and decision note, and the deciding user, for each approval or rejection. | Not started |  |
+| FR-31 | MUST-01 | Must | I2 | T | — (no screen) | A Lecturer shall list only the placements assigned to him/her; a Company user only the placements of the own company's … | Not started |  |
+| FR-32 | MUST-14 | Must | I2 | T | K-06 | The Coordinator shall cancel an approved, non-completed placement with a mandatory reason; the system records the … | Not started |  |
+| FR-33 | SHOULD-06 | Should | I3 | T | K-06 | The Coordinator shall change the supervising Lecturer of a placement that already has one. | Not started |  |
+| FR-34 | MUST-06 | Must | I3 | D | — (no screen) | The system shall hold a standard milestone template (title, description, due-date offset in days from placement start), … | Not started |  |
+| FR-35 | MUST-06 | Must | I3 | T | — (no screen) | When a placement is created, the system shall copy the template milestones to it and compute their due dates from the … | Not started | Placement has no start-date field (OQ-15). |
+| FR-36 | SHOULD-07 | Should | I3 | D | K-07 | The Coordinator shall edit the standard milestone template. | Not started |  |
+| FR-37 | SHOULD-07 | Should | I3 | T | L-03 | The assigned Lecturer shall add, edit or remove milestones of a placement. | Not started |  |
+| FR-38 | MUST-06 | Must | I3 | T | S-06 | A Student shall mark a milestone completed and may attach completion evidence (text or file). | Not started |  |
+| FR-39 | SHOULD-03 | Should | I3 | D | S-06 | The system shall show each milestone's due date and status and flag overdue milestones. | Not started |  |
+| FR-40 | MUST-06 | Must | I3 | T | S-07 | A Student shall submit a progress update with reporting date/period, work completed, issues/blockers and next steps … | Not started |  |
+| FR-41 | SHOULD-08 | Should | I3 | T | S-07 | The system shall accept at most one progress update per placement per reporting week; the Student may edit it until the … | Not started | "Reporting week" is not defined (OQ-17). |
+| FR-42 | MUST-06 | Must | I3 | T | X-05, S-07 | The Student (own), the assigned Lecturer and the Coordinator shall see the progress updates of a placement. | Not started |  |
+| FR-43 | MUST-06 | Must | I3 | T | X-05 | The assigned Lecturer shall add comments to a progress update; each comment keeps author, text and date; the Student … | Not started |  |
+| FR-44 | MUST-07 | Must | I3 | T | — (no screen) | The system shall accept attachments only as PDF or DOCX up to 10 MB per file and shall reject other files with a … | Not started |  |
+| FR-45 | MUST-07 | Must | I3 | T | S-08 | A Student shall upload related documents to the own placement with a title. | Not started |  |
+| FR-46 | MUST-07 | Must | I3 | T | X-05 | The assigned Lecturer and the Coordinator shall download the documents and the current final report of placements in … | Not started | Mapped only to X-05. Where documents and the final report are downloaded is unclear (OQ-11). |
+| FR-47 | MUST-07 | Must | I4 | T | S-08 | A Student shall submit the final report file for the own placement; the system records submission date and version … | Not started |  |
+| FR-48 | MUST-07 | Must | I4 | T | S-08 | A Student shall resubmit the final report while the placement is not Completed; the latest version is the current one. | Not started |  |
+| FR-49 | COULD-04 | Could | I4 | D | S-08 | The system shall keep earlier versions of the final report and show them to the Coordinator and the assigned Lecturer. | Not started | Could, but the version list appears in Must screen S-08 (I3). See OQ-12. |
+| FR-50 | MUST-08 | Must | I4 | T | C-05 | A Company user of the placement's company shall create a Draft Company Evaluation with a score per criterion (Appendix … | Not started | DEC-04: decimal scores, optional comments. The criteria list and scale are still a proposal (OI-4). |
+| FR-51 | MUST-08 | Must | I4 | T | C-05 | The Company user shall submit the evaluation; submission requires all criteria scored and makes the evaluation … | Not started |  |
+| FR-52 | MUST-08 | Must | I4 | T | C-04 | Only a Company user of the placement's own company shall evaluate that placement. | Not started |  |
+| FR-53 | MUST-09 | Must | I4 | T | L-04 | The assigned Lecturer shall create, submit and lock a Lecturer Evaluation in the same way (criteria of Appendix A, … | Not started | DEC-04: decimal scores, optional comments. The criteria list and scale are still a proposal (OI-4). |
+| FR-54 | MUST-09 | Must | I4 | T | L-02 | Only the assigned Lecturer shall evaluate the placement. | Not started |  |
+| FR-55 | MUST-08 | Must | I4 | T | — (no screen) | An evaluation shall show its status (Draft or Submitted) and submission date; a Draft is not counted as present. | Not started |  |
+| FR-56 | SHOULD-04 | Should | I4 | T | K-06 | The Coordinator shall reopen a Submitted evaluation to Draft with a reason; the reopening is recorded. | Not started | No field for the reopen reason in the data model (OQ-14). |
+| FR-57 | SHOULD-09 | Should | I4 | D | S-09 | A Student shall see both evaluations (scores and comments) of the own placement after the placement is Completed. | Not started |  |
+| FR-58 | MUST-10 | Must | I4 | T | — (no screen) | The system shall treat the placement period as ended when its planned end date has been reached, unless the Coordinator … | Not started |  |
+| FR-59 | MUST-10 | Must | I4 | T | K-06 | The Coordinator shall change the planned end date of an individual placement and confirm or adjust its period-ended … | Not started | No field for the override reason in the data model (OQ-14). |
+| FR-60 | MUST-10 | Must | I4 | T | — (no screen) | The system shall set a placement to Completed only when (a) the period has ended, (b) a current final report exists, … | Not started |  |
+| FR-61 | MUST-10 | Must | I4 | T | — (no screen) | The completion rule shall not depend on any minimum score or pass/fail result (BR7). | Not started |  |
+| FR-62 | MUST-12 | Must | I4 | T | X-03, K-05 | The system shall show, for a placement, which of the four completion conditions are met and which are missing. | Not started |  |
+| FR-63 | MUST-10 | Must | I4 | D | X-03 | The system shall show the result summary of a Completed placement: Company score, Lecturer score and the overall result … | Not started | Must. DEC-04: the overall result is rounded to the nearest 0.5. Weights (OI-4) and the tie rule are still open. |
+| FR-64 | MUST-12 | Must | I4 | T | X-03 | An authorized user shall open a lifecycle trace of a placement: Student, Applications, Approved Placement, Progress, … | Not started |  |
+| FR-65 | SHOULD-02 | Should | I4 | D | K-01 | The Coordinator shall see an overview of pending postings, pending applications, placements without a Lecturer, open … | Not started | Should. DEC-07: delivered panel by panel on K-01 from I1 to I4; complete in I4. |
+| FR-66 | MUST-11 | Must | I1 | T | — (no screen) | The system shall validate all mandatory input on the server and show a meaningful Vietnamese message; invalid or … | Not started | Server-side validation. A mock can only simulate it. |
+| FR-67 | MUST-11 | Must | I1 | T | — (no screen) | The system shall store all records in the database so that they persist across sessions and server restarts. | Not started | Backend-only (database persistence). A mock cannot satisfy it. |
+| FR-68 | SHOULD-03 | Should | I1 | D | S-01, C-01, L-01 | The system shall show status labels and confirmation messages after save, submit, approve and reject. | Not started | Should. DEC-07: the Must core of the home screens is the landing page plus navigation (FR-01, NFR-12); the summary panels are Should. |
+| FR-69 | MUST-11 | Must | I2 | T | — (no screen) | The system shall record the acting user and time for approvals, rejections, overrides, reopenings and submissions. | Not started | No audit entity in the data model (OQ-14). |
+| FR-70 | MUST-13 | Must | I1 | D | — (no screen) | A seed script shall create repeatable demo and test data: one Open term and one Closed term, users of the four roles, a … | Not started | No seed mechanism exists yet (no migration or seed tool). |
+| FR-71 | COULD-01 | Could | I4 | D | — (no screen) | The system shall send simulated email notifications for key events (A13). | Not planned (Could) | Could. No notification screen (inventory §4). Not scheduled. |
+| FR-72 | COULD-02 | Could | I4 | D | — (no screen) | The Coordinator shall import users or students from a CSV file through a screen. | Excluded (screen not built) | Could. CSV import screen is listed as not built (inventory §4); seed script instead. |
+| FR-73 | COULD-03 | Could | I4 | D | — (no screen) | The system shall show dashboard charts and overdue alerts. | Excluded (screen not built) | Could. Dashboard charts not built (inventory §4, SRS 2.3). |
+| FR-74 | SHOULD-03 | Should | I3 | D | L-02 | A Lecturer shall filter and sort the list of assigned placements by class, status and overdue milestones (no charts). | Not started |  |
+| FR-75 | MUST-14 | Must | I2 | T | K-06 | The Coordinator shall assign the supervising Lecturer to a placement, at approval or afterwards; a placement without a … | Not started |  |
+| FR-76 | MUST-14 | Must | I3 | T | — (no screen) | The system shall refuse progress updates and milestone completion for a placement that has no supervising Lecturer, … | Not started |  |
+| FR-77 | SHOULD-06 | Should | I3 | T | S-06 | A Student shall send a request to cancel an approved placement, with a reason; the request is listed for the … | Not started |  |
+| FR-78 | MUST-15 | Must | I1 | T | — (no screen) | Every posting belongs to a term and every placement takes the term of its posting; the rule of BR2 is applied per term, … | Not started |  |
+| FR-79 | SHOULD-10 | Should | I2 | T | K-08 | The Coordinator shall create and edit terms (name, start and end date, application window) and set a term to Open or … | Not started |  |
+| FR-80 | SHOULD-10 | Should | I2 | D | K-03, K-05 | Lists of postings, applications and placements shall be filterable by term so that data of earlier terms can be looked … | Not started |  |
+
+## 4. Non-functional requirements (12)
+
+| NFR | Topic | Measurable target (SRS §7) | Status | Notes |
+|---|---|---|---|---|
+| NFR-01 | Access control | 100% of access-control tests pass; 0 successful unauthorized access | Not started | Backend-only. Spring Security is not yet a dependency. |
+| NFR-02 | Validation | 100% of validation cases rejected with a Vietnamese message; nothing saved | Not started | Server-side. |
+| NFR-03 | Persistence | 100% of persistence tests pass (logout/login, server restart) | Not started | Backend-only. |
+| NFR-04 | Integrity | Two simultaneous approvals for one student and term: exactly one succeeds | Not started | Needs a DB constraint; a mock cannot meet it. |
+| NFR-05 | Upload limits | Exactly 10 MB accepted; 10 MB + 1 byte and other types rejected | Not started | BA-03 assumption. |
+| NFR-06 | Response time | 95% of loads and calls ≤ 2 s on the demo machine | Not started | Team target. |
+| NFR-07 | Compatibility | All Must scenarios pass in Chrome and Edge at 1366×768 | Not started | Team target. |
+| NFR-08 | Language | 100% of UI labels and messages in Vietnamese; no language switch | Not started | `index.html` is currently `lang="en"` with English text. `PRODUCT.md` conflicts (audit §5.1). |
+| NFR-09 | Security basics | Salted hash; 0 secrets found by scan; 30-min idle expiry | Partial | No secrets in repo today ✅. Hashing and expiry not built. |
+| NFR-10 | Auditability | 100% of listed actions carry user and timestamp | Not started | No audit storage in the data model (OQ-14). |
+| NFR-11 | Runnability | Clean checkout → running and seeded in ≤ 30 min (checked by a non-author) | Not started | Locally there is no Maven or mvnw (OQ-23). |
+| NFR-12 | Navigation | Each Must function reachable within 3 clicks from role home | Not started | Team target. |
+
+## 5. Acceptance criteria (13) → FRs (SRS §9.1)
+
+Each AC is satisfied only when all of its FRs are Done.
+
+| AC | FRs | Status |
+|---|---|---|
+| AC1 | FR-05, FR-06, FR-07, FR-67, FR-70 | Not started |
+| AC2 | FR-09, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-20, FR-70, FR-79 | Not started |
+| AC3 | FR-16, FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-70 | Not started |
+| AC4 | FR-24, FR-25, FR-26, FR-28, FR-30, FR-33, FR-65, FR-70, FR-75 | Not started |
+| AC5 | FR-27, FR-32, FR-70, FR-77, FR-78 | Not started |
+| AC6 | FR-34, FR-35, FR-36, FR-37, FR-38, FR-39, FR-40, FR-41, FR-42, FR-43, FR-45, FR-46, FR-70, FR-74, FR-76 | Not started |
+| AC7 | FR-46, FR-47, FR-48, FR-49, FR-70 | Not started |
+| AC8 | FR-50, FR-51, FR-52, FR-55, FR-56, FR-70 | Not started |
+| AC9 | FR-53, FR-54, FR-55, FR-56, FR-70 | Not started |
+| AC10 | FR-55, FR-57, FR-58, FR-59, FR-60, FR-61, FR-62, FR-63, FR-65, FR-70 | Not started |
+| AC11 | FR-01, FR-02, FR-03, FR-04, FR-11, FR-29, FR-31, FR-42, FR-52, FR-54, FR-70 | Not started |
+| AC12 | FR-06, FR-10, FR-21, FR-27, FR-40, FR-44, FR-51, FR-53, FR-66, FR-68, FR-70, FR-76 | Not started |
+| AC13 | FR-08, FR-22, FR-30, FR-32, FR-62, FR-64, FR-69, FR-70, FR-80 | Not started |
+
+Several ACs include Should FRs (e.g. AC2 ← FR-14, FR-15, FR-79; AC4 ← FR-28, FR-33, FR-65). An AC cannot be shown as fully met while only Must FRs are built. Prompt 4 should decide whether these are reported per FR.
+
+## 6. Business rules (9) → FRs (SRS §9.2)
+
+| BR | FRs | Status |
+|---|---|---|
+| BR1 | FR-18, FR-19 | Not started |
+| BR2 | FR-27, FR-78 | Not started |
+| BR3 | FR-03, FR-29 | Not started |
+| BR4 | FR-09, FR-12, FR-13 | Not started |
+| BR5 | FR-38, FR-40 | Not started |
+| BR6 | FR-47, FR-55, FR-58, FR-60, FR-62 | Not started |
+| BR7 | FR-61 | Not started |
+| BR8 | FR-75, FR-76 | Not started |
+| BR9 | FR-23, FR-32, FR-77 | Not started |
+
+## 7. Explicitly excluded (do not build without approval)
+
+These come from inventory §4 and SRS §2.3: notification screen; CSV import screen; user administration and registration; change or reset password; dashboard charts, attendance and percentage progress; language switch or bilingual UI; transfer between terms; Excel/PDF export; one-time evaluation email link; system administrator role, read access log and backup tooling; integration with university systems; mobile layout.
+
+## 8. Change log
+
+| Date | Change | By |
+|---|---|---|
+| 2026-11-03 | Baseline created from SRS v0.3 and Inventory v0.3; nothing implemented. | Claude (Prompt 1 audit) |
+| 2026-11-03 | Added §2a increment schedule (DEC-06, DEC-07); FR notes updated for DEC-04 and DEC-07. Delivery is full stack (DEC-01), so the "Done (mock)" status is not used. | Claude (post-review) |
