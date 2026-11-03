@@ -39,6 +39,7 @@
 | PA-31 | OQ-31 — posting visibility to Students | **S-03** lists all Published postings of Open terms (FR-16). Postings past their deadline are shown with Apply **disabled** and the message "Đã hết hạn ứng tuyển". From **S-05**, a Student can always open a read-only view of a posting they applied to, even after it is Closed. | FR-13, FR-16, FR-21 | |
 | PA-32 | OQ-32 — Lecturer pool and capacity | Any Lecturer account is eligible for any placement, and there is **no capacity limit**. | FR-75 (silent) | |
 | PA-33 | (Raised in Prompt 3, K-07) Do edits to the milestone template affect existing placements? | **No.** Template edits apply only to placements approved after the save. Existing placements keep their copied milestones, which the Lecturer may tailor (FR-37). | FR-35 (milestones are copied at creation) | |
+| PA-34 | (Raised in Prompt 4) How is the posting field "location/work mode" stored so that FR-17 (S) can filter by work mode? | Split it into `location` (free text) and `work_mode`, one of Tại văn phòng, Từ xa or Kết hợp. C-03 shows them as two fields; S-03 filters by `work_mode`. | SRS §3 posting fields, FR-17 | |
 
 ## Review history
 
@@ -46,3 +47,4 @@
 |---|---|
 | 2026-11-03 | Created by Claude at the project owner's request. Awaiting team review. |
 | 2026-11-03 | PA-33 added during the design-system phase. |
+| 2026-11-03 | PA-34 added during the architecture phase. |
