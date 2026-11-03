@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>K-06 · Hồ sơ thực tập</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#EEF2EF;--stock:#E2EBE5;--stock-2:#D3E0D8;--sheet:#fff;--ink:#16201C;--muted:#55625C;--rule:#E4E9E6;--border:#DCE3DF;--act:#1F4D40;--data:#2F7A63;--neg:#B4232A;--neg-bg:#FBECEC}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:var(--ground);font:14px/20px "Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);display:grid;grid-template-columns:232px 1fr}
+.num{font-variant-numeric:tabular-nums}
+nav{padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
+.mark{width:28px;height:24px;background:var(--act);border-radius:3px 8px 3px 3px;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.brand b{font-size:15px;display:block;line-height:18px}.brand span{font-size:12px;color:var(--muted)}
+.term{margin:0 4px 16px;padding:8px 10px;background:var(--sheet);border:1px solid var(--border);border-radius:8px;font-size:13px}
+.term small{display:block;color:var(--muted);font-size:12px}
+nav a{display:flex;justify-content:space-between;padding:7px 10px;border-radius:6px;color:#33403A;text-decoration:none}
+nav a.on{background:var(--stock-2);color:var(--ink);font-weight:500}
+nav a em{font-style:normal;font-size:12px;color:var(--ink);background:var(--sheet);border-radius:10px;padding:0 7px}
+.me{margin-top:auto;padding:10px;font-size:13px}.me small{display:block;color:var(--muted);font-size:12px}
+main{margin:8px 8px 8px 0;background:var(--sheet);border:1px solid var(--border);border-radius:12px;padding:20px 28px;display:grid;grid-template-columns:1fr 316px;gap:24px;grid-template-rows:auto 1fr;overflow:hidden}
+.crumb{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.left{display:flex;flex-direction:column;gap:20px;min-width:0}
+.cover{position:relative;background:var(--stock);border-radius:0 10px 10px 10px;padding:18px 22px 20px;margin-top:22px}
+.tab{position:absolute;top:-26px;left:0;height:26px;padding:4px 14px 0;background:var(--stock);border-radius:8px 8px 0 0;font-size:12px;color:#33403A}
+.cover h1{font-size:24px;line-height:30px;font-weight:600}
+.who{color:var(--muted);margin-top:2px}
+.facts{display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:12px 24px;margin-top:16px}
+.facts dt{font-size:12px;color:var(--muted)}.facts dd{font-weight:500}
+.pill{display:inline-block;font-size:12px;line-height:20px;padding:2px 10px;border-radius:4px;font-weight:500}
+.p-warn{background:#FFF4DB;color:#7A4B00}
+.cond{margin-top:18px;background:var(--sheet);border-radius:8px;padding:12px 14px}
+.cond h2{font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.cond h2 span{font-weight:400;color:var(--muted)}
+.cells{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.cell{display:flex;gap:10px;align-items:flex-start}
+.box{flex:none;width:18px;height:18px;border-radius:4px;border:2px solid var(--data);margin-top:1px}
+.box.f{background:var(--data)}
+.box.h{background:repeating-linear-gradient(135deg,transparent 0 3px,#E9C9CB 3px 5px);border-color:var(--neg)}
+.cell b{display:block;font-weight:500}.cell small{color:var(--muted);font-size:12px;line-height:16px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--rule)}
+.tabs a{padding:8px 0;color:var(--muted);text-decoration:none}
+.tabs a.on{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px 0 var(--act)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;font-size:12px;color:var(--muted);text-align:left;padding:6px 8px 6px 0}
+td{padding:10px 8px 10px 0;border-top:1px solid var(--rule);vertical-align:top}
+td.w{white-space:nowrap}td .s{display:block;color:var(--muted);font-size:12px}
+aside{display:flex;flex-direction:column;gap:14px}
+.panel{border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.panel h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--rule)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row small{display:block;color:var(--muted);font-size:12px}
+.btn{flex:none;height:32px;padding:0 12px;border-radius:6px;border:1px solid #C9D2CD;background:#fff;font:500 13px "Be Vietnam Pro";color:var(--ink)}
+.btn.p{background:var(--act);border-color:var(--act);color:#fff}
+.need{background:var(--neg-bg);border-radius:8px;padding:12px 14px;font-size:13px;color:#6E1A1E}
+.danger{border:1px solid #E3B7B9;color:var(--neg);background:#fff;height:32px;border-radius:6px;font:500 13px "Be Vietnam Pro";width:100%}
+</style></head><body>
+<nav>
+ <div class="brand"><div class="mark">S</div><div><b>SIMS</b><span>Quản lý thực tập</span></div></div>
+ <div class="term">HK1 2026–2027<small>Kỳ đang mở · nhận đơn đến 15/07</small></div>
+ <a href="#">Tổng quan</a>
+ <a href="#">Duyệt tin thực tập <em class="num">3</em></a>
+ <a href="#">Đơn ứng tuyển <em class="num">12</em></a>
+ <a href="#" class="on">Danh sách thực tập</a>
+ <a href="#">Mẫu mốc công việc</a>
+ <a href="#">Kỳ thực tập</a>
+ <div class="me">ThS. Phạm Thu Hà<small>Điều phối viên · Đăng xuất</small></div>
+</nav>
+<main>
+ <div class="crumb">Danh sách thực tập / Cần chú ý / TT-2026-0147</div>
+ <section class="left">
+  <div class="cover">
+   <div class="tab">Hồ sơ thực tập · TT-2026-0147</div>
+   <h1>Trần Thị Bảo Ngọc</h1>
+   <p class="who">MSSV 2212345 · Lớp MT22KH03 · Khoa học Máy tính</p>
+   <dl class="facts">
+    <div><dt>Doanh nghiệp</dt><dd>Công ty TNHH Công nghệ Lá Me</dd></div>
+    <div><dt>Vị trí</dt><dd>Thực tập sinh Phát triển Backend (Java)</dd></div>
+    <div><dt>Trạng thái</dt><dd><span class="pill p-warn">Đang thực tập · đã hết đợt</span></dd></div>
+    <div><dt>Giảng viên hướng dẫn</dt><dd>TS. Lê Hoàng Phúc</dd></div>
+    <div><dt>Thời gian</dt><dd class="num">03/08/2026 – 31/10/2026</dd></div>
+    <div><dt>Kỳ thực tập</dt><dd>HK1 2026–2027</dd></div>
+   </dl>
+   <div class="cond">
+    <h2>Điều kiện hoàn thành <span class="num">3/4 đã có · tự hoàn thành khi đủ 4</span></h2>
+    <div class="cells">
+     <div class="cell"><i class="box f"></i><div><b>Đã kết thúc đợt</b><small class="num">Theo ngày dự kiến 31/10/2026</small></div></div>
+     <div class="cell"><i class="box f"></i><div><b>Báo cáo cuối kỳ</b><small class="num">Phiên bản 2 · nộp 29/10/2026</small></div></div>
+     <div class="cell"><i class="box f"></i><div><b>Đánh giá doanh nghiệp</b><small class="num">Đã nộp 30/10/2026</small></div></div>
+     <div class="cell"><i class="box h"></i><div><b>Đánh giá giảng viên</b><small class="num">Bản nháp · lưu 01/11/2026, chưa tính</small></div></div>
+    </div>
+   </div>
+  </div>
+  <div class="tabs"><a href="#" class="on">Tiến độ <span class="num">12</span></a><a href="#">Mốc công việc <span class="num">5/5</span></a><a href="#">Tài liệu và báo cáo</a><a href="#">Đánh giá</a><a href="#">Lịch sử thao tác</a></div>
+  <table>
+   <tr><th>Tuần báo cáo</th><th>Công việc đã làm</th><th>Vướng mắc</th><th>Nhận xét giảng viên</th></tr>
+   <tr><td class="w num">26/10 – 01/11<span class="s">Tuần 13</span></td><td>Hoàn thiện API thanh toán, viết tài liệu bàn giao</td><td>Không có</td><td>Chưa có nhận xét</td></tr>
+   <tr><td class="w num">19/10 – 25/10<span class="s">Tuần 12</span></td><td>Kiểm thử tích hợp module đơn hàng</td><td>Môi trường staging chậm</td><td>TS. Lê Hoàng Phúc · 27/10</td></tr>
+   <tr><td class="w num">12/10 – 18/10<span class="s">Tuần 11</span></td><td>Viết unit test cho dịch vụ kho</td><td>Không có</td><td>TS. Lê Hoàng Phúc · 20/10</td></tr>
+  </table>
+ </section>
+ <aside>
+  <div class="need">Hết đợt nhưng chưa hoàn thành: thiếu <b>đánh giá của giảng viên</b> (đang là bản nháp).</div>
+  <div class="panel"><h3>Thao tác của điều phối viên</h3>
+   <div class="row"><div>Giảng viên hướng dẫn<small>TS. Lê Hoàng Phúc · từ 25/07/2026</small></div><button class="btn">Đổi</button></div>
+   <div class="row"><div>Ngày kết thúc dự kiến<small class="num">31/10/2026 · theo tin thực tập</small></div><button class="btn">Đổi ngày</button></div>
+   <div class="row"><div>Trạng thái kết thúc đợt<small>Đã kết thúc · chưa điều chỉnh</small></div><button class="btn">Điều chỉnh</button></div>
+   <div class="row"><div>Đánh giá doanh nghiệp<small class="num">Đã nộp 30/10/2026</small></div><button class="btn">Mở lại</button></div>
+  </div>
+  <div class="panel"><h3>Yêu cầu hủy</h3><p style="color:var(--muted);font-size:13px">Sinh viên chưa gửi yêu cầu hủy nào.</p></div>
+  <button class="danger">Hủy thực tập…</button>
+ </aside>
+</main>
+</body></html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>K-06 · Phiếu và con dấu</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#F3F4F6;--stock:#FFFFFF;--navy:#1B2F5B;--seal:#C8102E;--ink:#111827;--muted:#4B5563;--rule:#E5E7EB;--border:#E1E4EA}
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:var(--ground);font:14px/20px "Barlow",system-ui,sans-serif;color:var(--ink);display:grid;grid-template-columns:228px 1fr}
+.num{font-variant-numeric:tabular-nums}
+nav{padding:20px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 16px}
+.mark{width:28px;height:28px;border-radius:50%;border:2px solid var(--seal);color:var(--seal);display:grid;place-items:center;font:700 12px "Barlow Semi Condensed"}
+.brand b{display:block;font-size:16px;color:var(--navy)}.brand span{font-size:12px;color:var(--muted)}
+.term{margin:0 4px 14px;padding:0 6px;font-size:13px}.term small{display:block;color:var(--muted);font-size:12px}
+nav a{display:flex;justify-content:space-between;padding:7px 10px;border-radius:6px;color:#374151;text-decoration:none}
+nav a.on{background:#E3E6EC;color:var(--ink);font-weight:500}
+nav a em{font-style:normal;font-size:12px}
+.me{margin-top:auto;padding:10px;font-size:13px}.me small{display:block;color:var(--muted);font-size:12px}
+main{margin:8px 8px 8px 0;background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.strip{background:var(--navy);color:#fff;padding:16px 28px;display:flex;justify-content:space-between;align-items:flex-end}
+.strip .crumb{font-size:13px;color:#C9D3E8}
+.strip h1{font:600 24px/30px "Barlow Semi Condensed"}
+.strip p{color:#DCE3F1}
+.strip .st{font-size:13px;color:#fff;border:1px solid #5B6E96;border-radius:4px;padding:4px 12px}
+.body{padding:20px 28px;display:flex;flex-direction:column;gap:20px}
+.book{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.cp{position:relative;padding:0 0 14px;border-left:2px dashed #CBD2DD;min-height:148px;background:var(--stock)}
+.cp:first-child{border-left:0}
+.cp h2{font:600 13px/18px "Barlow Semi Condensed";background:#EEF1F6;color:var(--navy);padding:8px 12px}
+.cp p{padding:8px 12px 0;font-size:13px;color:var(--muted)}
+.cp.cur{background:#FFFBEB}.cp.cur h2{background:var(--navy);color:#fff}
+.cp.stub{background:repeating-linear-gradient(0deg,#fff 0 9px,#F6F7F9 9px 10px)}
+.stamp{position:absolute;left:12px;bottom:12px;transform:rotate(-5deg);border:2px solid var(--seal);border-radius:4px;color:var(--seal);padding:4px 10px;font:700 13px/16px "Barlow Semi Condensed"}
+.stamp small{display:block;font:500 11px/14px "Barlow";color:var(--seal)}
+.cols{display:grid;grid-template-columns:1fr 330px;gap:24px}
+.panel{border:1px solid var(--border);border-radius:6px;padding:16px 18px}
+.panel h2{font:600 16px "Barlow Semi Condensed";color:var(--navy);margin-bottom:10px}
+.crit{display:grid;grid-template-columns:1fr 90px;padding:7px 0;border-top:1px solid var(--rule)}
+.crit:first-of-type{border-top:0}.crit span:last-child{text-align:right}
+.note{margin-top:12px;font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--rule);font-size:13px}
+.row:first-of-type{border-top:0}.row small{display:block;color:var(--muted);font-size:12px}
+.btn{height:32px;padding:0 12px;border:1px solid #C7CDD8;border-radius:6px;background:#fff;font:500 13px "Barlow";color:var(--ink)}
+.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hist{font-size:13px}.hist div{display:grid;grid-template-columns:120px 1fr;padding:6px 0;border-top:1px solid var(--rule)}
+.hist div:first-of-type{border-top:0}.hist span:first-child{color:var(--muted)}
+</style></head><body>
+<nav>
+ <div class="brand"><div class="mark">SIMS</div><div><b>SIMS</b><span>Quản lý thực tập</span></div></div>
+ <div class="term">HK1 2026–2027<small>Đang mở</small></div>
+ <a href="#">Tổng quan</a><a href="#">Duyệt tin thực tập <em class="num">3</em></a><a href="#">Đơn ứng tuyển <em class="num">12</em></a>
+ <a href="#" class="on">Danh sách thực tập</a><a href="#">Mẫu mốc công việc</a><a href="#">Kỳ thực tập</a>
+ <div class="me">ThS. Phạm Thu Hà<small>Điều phối viên</small></div>
+</nav>
+<main>
+ <div class="strip"><div><p class="crumb">Danh sách thực tập / TT-2026-0147</p><h1>Trần Thị Bảo Ngọc</h1><p>2212345 · MT22KH03 · Công ty TNHH Công nghệ Lá Me · Thực tập sinh Backend (Java)</p></div><span class="st">Đang thực tập · đã hết đợt 31/10/2026</span></div>
+ <div class="body">
+  <div class="book">
+   <div class="cp"><h2>Đơn ứng tuyển</h2><p class="num">Nộp 12/07/2026</p><div class="stamp">ĐÃ DUYỆT<small class="num">25/07/2026 · P.T.Hà</small></div></div>
+   <div class="cp"><h2>Phân công giảng viên</h2><p>TS. Lê Hoàng Phúc</p><div class="stamp">ĐÃ PHÂN CÔNG<small class="num">25/07/2026 · P.T.Hà</small></div></div>
+   <div class="cp"><h2>Tiến độ</h2><p class="num">12 báo cáo · 11 nhận xét<br>Mốc công việc 5/5</p></div>
+   <div class="cp"><h2>Báo cáo cuối kỳ</h2><p class="num">Phiên bản 2</p><div class="stamp">ĐÃ NỘP<small class="num">29/10/2026</small></div></div>
+   <div class="cp"><h2>Đánh giá doanh nghiệp</h2><p>Nguyễn Văn Tài</p><div class="stamp">ĐÃ NỘP<small class="num">30/10/2026</small></div></div>
+   <div class="cp cur"><h2>Đánh giá giảng viên</h2><p class="num">Bản nháp · lưu 01/11/2026<br>Chưa tính vào hoàn thành</p></div>
+   <div class="cp stub"><h2>Hoàn thành</h2><p>Tự đóng dấu khi đủ 4 điều kiện</p></div>
+  </div>
+  <div class="cols">
+   <div class="panel"><h2>Phiếu đang mở: Đánh giá của giảng viên</h2>
+    <div class="crit"><span>Tiến độ và hoàn thành mốc công việc</span><span class="num">8,5</span></div>
+    <div class="crit"><span>Chất lượng báo cáo tiến độ và báo cáo cuối kỳ</span><span class="num">8,0</span></div>
+    <div class="crit"><span>Thái độ làm việc trong quá trình thực tập</span><span class="num">—</span></div>
+    <div class="crit"><span>Mức độ đạt mục tiêu học tập</span><span class="num">—</span></div>
+    <p class="note">Giảng viên cần chấm đủ 4 tiêu chí để nộp. Tiêu chí theo đề xuất Phụ lục A, chưa chốt.</p>
+   </div>
+   <div class="panel"><h2>Thao tác của điều phối viên</h2>
+    <div class="row"><div>Giảng viên hướng dẫn<small>TS. Lê Hoàng Phúc</small></div><button class="btn">Đổi</button></div>
+    <div class="row"><div>Ngày kết thúc dự kiến<small class="num">31/10/2026</small></div><button class="btn">Đổi ngày</button></div>
+    <div class="row"><div>Trạng thái kết thúc đợt<small>Đã kết thúc</small></div><button class="btn">Điều chỉnh</button></div>
+    <div class="row"><div>Đánh giá doanh nghiệp<small>Đã nộp</small></div><button class="btn">Mở lại</button></div>
+    <div class="row"><div>Hủy thực tập<small>Đóng dấu ĐÃ HỦY kèm lý do</small></div><button class="btn" style="color:#C8102E">Hủy…</button></div>
+   </div>
+  </div>
+ </div>
+</main>
+</body></html>
