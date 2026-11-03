@@ -42,7 +42,7 @@ Scores never decide completion (BR6, BR7).
 
 ## Operating Context
 
-- Several terms (kỳ thực tập) exist. Each term has an application window and an Open or Closed status. Earlier terms stay readable, and placements cannot be transferred between terms. The Term entity and its status are a *BA addition (BA-08)*.
+- Several terms (kỳ thực tập) exist. Each term has an application window and an Open or Closed status. Earlier terms stay readable, and placements cannot be transferred between terms. The Term entity and its status were a BA addition (BA-08), confirmed by the project owner on 2026-11-03 (DEC-08).
 - A Lecturer can be assigned at approval or later. Until one is assigned, the placement is flagged "Lecturer needed", and progress updates and milestone completion are refused (BR8).
 - A Student may withdraw a Pending application (Should) and may request cancellation of a placement. Only the Coordinator cancels a placement, and must give a reason.
 - The demo runs locally from the repository, with seed data. The target environment is the latest Chrome and Edge at 1366×768. No mobile layout is required.
@@ -72,6 +72,7 @@ Scores never decide completion (BR6, BR7).
   - transfer between terms;
   - mobile layout;
   - a language switch.
+- **Working assumptions:** `docs/PROPOSED_ANSWERS.md` (PA-xx) holds proposed answers pending team review. Cite the PA ID when relying on one.
 - **Open (do not design around invented answers):** see `docs/OPEN_QUESTIONS.md`. Examples: other Pending applications after an approval (BA-13), the placement start date, the reporting-week definition, and where audit reasons are stored.
 
 ## Brand Commitments

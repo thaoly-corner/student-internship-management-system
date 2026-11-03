@@ -64,6 +64,7 @@
   - Still open: the criteria list, the scale and the weights (OI-4).
 - Completion requires all four: (1) period ended, (2) current final report exists, (3) Submitted Company Evaluation exists, (4) Submitted Lecturer Evaluation exists.
 - Completion does not depend on minimum score or pass/fail.
+- DEC-09 (project owner, 2026-11-03): completion is evaluated only after the period has ended. The trigger mechanism is proposed in PA-22b (`docs/PROPOSED_ANSWERS.md`).
 - Period is ended on/after planned end date unless Coordinator override is present. Coordinator may change planned end date or confirm/adjust period-ended status with a reason; change is per placement only.
 
 ## Security, persistence and audit
@@ -80,6 +81,6 @@
 - BA-05: evaluation Draft → Submitted and Coordinator reopen is a team assumption/Should.
 - BA-06: period_ended and planned_end_date interpretation is a BA interpretation requiring confirmation.
 - BA-07: evaluation criteria are team proposals; weights are not fixed.
-- BA-08: Company and Term entities and Open/Closed term behavior are BA additions requiring confirmation in the SRS.
+- BA-08: Company and Term entities and Open/Closed term behavior. **Confirmed by the project owner on 2026-11-03 (DEC-08).**
 - BA-13: handling of other Pending applications after one is approved is a BA default (OI-8), not confirmed.
 - OI-4: Company/Lecturer evaluation criteria and result weights remain a team proposal. Appendix A suggests 50% Company mean + 50% Lecturer mean, but weights need confirmation.
