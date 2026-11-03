@@ -29,6 +29,42 @@
         ],
         "createdAt": "2026-11-03T14:57:03.413Z",
         "reason": "Claude: coupon heads bleed to the coupon-book edge by design (signature move); sketch only"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-11-03T15:28:51.342Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-11-03T15:28:51.580Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-ticket-wallet.html"
+        ],
+        "createdAt": "2026-11-03T15:28:51.851Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-11-03T15:28:52.143Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
       }
     ]
   }
