@@ -23,6 +23,8 @@
 | DEC-05 | OQ-24 (part) | Work is committed on a new branch created from `dev` and pushed when finished. Branch: `chore/SIMS-00-requirements-baseline`. **`SIMS-00` is a placeholder** following the existing `chore/SIMS-00-test-ci` branch. Replace it with the real Jira ID when one is assigned. | Project owner (branch name: Claude) | 2026-11-03 |
 | DEC-06 | OQ-10 | **Increment rule**, delivered incrementally per FR. See below. | Delegated | 2026-11-03 |
 | DEC-07 | OQ-09 | **Home screens**: the Must core plus Should summary panels. See below. | Delegated | 2026-11-03 |
+| DEC-08 | OQ-06 | **BA-08 is confirmed.** The Company and Term entities, the term application window (open and close date) and the Open/Closed status set by the Coordinator are adopted. Students see postings of Open terms only. | Project owner ("kêu nó confirm đi") | 2026-11-03 |
+| DEC-09 | OQ-22 (part) | **Completion is evaluated after the period has ended.** A placement can become Completed only once its period has ended (FR-58: planned end date reached, or the Coordinator's override). The four conditions are checked from then on. The trigger mechanism is a proposal: PA-22b in [PROPOSED_ANSWERS.md](PROPOSED_ANSWERS.md). | Project owner ("chắc nên để là đánh giá hoàn thành sau thời gian kết thúc") | 2026-11-03 |
 
 ---
 
@@ -83,3 +85,4 @@ The Vietnamese panel labels are working labels. The final wording is set with `D
 | Date | Change |
 |---|---|
 | 2026-11-03 | Created: DEC-01 … DEC-07. |
+| 2026-11-03 | Added DEC-08 and DEC-09. Remaining open questions answered as proposals in PROPOSED_ANSWERS.md (PA-xx), pending team review. |

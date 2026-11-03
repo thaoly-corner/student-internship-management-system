@@ -10,6 +10,7 @@ Read these files before implementation:
 - `requirements/06-traceability-and-qa.md`
 - `docs/DESIGN-BRIEF.md`
 - `docs/DECISION_LOG.md` (answered open questions and delegated decisions; SIMS-SRS v0.3 takes precedence over derived documents)
+- `docs/PROPOSED_ANSWERS.md` (working assumptions PA-xx, pending team review; cite the PA ID, never present them as confirmed)
 
 The original source documents are SIMS-SRS v0.3 (draft) and SIMS-UI-Screen-Inventory v0.3 (draft). If a derived file conflicts with an original source, stop and report the conflict; do not silently choose one.
 
