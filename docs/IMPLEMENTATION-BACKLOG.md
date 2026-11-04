@@ -1,6 +1,6 @@
 # SIMS — Implementation Backlog
 
-> Prompt 4 deliverable, 2026-11-03. **Status: PROPOSED, awaiting approval** together with [ARCHITECTURE.md](ARCHITECTURE.md).
+> Prompt 4 deliverable, 2026-11-03. **Status: APPROVED** with [ARCHITECTURE.md](ARCHITECTURE.md) on 2026-11-04 (DEC-12).
 >
 > **How to use it:**
 > - **One module per Prompt 5 run.** Run them in order; a module is finished only when its "Done when" checks pass and their test evidence is linked in [REQUIREMENT_COVERAGE_BASELINE.md](REQUIREMENT_COVERAGE_BASELINE.md).

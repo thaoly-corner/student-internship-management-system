@@ -27,6 +27,9 @@
 | DEC-09 | OQ-22 (part) | **Completion is evaluated after the period has ended.** A placement can become Completed only once its period has ended (FR-58: planned end date reached, or the Coordinator's override). The four conditions are checked from then on. The trigger mechanism is a proposal: PA-22b in [PROPOSED_ANSWERS.md](PROPOSED_ANSWERS.md). | Project owner ("chắc nên để là đánh giá hoàn thành sau thời gian kết thúc") | 2026-11-03 |
 | DEC-10 | Prompt 2 (art direction) | Visual direction **1, "Hồ sơ thực tập" (the placement dossier)**, with the palette changed **from green to blue**. The direction contract is in `.impeccable/surfaces/frontend-src.md`, and the reference sketch is `.impeccable/mocks/decision/assigned.html` (the green original is kept as `assigned-green.html`). | Project owner ("Chọn 1 nhưng muốn đổi màu xanh lá thành xanh dương") | 2026-11-03 |
 | DEC-11 | Prompt 3 review | A completion cell turns **green** (`#247B50`, the done-tone family) when its condition is met, instead of data blue. Blue stays for actions, focus and the today marker. | Project owner ("Mấy ô status chắc nên chuyển thành xanh lá nếu đã hoàn thành") | 2026-11-03 |
+| DEC-12 | Prompt 4 (architecture) A1–A9 | **Architecture approved** (`docs/ARCHITECTURE.md`). A1: keep JavaScript (JSX) with JSDoc where useful, with no TypeScript migration. A2: the listed dependencies. A3: server session cookie with CSRF and a 30-minute idle timeout. A5: Testcontainers integration tests. A7: append-only audit log. A8: split posting `location` and `work_mode` (PA-34 accepted). A9: FR-35 milestone copy in M08 (I2), and FR-34 template data in M03 (I1). | Project owner | 2026-11-04 |
+| DEC-13 | A4 file storage | **Provisionally approved:** local disk for file contents, PostgreSQL for metadata, because the current scope is local development and demo. To be re-evaluated by the team if real deployment is required. | Project owner | 2026-11-04 |
+| DEC-14 | A6 demo packaging | **The official demo is two processes:** React/Vite and Spring Boot run separately, with local PostgreSQL or Docker Compose. A single JAR is an optional enhancement, done only if time allows. | Project owner | 2026-11-04 |
 
 ---
 
@@ -87,6 +90,7 @@ The Vietnamese panel labels are working labels. The final wording is set with `D
 | Date | Change |
 |---|---|
 | 2026-11-03 | Created: DEC-01 … DEC-07. |
+| 2026-11-04 | Added DEC-12 to DEC-14 (architecture approval).
 | 2026-11-03 | Added DEC-11 (green completion cells).
 | 2026-11-03 | Added DEC-10 (visual direction).
 | 2026-11-03 | Added DEC-08 and DEC-09. Remaining open questions answered as proposals in PROPOSED_ANSWERS.md (PA-xx), pending team review. |
