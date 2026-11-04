@@ -1,6 +1,6 @@
 # SIMS — Architecture
 
-> Prompt 4 deliverable, 2026-11-03. **Status: PROPOSED, awaiting approval.** No code is written until it is approved.
+> Prompt 4 deliverable, 2026-11-03. **Status: APPROVED** by the project owner on 2026-11-04 (DEC-12 to DEC-14). A4 (file storage) is provisional, and A6 (demo) is fixed as two processes, with the single JAR optional.
 >
 > **Inputs:**
 > - SIMS-SRS v0.3 (takes precedence);
@@ -400,7 +400,7 @@ Each module ships backend, API, frontend and tests together, and completes befor
 3. Seed the database: `./mvnw spring-boot:run -Dspring-boot.run.profiles=seed`. This resets and loads the demo data.
 4. Start the backend: `./mvnw spring-boot:run`.
 5. Start the frontend: `npm ci` then `npm run dev`. Vite proxies `/api` to `:8080`, so the browser sees one origin and cookies and CSRF work.
-6. Optional single-port demo: `npm run build` copies `dist/` into `backend/src/main/resources/static` through a Maven profile (§13 A6).
+6. *Optional enhancement, only if time allows (DEC-14):* a single-port demo, where `npm run build` copies `dist/` into `backend/src/main/resources/static` through a Maven profile. The official demo is the two-process run above.
 
 The README and README.vi pair is updated after approval (PA-24).
 
@@ -410,7 +410,7 @@ The README and README.vi pair is updated after approval (PA-24).
 - **FR-49 (Could),** downloading earlier final-report versions, is only built with your approval. The schema already keeps every version, so the cost is UI work only.
 - **HTTPS and backups** are deployment recommendations, not in scope (BA-12).
 
-## 13. Decisions needing your approval
+## 13. Decisions (approved 2026-11-04: DEC-12, DEC-13 provisional for A4, DEC-14 for A6)
 
 | ID | Decision | Recommendation | Alternative |
 |---|---|---|---|
