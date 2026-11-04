@@ -1,0 +1,59 @@
+/* Design tokens, copied by hand from the DESIGN.md frontmatter (single source of truth). */
+:root {
+  --frame-cardstock: #EEF2F7;
+  --sheet: #FFFFFF;
+  --cover-cardstock: #E1E9F3;
+  --cover-cardstock-deep: #D0DCEC;
+  --raised: #F6F8FB;
+  --edge: #D9E0EA;
+  --rule: #E8EDF3;
+  --control-edge: #C6D0DD;
+  --field-edge: #7A8699;
+  --ink: #141B26;
+  --ink-muted: #526075;
+  --ink-disabled: #5E6B80;
+  --surface-disabled: #F1F4F8;
+  --dossier-blue: #1D4F91;
+  --dossier-blue-hover: #173F74;
+  --dossier-blue-pressed: #123360;
+  --data-blue: #2A66B0;
+  --condition-met: #247B50;
+  --focus-ring: #2A66B0;
+  --danger: #B4232A;
+  --danger-hover: #951D23;
+  --danger-edge: #E3B7B9;
+
+  --tone-waiting-bg: #FFF4DB;  --tone-waiting-ink: #5B3A00;
+  --tone-active-bg: #E4ECF8;   --tone-active-ink: #1E3A6E;
+  --tone-done-bg: #E3F5E8;     --tone-done-ink: #14532D;
+  --tone-negative-bg: #FDECEC; --tone-negative-ink: #831C1E;
+  --tone-ended-bg: #EEF0F3;    --tone-ended-ink: #374151;
+
+  --font: "Be Vietnam Pro", system-ui, sans-serif;
+  --fs-title: 24px;   --lh-title: 32px;
+  --fs-section: 16px; --lh-section: 24px;
+  --fs-figure: 20px;  --lh-figure: 28px;
+  --fs-body: 14px;    --lh-body: 22px;
+  --fs-meta: 12px;    --lh-meta: 18px;
+
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-sheet: 16px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  --sidebar-width: 232px;
+  --sheet-inset: 8px;
+  --control-height: 32px;
+  --button-height: 36px;
+  --field-height: 40px;
+
+  --shadow-float: 0 8px 24px rgba(20, 27, 38, 0.12);
+  --scrim: rgba(20, 27, 38, 0.40);
+}

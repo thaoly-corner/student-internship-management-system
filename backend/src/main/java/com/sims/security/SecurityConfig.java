@@ -1,0 +1,114 @@
+package com.sims.security;
+
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Server-side authentication and the role gate (FR-01 to FR-04, NFR-01, NFR-09; DEC-12 A3).
+ * Default deny: every endpoint not listed here is refused, 401 for anonymous callers and 403 for signed-in users.
+ * Later modules add their endpoints explicitly with their role rules.
+ */
+@Configuration
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    public static final String API = "/api/v1";
+
+    @Bean
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET) // not in the seed profile
+    SecurityFilterChain securityFilterChain(HttpSecurity http, ProblemSecurityHandlers handlers,
+            SecurityContextRepository contextRepository, CookieCsrfTokenRepository csrfRepository) throws Exception {
+        http
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(csrfRepository)
+                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+            .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
+            .securityContext(context -> context.securityContextRepository(contextRepository))
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .sessionFixation(fixation -> fixation.changeSessionId()))
+            .formLogin(form -> form.disable())
+            .httpBasic(basic -> basic.disable())
+            .logout(logout -> logout
+                .logoutUrl(API + "/auth/logout")
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("SIMS_SESSION")
+                .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint(handlers.entryPoint())
+                .accessDeniedHandler(handlers.accessDenied()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, API + "/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, API + "/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, API + "/auth/me").authenticated()
+                .requestMatchers("/error").permitAll()
+                .anyRequest().denyAll());
+        return http.build();
+    }
+
+    /** BCrypt is salted per hash (NFR-09). Strength 12 per ARCHITECTURE.md 4.1. */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(SimsUserDetailsService userDetails, PasswordEncoder encoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetails);
+        provider.setPasswordEncoder(encoder);
+        return new ProviderManager(provider);
+    }
+
+    @Bean
+    SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    /** The SPA reads XSRF-TOKEN and echoes it in X-XSRF-TOKEN on every mutating request. */
+    @Bean
+    CookieCsrfTokenRepository csrfTokenRepository() {
+        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        repository.setCookieCustomizer(cookie -> cookie.sameSite("Lax").path("/"));
+        return repository;
+    }
+
+    /** Forces the deferred CSRF token to load so the cookie is written on every response. */
+    static final class CsrfCookieFilter extends OncePerRequestFilter {
+        @Override
+        protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+            if (token != null) {
+                token.getToken();
+            }
+            chain.doFilter(request, response);
+        }
+    }
+}

@@ -1,0 +1,16 @@
+.notice {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: flex-start;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-control);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.icon { flex: none; margin-top: 3px; }
+.body { min-width: 0; }
+
+.success { background: var(--tone-done-bg); color: var(--tone-done-ink); }
+.info { background: var(--tone-active-bg); color: var(--tone-active-ink); }
+.warning { background: var(--tone-waiting-bg); color: var(--tone-waiting-ink); }
+.error { background: var(--tone-negative-bg); color: var(--tone-negative-ink); }

@@ -32,3 +32,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local file storage and test artifacts
+data/
+frontend/playwright-report/
+frontend/test-results/
+.taste-skill/

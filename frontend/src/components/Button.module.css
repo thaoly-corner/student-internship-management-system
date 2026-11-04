@@ -1,0 +1,55 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: var(--control-height);
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: 500 var(--fs-body) / var(--lh-body) var(--font);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+  white-space: nowrap;
+}
+
+.block { width: 100%; }
+
+.primary {
+  height: var(--button-height);
+  padding: 0 var(--space-lg);
+  background: var(--dossier-blue);
+  color: var(--sheet);
+}
+.primary:hover:not(:disabled) { background: var(--dossier-blue-hover); }
+.primary:active:not(:disabled) { background: var(--dossier-blue-pressed); }
+
+.secondary {
+  background: var(--sheet);
+  border-color: var(--control-edge);
+  color: var(--ink);
+}
+.secondary:hover:not(:disabled) { background: var(--raised); border-color: var(--field-edge); }
+
+.tertiary {
+  padding: 0 var(--space-xs);
+  background: transparent;
+  color: var(--dossier-blue);
+}
+.tertiary:hover:not(:disabled) { color: var(--dossier-blue-hover); text-decoration: underline; text-underline-offset: 3px; }
+
+.danger {
+  background: var(--sheet);
+  border-color: var(--danger-edge);
+  color: var(--danger);
+}
+.danger:hover:not(:disabled) { color: var(--danger-hover); border-color: var(--danger); }
+
+/* Disabled keeps a readable label (DESIGN.md: ink-disabled on surface-disabled, at least 4.5:1). */
+.button:disabled {
+  background: var(--surface-disabled);
+  border-color: var(--surface-disabled);
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+.button[aria-busy="true"] { cursor: progress; }

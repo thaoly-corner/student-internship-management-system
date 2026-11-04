@@ -1,0 +1,4 @@
+.header { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-xl); }
+.title { font: 600 var(--fs-title) / var(--lh-title) var(--font); letter-spacing: -0.01em; }
+.subline { margin-top: 2px; color: var(--ink-muted); }
+.actions { display: flex; gap: var(--space-sm); flex: none; }
