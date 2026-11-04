@@ -47,7 +47,7 @@ backend/
     seed/     SeedRunner (profile "seed")
   src/main/resources/
     application.properties, application-dev.properties, application-seed.properties
-    db/migration/V1__baseline.sql …   (Flyway)
+    db/migration/V1__app_user.sql …   (Flyway; one migration per module, added with the module that owns the tables)
     messages_vi.properties             (every user-facing error message)
   src/test/java/com/sims/…              unit, web (MockMvc), integration (Testcontainers)
 frontend/

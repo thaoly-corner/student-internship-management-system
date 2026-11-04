@@ -35,11 +35,12 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
+      # Integration tests use Testcontainers PostgreSQL 16 (DEC-12 A5); GitHub's ubuntu runners provide Docker.
       - name: Test and package backend
-        run: mvn --batch-mode --no-transfer-progress verify
+        run: ./mvnw --batch-mode --no-transfer-progress verify
 
   frontend:
-    name: Frontend build
+    name: Frontend lint, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -60,6 +61,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Lint frontend
+        run: npm run lint
+
+      - name: Test frontend
+        run: npm test
 
       - name: Build frontend
         run: npm run build

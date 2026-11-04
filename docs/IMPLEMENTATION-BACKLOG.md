@@ -42,6 +42,14 @@
 - **Depends on:** —
 
 ### M02 · Authentication, session, RBAC, X-01, X-02
+
+> **Status: DONE (2026-11-05).** Evidence is in REQUIREMENT_COVERAGE_BASELINE (FR-01 to FR-04).
+> - **Built first, out of order:** M02 was requested before M00 and M01, so it built only the parts of them that login needs.
+>   - From **M00:** the Maven wrapper; the Security, Flyway and Testcontainers dependencies; the `ProblemDetail` error contract with `messages.properties`; the `Clock` bean; the `app_user` migration; CI using `./mvnw`.
+>   - From **M01:** the router, React Query, tokens and fonts, the string catalogue, the `http.js` wrapper, and `AppShell`, `Button`, `TextField`, `Notice`, `ErrorSummary` and `PageHeader`.
+> - **Still open in M00:** `audit_log`, the restart-persistence test, gitleaks.
+> - **Still open in M01:** the remaining base components and the component gallery.
+> - **Deviation:** the schema is built **one migration per module** (`V1__app_user.sql` …) instead of a single all-tables baseline. Tables appear with the module that owns them.
 - **Scope:**
   - **Authentication:** login, logout and `me`; BCrypt; 30-minute idle timeout; session fixation protection.
   - **Authorization:** `AccessPolicy` scaffolding; the RBAC test harness (role × endpoint matrix).

@@ -1,0 +1,24 @@
+import { House } from 'lucide-react'
+import { vi } from '../strings/vi.js'
+
+// Role sections and their sidebar destinations (PAGE-LAYOUTS §2). Only screens that are built are listed
+// (DEC-06: no placeholder destinations). Later modules add their items here.
+export const ROLE_HOME = {
+  STUDENT: '/sv',
+  COMPANY: '/dn',
+  LECTURER: '/gv',
+  COORDINATOR: '/dpv',
+}
+
+export const ROLE_NAV = {
+  STUDENT: [{ to: '/sv', label: vi.nav.home, icon: House, end: true }],
+  COMPANY: [{ to: '/dn', label: vi.nav.home, icon: House, end: true }],
+  LECTURER: [{ to: '/gv', label: vi.nav.home, icon: House, end: true }],
+  COORDINATOR: [{ to: '/dpv', label: vi.nav.overview, icon: House, end: true }],
+}
+
+/** The role whose section owns a path, or null for shared or public paths. */
+export function roleForPath(pathname) {
+  const entry = Object.entries(ROLE_HOME).find(([, home]) => pathname === home || pathname.startsWith(`${home}/`))
+  return entry ? entry[0] : null
+}

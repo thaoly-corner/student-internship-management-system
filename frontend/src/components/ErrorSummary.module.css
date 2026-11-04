@@ -1,0 +1,11 @@
+.summary {
+  padding: var(--space-md) var(--space-lg);
+  background: var(--tone-negative-bg);
+  color: var(--tone-negative-ink);
+  border-radius: var(--radius-control);
+}
+.summary:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+.title { display: flex; gap: var(--space-sm); font-weight: 500; }
+.icon { flex: none; margin-top: 3px; }
+.list { margin-top: var(--space-xs); padding-left: calc(16px + var(--space-sm)); list-style: disc; }
+.list a { color: var(--tone-negative-ink); }
