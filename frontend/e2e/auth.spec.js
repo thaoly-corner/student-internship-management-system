@@ -79,7 +79,7 @@ test('FR-03/FR-04 · another role’s screen shows X-02 and its API is refused b
   await expectNoSeriousA11yIssues(page)
   await page.screenshot({ path: `test-results/x02-403-${info.project.name}.png` })
 
-  const denied = await page.request.get('/api/v1/postings')
+  const denied = await page.request.get('/api/v1/postings/counts') // Company and Coordinator only
   expect(denied.status()).toBe(403)
   expect((await denied.json()).title).toBe('Không có quyền truy cập')
 })

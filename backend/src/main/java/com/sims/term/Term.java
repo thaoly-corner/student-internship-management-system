@@ -107,6 +107,15 @@ public class Term {
         return status;
     }
 
+    /** Term status transitions (SRS section 4: Open ↔ Closed). The K-08 API and its audit arrive with M10. */
+    public void close() {
+        status = TermStatus.CLOSED;
+    }
+
+    public void open() {
+        status = TermStatus.OPEN;
+    }
+
     public boolean isOpen() {
         return status == TermStatus.OPEN;
     }

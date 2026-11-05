@@ -125,6 +125,23 @@
 - **Depends on:** M03
 
 ### M05 · Postings: company create, edit and list; coordinator review (C-02, C-03, K-02)
+
+> **Status: DONE (2026-11-05).**
+> - **Data:** V5 `posting`, with DB CHECKs for FR-10 and for a rejection needing its reason.
+> - **API:** `/api/v1/postings` list, counts, detail, create, update, publish and reject, scoped per role on the server.
+>   - Company: its own company only. Student: Published postings of Open terms only. Lecturer: no access.
+>   - Refusals: a closed term is refused (PA-19); optimistic version checks; review-queue info for the Coordinator.
+> - **Audit:** submitted, resubmitted, published and rejected postings are recorded.
+> - **Screens:**
+>   - C-02 with status tabs and counts;
+>   - a read-only Company posting view;
+>   - the C-03 create/edit form, with an unsaved-changes guard;
+>   - the K-02 queue list (search plus tabs) and the K-02 review page (confirm dialogs, reason required, QueueNext);
+>   - a sidebar count badge for Pending postings.
+> - **Seed:** postings in every review status go through `PostingService`, so they leave real audit rows.
+> - **Session:** `/auth/me` now includes `companyId` and `companyName`.
+> - **Deviation:** `audit_log.actor_id` no longer has a foreign key (V5). An append-only trail must outlive the rows it names.
+> - **Deferred, per DEC-06:** Closed postings and FR-15 "Đóng tin" (M10); the FR-80 term filter on K-02 (M10).
 - **Scope:**
   - **Model:** the posting entity and its transitions; `location` and `work_mode` (PA-34).
   - **Company endpoints:** create (Pending), edit while Pending or Rejected (a Rejected posting returns to Pending), and list its own postings.

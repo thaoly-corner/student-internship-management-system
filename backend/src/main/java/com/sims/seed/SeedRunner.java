@@ -22,6 +22,10 @@ import com.sims.evaluation.EvaluationCriterion;
 import com.sims.evaluation.EvaluationCriterionRepository;
 import com.sims.milestone.MilestoneTemplateItem;
 import com.sims.milestone.MilestoneTemplateItemRepository;
+import com.sims.posting.Posting;
+import com.sims.posting.PostingService;
+import com.sims.posting.PostingService.PostingInput;
+import com.sims.security.SimsUserDetails;
 import com.sims.student.StudentProfile;
 import com.sims.student.StudentProfileRepository;
 import com.sims.term.Term;
@@ -50,12 +54,13 @@ public class SeedRunner implements CommandLineRunner {
     private final MilestoneTemplateItemRepository template;
     private final EvaluationCriterionRepository criteria;
     private final StudentProfileRepository profiles;
+    private final PostingService postingService;
     private final String seedPassword;
 
     public SeedRunner(Flyway flyway, TransactionTemplate tx, Clock clock, PasswordEncoder encoder,
             AppUserRepository users, CompanyRepository companies, TermRepository terms,
             MilestoneTemplateItemRepository template, EvaluationCriterionRepository criteria,
-            StudentProfileRepository profiles, @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
+            StudentProfileRepository profiles, PostingService postingService, @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
         this.flyway = flyway;
         this.tx = tx;
         this.clock = clock;
@@ -66,6 +71,7 @@ public class SeedRunner implements CommandLineRunner {
         this.template = template;
         this.criteria = criteria;
         this.profiles = profiles;
+        this.postingService = postingService;
         this.seedPassword = seedPassword;
     }
 
@@ -83,8 +89,10 @@ public class SeedRunner implements CommandLineRunner {
     }
 
     private void load(LocalDate anchor) {
+        // Every term starts Open so its history (postings, later applications) can be created through the real
+        // services; terms marked Closed in SeedData are closed at the end of the load.
         SeedData.terms(anchor).forEach(t -> terms.save(new Term(t.name(), t.start(), t.end(), t.applicationOpen(),
-                t.applicationClose(), t.status())));
+                t.applicationClose(), com.sims.term.TermStatus.OPEN)));
 
         Map<String, Long> companyIds = new HashMap<>();
         SeedData.COMPANIES.forEach(c -> companyIds.put(c.key(),
@@ -102,8 +110,39 @@ public class SeedRunner implements CommandLineRunner {
         SeedData.TEMPLATE.forEach(i -> template.save(
                 new MilestoneTemplateItem(i.title(), i.description(), i.dueOffsetDays(), order.incrementAndGet())));
 
+        loadPostings(anchor);
+
+        SeedData.terms(anchor).stream().filter(t -> t.status() == com.sims.term.TermStatus.CLOSED)
+                .forEach(t -> terms.findAll().stream().filter(term -> term.getName().equals(t.name()))
+                        .forEach(term -> { term.close(); terms.save(term); }));
+
         Map<Object, AtomicInteger> perType = new HashMap<>();
         SeedData.CRITERIA.forEach(c -> criteria.save(new EvaluationCriterion(c.type(), c.code(), c.label(),
                 perType.computeIfAbsent(c.type(), k -> new AtomicInteger()).incrementAndGet())));
+    }
+
+    /** Postings go through PostingService, so they obey FR-09 to FR-12 and leave real audit rows. */
+    private void loadPostings(LocalDate anchor) {
+        SimsUserDetails coordinator = principal("dpv.pham.thuha@sims.example.edu");
+        var byStart = terms.findAllByOrderByStartDateDesc(); // [current term, earlier term]
+        Long openTermId = byStart.get(0).getId();
+        Long closedTermId = byStart.get(1).getId();
+        for (SeedData.SeedPosting p : SeedData.POSTINGS) {
+            SimsUserDetails author = principal(SeedData.ACCOUNTS.stream()
+                    .filter(a -> p.companyKey().equals(a.companyKey())).findFirst().orElseThrow().email());
+            Long termId = p.openTerm() ? openTermId : closedTermId;
+            Posting created = postingService.create(author, new PostingInput(termId, new Posting.PostingContent(
+                    p.title(), p.description(), p.requirements(), p.slots(), p.location(), p.workMode(),
+                    anchor.plusDays(p.deadlineOffset()), anchor.plusDays(p.startOffset()), anchor.plusDays(p.endOffset()))));
+            switch (p.decision()) {
+                case PUBLISHED -> postingService.publish(coordinator, created.getId(), null);
+                case REJECTED -> postingService.reject(coordinator, created.getId(), p.rejectionReason(), null);
+                case PENDING -> { }
+            }
+        }
+    }
+
+    private SimsUserDetails principal(String email) {
+        return new SimsUserDetails(users.findByEmailIgnoreCase(email).orElseThrow());
     }
 }

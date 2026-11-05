@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import styles from './Button.module.css'
 
 /**
@@ -19,5 +20,14 @@ export function Button({ variant = 'secondary', busy = false, busyLabel, reasonI
     >
       {busy && busyLabel ? busyLabel : children}
     </button>
+  )
+}
+
+/** A navigation that looks like a button (for example the page's primary "Tạo tin thực tập"). It is a real link. */
+export function ButtonLink({ to, variant = 'secondary', children, className = '', ...rest }) {
+  return (
+    <Link to={to} className={[styles.button, styles[variant], styles.link, className].join(' ')} {...rest}>
+      {children}
+    </Link>
   )
 }

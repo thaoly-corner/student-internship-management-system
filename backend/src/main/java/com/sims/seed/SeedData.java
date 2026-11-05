@@ -105,6 +105,48 @@ final class SeedData {
             new SeedProfile("sv.2212357@sims.example.edu", "2212357", "MT22KH01", "Khoa học Máy tính", null, "Go, Docker"),
             new SeedProfile("sv.2112001@sims.example.edu", "2112001", "MT21KH02", "Khoa học Máy tính", null, null));
 
+    enum SeedDecision { PENDING, PUBLISHED, REJECTED }
+
+    /**
+     * M05 postings. Offsets are days from the anchor. One Published posting is past its deadline (PA-31) and one
+     * belongs to the Closed term (readable by staff only). Closed postings arrive with M10 (FR-15).
+     */
+    record SeedPosting(String companyKey, boolean openTerm, String title, String description, String requirements,
+            int slots, String location, com.sims.posting.WorkMode workMode, int deadlineOffset, int startOffset,
+            int endOffset, SeedDecision decision, String rejectionReason) {
+    }
+
+    static final List<SeedPosting> POSTINGS = List.of(
+            new SeedPosting("la-me", true, "Thực tập sinh Phát triển Backend (Java)",
+                    "Tham gia phát triển dịch vụ thanh toán cùng nhóm backend; viết API, kiểm thử tích hợp.",
+                    "Java, Spring Boot, SQL cơ bản; đọc hiểu tài liệu tiếng Anh.", 3, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.HYBRID, 10, 30, 114, SeedDecision.PUBLISHED, null),
+            new SeedPosting("la-me", true, "Thực tập sinh Kiểm thử phần mềm",
+                    "Viết và chạy ca kiểm thử cho ứng dụng di động; báo lỗi và theo dõi khắc phục.",
+                    "Hiểu quy trình kiểm thử; cẩn thận, tỉ mỉ.", 2, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.ONSITE, 12, 30, 114, SeedDecision.PENDING, null),
+            new SeedPosting("song-xanh", true, "Thực tập sinh Phát triển Web (React)",
+                    "Xây dựng giao diện quản trị nội bộ bằng React; phối hợp với nhóm thiết kế.",
+                    "JavaScript, React, HTML/CSS.", 2, "Làm việc từ xa",
+                    com.sims.posting.WorkMode.REMOTE, 14, 35, 119, SeedDecision.PUBLISHED, null),
+            new SeedPosting("song-xanh", true, "Thực tập sinh Phân tích dữ liệu",
+                    "Hỗ trợ phân tích dữ liệu bán hàng.",
+                    "SQL, Excel.", 1, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.ONSITE, 14, 35, 119, SeedDecision.REJECTED,
+                    "Mô tả công việc chưa nêu rõ nhiệm vụ và người hướng dẫn tại doanh nghiệp."),
+            new SeedPosting("may-trang", true, "Thực tập sinh DevOps",
+                    "Hỗ trợ vận hành hệ thống CI/CD và giám sát dịch vụ.",
+                    "Linux, Docker, Git.", 2, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.HYBRID, 16, 35, 119, SeedDecision.PENDING, null),
+            new SeedPosting("may-trang", true, "Thực tập sinh Thiết kế UI/UX",
+                    "Thiết kế giao diện cho sản phẩm học trực tuyến; kiểm thử khả dụng với người dùng.",
+                    "Figma, nguyên tắc thiết kế giao diện.", 1, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.ONSITE, -5, 20, 104, SeedDecision.PUBLISHED, null),
+            new SeedPosting("la-me", false, "Thực tập sinh Hệ thống nhúng",
+                    "Phát triển phần mềm điều khiển thiết bị đo trong kỳ trước.",
+                    "C, vi điều khiển.", 2, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.ONSITE, -230, -225, -100, SeedDecision.PUBLISHED, null));
+
     /** The standard template (FR-34). Offsets are days after the placement start; values are sample data. */
     static final List<SeedTemplateItem> TEMPLATE = List.of(
             new SeedTemplateItem("Nộp kế hoạch thực tập", "Kế hoạch công việc đã thống nhất với doanh nghiệp.", 7),

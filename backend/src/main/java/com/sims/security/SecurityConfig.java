@@ -73,6 +73,13 @@ public class SecurityConfig {
                 // M04 S-02: a Student reads and edits only their own profile (SRS 5.2 "Own profile").
                 .requestMatchers(HttpMethod.GET, API + "/me/student-profile").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.PUT, API + "/me/student-profile").hasRole("STUDENT")
+                // M05 postings (SRS 5.2 "Postings"): Student reads Published only; Company writes its own; the
+                // Coordinator confirms or rejects. Lecturers have no posting access. Scope is applied in PostingService.
+                .requestMatchers(HttpMethod.GET, API + "/postings/counts").hasAnyRole("COMPANY", "COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/postings", API + "/postings/*").hasAnyRole("STUDENT", "COMPANY", "COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/postings").hasRole("COMPANY")
+                .requestMatchers(HttpMethod.PUT, API + "/postings/*").hasRole("COMPANY")
+                .requestMatchers(HttpMethod.POST, API + "/postings/*/publish", API + "/postings/*/reject").hasRole("COORDINATOR")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();
