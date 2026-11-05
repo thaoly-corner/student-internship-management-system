@@ -20,6 +20,11 @@ export const routes = [
       { path: '/dpv', element: <RequireRole role="COORDINATOR" />, children: [{ index: true, element: <RoleHome /> }] },
     ],
   },
+  // DEV ONLY: the M01 component gallery. import.meta.env.DEV is false in production builds, so the route and
+  // its lazily imported module are dropped from the bundle.
+  ...(import.meta.env.DEV
+    ? [{ path: '/_thu-vien', lazy: () => import('../features/gallery/Gallery.jsx').then((m) => ({ Component: m.Gallery })) }]
+    : []),
   {
     element: <SharedShell />,
     children: [{ path: '*', element: <ErrorPage code="404" /> }],

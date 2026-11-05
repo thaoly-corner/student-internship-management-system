@@ -1,0 +1,26 @@
+.dialog {
+  width: min(480px, calc(100vw - 32px));
+  padding: var(--space-xl);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-panel);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+.dialog[open] { display: flex; flex-direction: column; gap: var(--space-lg); }
+.dialog::backdrop { background: var(--scrim); }
+
+.title { font: 600 var(--fs-section) / var(--lh-section) var(--font); }
+.body { color: var(--ink); }
+
+.refusal {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--tone-negative-bg);
+  color: var(--tone-negative-ink);
+}
+.refusalIcon { flex: none; margin-top: 3px; }
+
+.actions { display: flex; justify-content: flex-end; gap: var(--space-sm); margin-top: var(--space-xs); }
