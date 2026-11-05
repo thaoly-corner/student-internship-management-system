@@ -1,6 +1,10 @@
 package com.sims.seed;
 
-import java.util.List;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.flywaydb.core.Flyway;
 import org.slf4j.Logger;
@@ -10,17 +14,23 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import com.sims.company.Company;
+import com.sims.company.CompanyRepository;
+import com.sims.evaluation.EvaluationCriterion;
+import com.sims.evaluation.EvaluationCriterionRepository;
+import com.sims.milestone.MilestoneTemplateItem;
+import com.sims.milestone.MilestoneTemplateItemRepository;
+import com.sims.term.Term;
+import com.sims.term.TermRepository;
 import com.sims.user.AppUser;
 import com.sims.user.AppUserRepository;
-import com.sims.user.Role;
-import com.sims.user.UserStatus;
 
 /**
- * Repeatable demo data (FR-70). Resets the schema, then loads the same records every run.
- * M02 scope: login accounts of all four roles only; M03 extends this with terms, companies and the rest.
- * The plain password comes from SIMS_SEED_PASSWORD so no credential is committed (NFR-09).
- * All people and domains are fictional; example.edu is a reserved domain.
+ * Repeatable demo data (FR-70): resets the schema, then loads SeedData in one transaction. Running it twice gives
+ * the same records (SeedRunnerTest). The plain password comes from SIMS_SEED_PASSWORD (NFR-09).
+ * Run: ./mvnw spring-boot:run -Dspring-boot.run.profiles=seed
  */
 @Component
 @Profile("seed")
@@ -28,28 +38,30 @@ public class SeedRunner implements CommandLineRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(SeedRunner.class);
 
-    static final List<SeedAccount> ACCOUNTS = List.of(
-            new SeedAccount("dpv.pham.thuha@sims.example.edu", "ThS. Phạm Thu Hà", Role.COORDINATOR, UserStatus.ACTIVE),
-            new SeedAccount("gv.le.hoangphuc@sims.example.edu", "TS. Lê Hoàng Phúc", Role.LECTURER, UserStatus.ACTIVE),
-            new SeedAccount("gv.nguyen.thimai@sims.example.edu", "TS. Nguyễn Thị Mai", Role.LECTURER, UserStatus.ACTIVE),
-            new SeedAccount("gv.tran.quocbao@sims.example.edu", "ThS. Trần Quốc Bảo", Role.LECTURER, UserStatus.ACTIVE),
-            new SeedAccount("dn.nguyen.vantai@sims.example.edu", "Nguyễn Văn Tài", Role.COMPANY, UserStatus.ACTIVE),
-            new SeedAccount("dn.vo.thanhtruc@sims.example.edu", "Võ Thanh Trúc", Role.COMPANY, UserStatus.ACTIVE),
-            new SeedAccount("sv.2212345@sims.example.edu", "Trần Thị Bảo Ngọc", Role.STUDENT, UserStatus.ACTIVE),
-            new SeedAccount("sv.2212346@sims.example.edu", "Lê Minh Khang", Role.STUDENT, UserStatus.ACTIVE),
-            new SeedAccount("sv.2212347@sims.example.edu", "Đặng Thu Trang", Role.STUDENT, UserStatus.ACTIVE),
-            new SeedAccount("sv.2112001@sims.example.edu", "Hồ Văn Lộc", Role.STUDENT, UserStatus.INACTIVE));
-
     private final Flyway flyway;
-    private final AppUserRepository users;
+    private final TransactionTemplate tx;
+    private final Clock clock;
     private final PasswordEncoder encoder;
+    private final AppUserRepository users;
+    private final CompanyRepository companies;
+    private final TermRepository terms;
+    private final MilestoneTemplateItemRepository template;
+    private final EvaluationCriterionRepository criteria;
     private final String seedPassword;
 
-    public SeedRunner(Flyway flyway, AppUserRepository users, PasswordEncoder encoder,
+    public SeedRunner(Flyway flyway, TransactionTemplate tx, Clock clock, PasswordEncoder encoder,
+            AppUserRepository users, CompanyRepository companies, TermRepository terms,
+            MilestoneTemplateItemRepository template, EvaluationCriterionRepository criteria,
             @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
         this.flyway = flyway;
-        this.users = users;
+        this.tx = tx;
+        this.clock = clock;
         this.encoder = encoder;
+        this.users = users;
+        this.companies = companies;
+        this.terms = terms;
+        this.template = template;
+        this.criteria = criteria;
         this.seedPassword = seedPassword;
     }
 
@@ -60,13 +72,30 @@ public class SeedRunner implements CommandLineRunner {
         }
         flyway.clean();
         flyway.migrate();
-        String hash = encoder.encode(seedPassword);
-        users.saveAll(ACCOUNTS.stream()
-                .map(account -> new AppUser(account.email(), hash, account.fullName(), account.role(), account.status()))
-                .toList());
-        LOG.info("Seed complete: {} accounts", ACCOUNTS.size());
+        LocalDate anchor = LocalDate.now(clock);
+        tx.executeWithoutResult(status -> load(anchor));
+        LOG.info("Seed complete (anchor {}): {} terms, {} companies, {} accounts, {} template items, {} criteria",
+                anchor, terms.count(), companies.count(), users.count(), template.count(), criteria.count());
     }
 
-    record SeedAccount(String email, String fullName, Role role, UserStatus status) {
+    private void load(LocalDate anchor) {
+        SeedData.terms(anchor).forEach(t -> terms.save(new Term(t.name(), t.start(), t.end(), t.applicationOpen(),
+                t.applicationClose(), t.status())));
+
+        Map<String, Long> companyIds = new HashMap<>();
+        SeedData.COMPANIES.forEach(c -> companyIds.put(c.key(),
+                companies.save(new Company(c.name(), c.address(), c.contactPerson())).getId()));
+
+        String hash = encoder.encode(seedPassword);
+        SeedData.ACCOUNTS.forEach(a -> users.save(new AppUser(a.email(), hash, a.fullName(), a.role(), a.status(),
+                a.companyKey() == null ? null : companyIds.get(a.companyKey()))));
+
+        AtomicInteger order = new AtomicInteger();
+        SeedData.TEMPLATE.forEach(i -> template.save(
+                new MilestoneTemplateItem(i.title(), i.description(), i.dueOffsetDays(), order.incrementAndGet())));
+
+        Map<Object, AtomicInteger> perType = new HashMap<>();
+        SeedData.CRITERIA.forEach(c -> criteria.save(new EvaluationCriterion(c.type(), c.code(), c.label(),
+                perType.computeIfAbsent(c.type(), k -> new AtomicInteger()).incrementAndGet())));
     }
 }

@@ -40,6 +40,10 @@ public class AppUser {
     @Column(nullable = false, length = 20)
     private UserStatus status = UserStatus.ACTIVE;
 
+    /** Set for Company users only (DB check ck_app_user_company). */
+    @Column(name = "company_id")
+    private Long companyId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -53,11 +57,16 @@ public class AppUser {
     }
 
     public AppUser(String email, String passwordHash, String fullName, Role role, UserStatus status) {
+        this(email, passwordHash, fullName, role, status, null);
+    }
+
+    public AppUser(String email, String passwordHash, String fullName, Role role, UserStatus status, Long companyId) {
         this.email = email;
         this.passwordHash = passwordHash;
         this.fullName = fullName;
         this.role = role;
         this.status = status;
+        this.companyId = companyId;
     }
 
     @PrePersist
@@ -93,6 +102,10 @@ public class AppUser {
 
     public UserStatus getStatus() {
         return status;
+    }
+
+    public Long getCompanyId() {
+        return companyId;
     }
 
     public boolean isActive() {

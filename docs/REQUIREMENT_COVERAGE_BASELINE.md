@@ -20,7 +20,7 @@ Per CLAUDE.md's completion standard, a screen that renders is not "Done". Its wo
 
 | | Total | Not started | Partial | Done (mock) | Done | Excluded / Not planned |
 |---|---|---|---|---|---|---|
-| FR — Must | 57 | 49 | 6 | 0 | 2 | 0 |
+| FR — Must | 57 | 47 | 8 | 0 | 2 | 0 |
 | FR — Should | 19 | 19 | 0 | 0 | 0 | 0 |
 | FR — Could | 4 | 1 (FR-49) | 0 | 0 | 0 | 3 (FR-71, FR-72, FR-73) |
 | Screens — Must | 27 | 21 | 4 | 0 | 2 | 0 |
@@ -155,7 +155,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-31 | MUST-01 | Must | I2 | T | — (no screen) | A Lecturer shall list only the placements assigned to him/her; a Company user only the placements of the own company's … | Not started |  |
 | FR-32 | MUST-14 | Must | I2 | T | K-06 | The Coordinator shall cancel an approved, non-completed placement with a mandatory reason; the system records the … | Not started |  |
 | FR-33 | SHOULD-06 | Should | I3 | T | K-06 | The Coordinator shall change the supervising Lecturer of a placement that already has one. | Not started |  |
-| FR-34 | MUST-06 | Must | I3 | D | — (no screen) | The system shall hold a standard milestone template (title, description, due-date offset in days from placement start), … | Not started |  |
+| FR-34 | MUST-06 | Must | I3 | D | — (no screen) | The system shall hold a standard milestone template (title, description, due-date offset in days from placement start), … | Partial | M03 (A9): `milestone_template_item` table and the 5 seeded items (`SeedRunnerTest.loadsTheMilestoneTemplate…`). Copying into placements is FR-35 (M08); editing is FR-36 (K-07, M12). |
 | FR-35 | MUST-06 | Must | I3 | T | — (no screen) | When a placement is created, the system shall copy the template milestones to it and compute their due dates from the … | Not started | Placement has no start-date field (OQ-15). |
 | FR-36 | SHOULD-07 | Should | I3 | D | K-07 | The Coordinator shall edit the standard milestone template. | Not started |  |
 | FR-37 | SHOULD-07 | Should | I3 | T | L-03 | The assigned Lecturer shall add, edit or remove milestones of a placement. | Not started |  |
@@ -191,7 +191,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-67 | MUST-11 | Must | I1 | T | — (no screen) | The system shall store all records in the database so that they persist across sessions and server restarts. | Partial | M02: accounts persist in PostgreSQL via Flyway V1. The server-restart persistence test is M00 work, still open. |
 | FR-68 | SHOULD-03 | Should | I1 | D | S-01, C-01, L-01 | The system shall show status labels and confirmation messages after save, submit, approve and reject. | Not started | Should. DEC-07: the Must core of the home screens is the landing page plus navigation (FR-01, NFR-12); the summary panels are Should. |
 | FR-69 | MUST-11 | Must | I2 | T | — (no screen) | The system shall record the acting user and time for approvals, rejections, overrides, reopenings and submissions. | Partial | M00: audit infrastructure ready (`AuditServiceTest`); the decision, override and submission actions are recorded by M05, M08, M09, M14, M16 and M17. |
-| FR-70 | MUST-13 | Must | I1 | D | — (no screen) | A seed script shall create repeatable demo and test data: one Open term and one Closed term, users of the four roles, a … | Partial | M02: `SeedRunner` (profile `seed`) loads 10 accounts of all four roles, including one inactive, repeatably (run twice and verified). M03 adds terms, companies and the rest. |
+| FR-70 | MUST-13 | Must | I1 | D | — (no screen) | A seed script shall create repeatable demo and test data: one Open term and one Closed term, users of the four roles, a … | Partial | M03: `SeedRunner` and `SeedData` load one Open and one Closed term (relative to the seed day), 3 fictional companies, 22 accounts of all four roles (2 users at one company, PA-28; 1 inactive), the milestone template and the Appendix A criteria. Repeatable: `SeedRunnerTest.runningTheSeedTwiceGivesTheSameData`; also verified against the local database. Postings, applications and placements are added by M05, M07, M08 and later. |
 | FR-71 | COULD-01 | Could | I4 | D | — (no screen) | The system shall send simulated email notifications for key events (A13). | Not planned (Could) | Could. No notification screen (inventory §4). Not scheduled. |
 | FR-72 | COULD-02 | Could | I4 | D | — (no screen) | The Coordinator shall import users or students from a CSV file through a screen. | Excluded (screen not built) | Could. CSV import screen is listed as not built (inventory §4); seed script instead. |
 | FR-73 | COULD-03 | Could | I4 | D | — (no screen) | The system shall show dashboard charts and overdue alerts. | Excluded (screen not built) | Could. Dashboard charts not built (inventory §4, SRS 2.3). |
@@ -199,7 +199,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-75 | MUST-14 | Must | I2 | T | K-06 | The Coordinator shall assign the supervising Lecturer to a placement, at approval or afterwards; a placement without a … | Not started |  |
 | FR-76 | MUST-14 | Must | I3 | T | — (no screen) | The system shall refuse progress updates and milestone completion for a placement that has no supervising Lecturer, … | Not started |  |
 | FR-77 | SHOULD-06 | Should | I3 | T | S-06 | A Student shall send a request to cancel an approved placement, with a reason; the request is listed for the … | Not started |  |
-| FR-78 | MUST-15 | Must | I1 | T | — (no screen) | Every posting belongs to a term and every placement takes the term of its posting; the rule of BR2 is applied per term, … | Not started |  |
+| FR-78 | MUST-15 | Must | I1 | T | — (no screen) | Every posting belongs to a term and every placement takes the term of its posting; the rule of BR2 is applied per term, … | Partial | M03: Term entity and data (DEC-08); role-scoped `GET /api/v1/terms` (`TermApiTest`: Student and Company Open only, Lecturer and Coordinator all; `e2e/reference-data.spec.js`). Postings-in-term and placements-take-term arrive with M05 and M08; the BR2-per-term rule arrives with M08. |
 | FR-79 | SHOULD-10 | Should | I2 | T | K-08 | The Coordinator shall create and edit terms (name, start and end date, application window) and set a term to Open or … | Not started |  |
 | FR-80 | SHOULD-10 | Should | I2 | D | K-03, K-05 | Lists of postings, applications and placements shall be filterable by term so that data of earlier terms can be looked … | Not started |  |
 
@@ -264,6 +264,7 @@ These come from inventory §4 and SRS §2.3: notification screen; CSV import scr
 
 | Date | Change | By |
 |---|---|---|
+| 2026-11-05 | M03 Seed and reference data: FR-34, FR-70 and FR-78 Partial with evidence. | Claude (M03) |
 | 2026-11-05 | M00 and M01 completed: NFR-09 Done; NFR-03, NFR-10 and FR-69 Partial (infrastructure). | Claude (M00/M01) |
 | 2026-11-05 | M02 Authentication implemented: FR-01, FR-02 and X-01, X-02 Done; FR-03, FR-04, FR-66, FR-67, FR-70 and four NFRs Partial; four home screens Partial (landing header only). | Claude (M02) |
 | 2026-11-03 | Baseline created from SRS v0.3 and Inventory v0.3; nothing implemented. | Claude (Prompt 1 audit) |
