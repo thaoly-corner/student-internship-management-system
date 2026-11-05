@@ -17,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.sims.application.ApplicationRepository;
 import com.sims.audit.AuditService;
 import com.sims.common.error.ApiException;
 import com.sims.common.error.FieldRuleException;
@@ -44,18 +45,28 @@ public class PostingService {
     private final CompanyRepository companies;
     private final AuditService audit;
     private final Clock clock;
+    // Read-only existence check for PA-31. The application module depends on this service, not the other way round.
+    private final ApplicationRepository applications;
 
     public PostingService(PostingRepository postings, TermRepository terms, CompanyRepository companies,
-            AuditService audit, Clock clock) {
+            AuditService audit, Clock clock, ApplicationRepository applications) {
         this.postings = postings;
         this.terms = terms;
         this.companies = companies;
         this.audit = audit;
         this.clock = clock;
+        this.applications = applications;
     }
 
     @Transactional(readOnly = true)
     public Page<Posting> list(SimsUserDetails user, PostingStatus status, String q, int page, int size) {
+        return list(user, status, q, null, null, page, size);
+    }
+
+    /** companyId and workMode are the Student's FR-17 (S) filters; staff lists ignore them. */
+    @Transactional(readOnly = true)
+    public Page<Posting> list(SimsUserDetails user, PostingStatus status, String q, Long companyId, WorkMode workMode,
+            int page, int size) {
         PageRequest request = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
         String query = q == null || q.isBlank() ? null : q.strip();
         return switch (user.role()) {
@@ -63,7 +74,7 @@ public class PostingService {
                     request.withSort(Sort.by(Sort.Order.desc("submittedAt"), Sort.Order.desc("id"))));
             case COORDINATOR -> postings.search(null, status, query,
                     request.withSort(Sort.by(Sort.Order.asc("submittedAt"), Sort.Order.asc("id"))));
-            case STUDENT -> postings.visibleToStudents(TermStatus.OPEN,
+            case STUDENT -> postings.visibleToStudents(TermStatus.OPEN, query, companyId, workMode,
                     request.withSort(Sort.by(Sort.Order.asc("applicationDeadline"), Sort.Order.asc("id"))));
             default -> throw new AccessDeniedException("no posting access");
         };
@@ -91,13 +102,27 @@ public class PostingService {
         boolean visible = switch (user.role()) {
             case COORDINATOR -> true;
             case COMPANY -> Objects.equals(posting.getCompany().getId(), user.companyId());
-            case STUDENT -> posting.getStatus() == PostingStatus.PUBLISHED && posting.getTerm().isOpen();
+            // FR-13; PA-31: a posting the Student applied to stays readable from S-05, even once it is not listed.
+            case STUDENT -> (posting.getStatus() == PostingStatus.PUBLISHED && posting.getTerm().isOpen())
+                    || applications.existsByStudentIdAndPostingId(user.id(), posting.getId());
             default -> false;
         };
         if (!visible) {
             throw notFound();
         }
         return posting;
+    }
+
+    /** The posting an application refers to, loaded with its company and term, without any role scope. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Posting> findForApplication(Long id) {
+        return postings.findWithCompanyAndTerm(id);
+    }
+
+    /** Locks the posting row for the rest of the approval's transaction (FR-28, ARCHITECTURE.md 3.4). */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Posting lockForDecision(Long id) {
+        return postings.lockById(id).orElseThrow(PostingService::notFound);
     }
 
     /** The Coordinator's review queue (K-02 QueueNext): Pending postings, oldest submission first. */

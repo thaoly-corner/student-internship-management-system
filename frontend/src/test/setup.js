@@ -1,8 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { cleanup } from '@testing-library/react'
-import { PROFILE, server, state } from './server.js'
+import { LECTURERS, PROFILE, server, state } from './server.js'
 import { seedPostings } from './postingsFixture.js'
+import { seedApplications } from './applicationsFixture.js'
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
@@ -13,6 +14,10 @@ afterEach(() => {
   state.profile = { ...PROFILE }
   state.profileSaves = 0
   state.postings = seedPostings()
+  state.applications = seedApplications()
+  state.lecturers = LECTURERS
+  state.supervised = [1]
+  state.lastDecision = null
   document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
 })
 afterAll(() => server.close())

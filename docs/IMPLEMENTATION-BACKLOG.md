@@ -182,6 +182,13 @@
 ## Increment I2 — applications, decisions, placements, terms
 
 ### M07 · Browse, apply and my applications (S-03, S-04, S-05)
+
+> **Status: DONE (2026-11-05).** Evidence: `ApplicationApiTest`, `applications.test.jsx`, `e2e/applications.spec.js`.
+> - **Data:** V6 `application` with unique (student, posting) (PA-18), and CHECKs tying the decided and withdrawn fields to the status.
+> - **API:** `POST /postings/{id}/applications`, `GET /applications` (own, Open terms only, FR-80), `POST /applications/{id}/withdraw`. Posting responses for Students carry `student.myApplication` and `student.applyBlock`, the server's own refusal sentence, so S-03 and S-04 state the rule the POST enforces.
+> - **Screens:** S-03 (filters in the URL), S-04 (apply panel, confirmation, refusal inside the dialog), S-05 (withdraw), and the S-01 "Đơn ứng tuyển" panel.
+> - **Refusal codes:** `ALREADY_APPLIED`, `POSTING_NOT_PUBLISHED`, `TERM_CLOSED_FOR_APPLICATIONS`, `DEADLINE_PASSED`, `APPLICATION_WINDOW_CLOSED`, `APPLICATION_NOT_PENDING`. The error contract now fills `{0}` placeholders (dates, term name).
+> - **Choices to review:** applying to a Pending or Rejected posting answers 404 (Students never see them); only a Closed posting gives `POSTING_NOT_PUBLISHED`. S-05 lists Open-term applications only (FR-80 read literally).
 - **Scope:** browsing with (S) filters by keyword, company and work mode; apply with confirmation; refusals for not Published (FR-20), duplicate (FR-19, PA-18), deadline or window closed (FR-21, S, inclusive per PA-22) and closed terms; S-05 with (S) withdraw; read-only posting detail from S-05 (PA-31); S-01 applications panel.
 - **FR:** FR-16, FR-17 (S), FR-18, FR-19, FR-20, FR-21 (S), FR-22, FR-23 (S)
 - **Done when:**
@@ -192,6 +199,15 @@
 - **Depends on:** M05, M06
 
 ### M08 · Application decision (K-03, K-04, X-04)
+
+> **Status: DONE (2026-11-05).** Evidence: `ApplicationDecisionApiTest` (including NFR-04 with real threads), `SeedRunnerTest`, `applications.test.jsx`, `e2e/applications.spec.js`.
+> - **Data:** V6 `placement` (code `TT-yyyy-nnnn`; partial unique `(student_id, term_id) WHERE status <> 'CANCELLED'`) and `milestone` (copied from the template, FR-35).
+> - **Approve:** locks the application, then the posting row; re-checks the closed term (PA-19), BR2 and slots; creates the placement and its milestones in one transaction. A concurrent BR2 race is caught at the index (`ACTIVE_PLACEMENT_IN_TERM_NOW`).
+> - **API:** `GET /applications` (filters), `/applications/counts`, `/applications/{id}`, `approve`, `reject`, `GET /lecturers`, `GET /students/{id}/profile` (X-04).
+> - **Screens:** K-03; K-04 (checks, Lecturer select, note, QueueNext with the decision summary); the X-04 page; the K-01 "Đơn chờ xét duyệt" count and the K-03 sidebar badge.
+> - **Seed:** 9 applications through `ApplicationService`: every status, the BR2 case, the slots-full case, and one placement without a Lecturer.
+> - **Deviation:** no separate `/eligibility` endpoint; the checks and the refusal sentence are part of `GET /applications/{id}`.
+> - **Deferred:** new placements stay `APPROVED`; the move to In progress on the start date is M17 (PA-15, PA-22b).
 - **Scope:**
   - **Coordinator list:** filters by status, posting, student and term (FR-80, S).
   - **Eligibility endpoint:** checks BR2 (FR-27), slots (FR-28, S) and Pending.

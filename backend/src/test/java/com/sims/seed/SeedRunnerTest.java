@@ -62,7 +62,9 @@ class SeedRunnerTest {
                 "template", jdbc.queryForList("select title, due_offset_days, sort_order from milestone_template_item order by sort_order"),
                 "criteria", jdbc.queryForList("select type, code, label_vi, sort_order from evaluation_criterion order by type, sort_order"),
                 "postings", jdbc.queryForList("select p.title, p.status, p.slots, p.application_deadline, t.name as term from posting p join term t on t.id = p.term_id order by p.title"),
-                "profiles", jdbc.queryForList("select u.email, p.student_code, p.class_name, p.major from student_profile p join app_user u on u.id = p.user_id order by u.email"));
+                "profiles", jdbc.queryForList("select u.email, p.student_code, p.class_name, p.major from student_profile p join app_user u on u.id = p.user_id order by u.email"),
+                "applications", jdbc.queryForList("select u.email, p.title, a.status, a.decision_note from application a join app_user u on u.id = a.student_id join posting p on p.id = a.posting_id order by u.email, p.title"),
+                "placements", jdbc.queryForList("select u.email, pl.status, pl.lecturer_id is null as lecturer_needed, pl.start_date, pl.planned_end_date, (select count(*) from milestone m where m.placement_id = pl.id) as milestones from placement pl join app_user u on u.id = pl.student_id order by u.email"));
     }
 
     @Tag("FR-70")
@@ -137,5 +139,39 @@ class SeedRunnerTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
                 "insert into app_user (email, password_hash, full_name, role, company_id) values ('sv.lac@sims.example.edu', '$2a$12$x', 'Lạc', 'STUDENT', (select min(id) from company))"))
                 .hasMessageContaining("ck_app_user_company");
+    }
+
+    @Tag("FR-70")
+    @Test
+    void seedsApplicationsInEveryStatusWithTheBr2AndSlotsFullCases() {
+        assertThat(jdbc.queryForList("select status || ':' || count(*) from application group by status order by 1", String.class))
+                .containsExactly("APPROVED:3", "PENDING:4", "REJECTED:1", "WITHDRAWN:1");
+        // BR2 (FR-27): a Pending application of a student who already holds a valid placement in the same term.
+        assertThat(jdbc.queryForObject("""
+                select count(*) from application a join posting p on p.id = a.posting_id
+                where a.status = 'PENDING' and exists (select 1 from placement pl where pl.student_id = a.student_id
+                      and pl.term_id = p.term_id and pl.status <> 'CANCELLED')""", Long.class)).isEqualTo(1);
+        // Slots full (FR-28): a Pending application to a posting whose places are all taken.
+        assertThat(jdbc.queryForObject("""
+                select count(*) from application a join posting p on p.id = a.posting_id
+                where a.status = 'PENDING' and p.slots <= (select count(*) from placement pl
+                      where pl.posting_id = p.id and pl.status <> 'CANCELLED')""", Long.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action in ('APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPLICATION_WITHDRAWN')", Long.class)).isEqualTo(5);
+    }
+
+    @Tag("FR-35")
+    @Test
+    void everySeededPlacementHasItsTemplateMilestonesAndOneStillNeedsALecturer() {
+        assertThat(jdbc.queryForObject("select count(*) from placement", Long.class)).isEqualTo(3);
+        assertThat(jdbc.queryForObject("select count(*) from placement where lecturer_id is null", Long.class)).isEqualTo(1);
+        assertThat(jdbc.queryForList("select count(m.id) from placement pl left join milestone m on m.placement_id = pl.id group by pl.id", Long.class))
+                .containsOnly(5L);
+        assertThat(jdbc.queryForObject("""
+                select count(*) from milestone m join placement pl on pl.id = m.placement_id
+                join milestone_template_item t on t.id = m.template_item_id
+                where m.due_date <> pl.start_date + t.due_offset_days""", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("""
+                select count(*) from placement pl join posting p on p.id = pl.posting_id
+                where pl.start_date <> p.start_date or pl.planned_end_date <> p.end_date or pl.term_id <> p.term_id""", Long.class)).isZero();
     }
 }

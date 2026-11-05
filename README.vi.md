@@ -13,7 +13,7 @@ SIMS quản lý một kỳ thực tập của trường đại học từ khi đ
 
 ## Trạng thái Hiện tại
 
-Đang thực hiện giai đoạn I1. Đã xong các mô-đun: M00 nền tảng backend, M01 nền tảng frontend, M02 xác thực, và M03 dữ liệu mẫu và dữ liệu tham chiếu. Danh mục theo dõi độ bao phủ yêu cầu là `docs/REQUIREMENT_COVERAGE_BASELINE.md`.
+Giai đoạn I1 đã xong (M00 đến M06). Đang thực hiện giai đoạn I2: đã xong M07 (xem tin và ứng tuyển) và M08 (xét duyệt đơn ứng tuyển). Danh mục theo dõi độ bao phủ yêu cầu là `docs/REQUIREMENT_COVERAGE_BASELINE.md`.
 
 ## Ngăn xếp Công nghệ
 

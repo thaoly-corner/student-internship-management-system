@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { postingCounts } from '../api/postings.js'
+import { applicationCounts } from '../api/applications.js'
 import { NavLink, Outlet } from 'react-router'
 import { LogOut } from 'lucide-react'
 import { useSession } from './session.jsx'
@@ -28,9 +29,10 @@ export function AppShell({ children }) {
   }
 
   const items = ROLE_NAV[user.role] || []
-  const needsCounts = items.some((item) => item.count)
-  const counts = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts, enabled: needsCounts })
-  const navCount = (key) => (key === 'pendingPostings' ? counts.data?.PENDING : undefined)
+  const wants = (key) => items.some((item) => item.count === key)
+  const postings = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts, enabled: wants('pendingPostings') })
+  const applications = useQuery({ queryKey: ['applications', 'counts', ''], queryFn: () => applicationCounts(), enabled: wants('pendingApplications') })
+  const navCount = (key) => ({ pendingPostings: postings.data?.PENDING, pendingApplications: applications.data?.PENDING }[key])
 
   return (
     <div className={styles.frame}>

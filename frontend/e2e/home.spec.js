@@ -21,6 +21,7 @@ async function noSeriousA11y(page) {
 async function rowsIn(page, tableName) {
   const table = page.getByRole('table', { name: tableName })
   await expect(table).toBeVisible()
+  await expect(table).not.toHaveAttribute('aria-busy', 'true') // skeleton rows are not data rows
   await expect(table.getByRole('row').nth(1)).toBeVisible()
   const empty = await table.getByText(/Không có tin nào/).count()
   return empty ? 0 : (await table.getByRole('row').count()) - 1

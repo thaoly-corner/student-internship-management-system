@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.sims.application.ApplicationService;
 import com.sims.company.Company;
 import com.sims.company.CompanyRepository;
 import com.sims.evaluation.EvaluationCriterion;
@@ -55,12 +56,14 @@ public class SeedRunner implements CommandLineRunner {
     private final EvaluationCriterionRepository criteria;
     private final StudentProfileRepository profiles;
     private final PostingService postingService;
+    private final ApplicationService applicationService;
     private final String seedPassword;
 
     public SeedRunner(Flyway flyway, TransactionTemplate tx, Clock clock, PasswordEncoder encoder,
             AppUserRepository users, CompanyRepository companies, TermRepository terms,
             MilestoneTemplateItemRepository template, EvaluationCriterionRepository criteria,
-            StudentProfileRepository profiles, PostingService postingService, @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
+            StudentProfileRepository profiles, PostingService postingService, ApplicationService applicationService,
+            @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
         this.flyway = flyway;
         this.tx = tx;
         this.clock = clock;
@@ -72,6 +75,7 @@ public class SeedRunner implements CommandLineRunner {
         this.criteria = criteria;
         this.profiles = profiles;
         this.postingService = postingService;
+        this.applicationService = applicationService;
         this.seedPassword = seedPassword;
     }
 
@@ -84,8 +88,9 @@ public class SeedRunner implements CommandLineRunner {
         flyway.migrate();
         LocalDate anchor = LocalDate.now(clock);
         tx.executeWithoutResult(status -> load(anchor));
-        LOG.info("Seed complete (anchor {}): {} terms, {} companies, {} accounts, {} student profiles, {} template items, {} criteria",
-                anchor, terms.count(), companies.count(), users.count(), profiles.count(), template.count(), criteria.count());
+        LOG.info("Seed complete (anchor {}): {} terms, {} companies, {} accounts, {} student profiles, {} template items, "
+                + "{} criteria, {} applications", anchor, terms.count(), companies.count(), users.count(), profiles.count(),
+                template.count(), criteria.count(), SeedData.APPLICATIONS.size());
     }
 
     private void load(LocalDate anchor) {
@@ -110,7 +115,8 @@ public class SeedRunner implements CommandLineRunner {
         SeedData.TEMPLATE.forEach(i -> template.save(
                 new MilestoneTemplateItem(i.title(), i.description(), i.dueOffsetDays(), order.incrementAndGet())));
 
-        loadPostings(anchor);
+        Map<String, Long> postingIds = loadPostings(anchor);
+        loadApplications(postingIds);
 
         SeedData.terms(anchor).stream().filter(t -> t.status() == com.sims.term.TermStatus.CLOSED)
                 .forEach(t -> terms.findAll().stream().filter(term -> term.getName().equals(t.name()))
@@ -122,7 +128,8 @@ public class SeedRunner implements CommandLineRunner {
     }
 
     /** Postings go through PostingService, so they obey FR-09 to FR-12 and leave real audit rows. */
-    private void loadPostings(LocalDate anchor) {
+    private Map<String, Long> loadPostings(LocalDate anchor) {
+        Map<String, Long> ids = new HashMap<>();
         SimsUserDetails coordinator = principal("dpv.pham.thuha@sims.example.edu");
         var byStart = terms.findAllByOrderByStartDateDesc(); // [current term, earlier term]
         Long openTermId = byStart.get(0).getId();
@@ -134,9 +141,28 @@ public class SeedRunner implements CommandLineRunner {
             Posting created = postingService.create(author, new PostingInput(termId, new Posting.PostingContent(
                     p.title(), p.description(), p.requirements(), p.slots(), p.location(), p.workMode(),
                     anchor.plusDays(p.deadlineOffset()), anchor.plusDays(p.startOffset()), anchor.plusDays(p.endOffset()))));
+            ids.put(p.title(), created.getId());
             switch (p.decision()) {
                 case PUBLISHED -> postingService.publish(coordinator, created.getId(), null);
                 case REJECTED -> postingService.reject(coordinator, created.getId(), p.rejectionReason(), null);
+                case PENDING -> { }
+            }
+        }
+        return ids;
+    }
+
+    /** Applications and their decisions go through ApplicationService: FR-18 to FR-30 apply, audit rows are real. */
+    private void loadApplications(Map<String, Long> postingIds) {
+        SimsUserDetails coordinator = principal("dpv.pham.thuha@sims.example.edu");
+        for (SeedData.SeedApplication a : SeedData.APPLICATIONS) {
+            SimsUserDetails student = principal(a.studentEmail());
+            Long applicationId = applicationService.apply(student, postingIds.get(a.postingTitle())).getId();
+            switch (a.outcome()) {
+                case APPROVED -> applicationService.approve(coordinator, applicationId,
+                        a.lecturerEmail() == null ? null : users.findByEmailIgnoreCase(a.lecturerEmail()).orElseThrow().getId(),
+                        a.note(), null);
+                case REJECTED -> applicationService.reject(coordinator, applicationId, a.note(), null);
+                case WITHDRAWN -> applicationService.withdraw(student, applicationId, null);
                 case PENDING -> { }
             }
         }

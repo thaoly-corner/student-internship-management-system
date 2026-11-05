@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApi(ApiException ex) {
-        return problems.problem(ex.status(), ex.code());
+        return problems.problem(ex.status(), ex.code(), List.of(), ex.args());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

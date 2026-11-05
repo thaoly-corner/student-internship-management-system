@@ -1,5 +1,6 @@
 // TEST FIXTURE ONLY (MSW). Mirrors the /api/v1/postings contract that PostingApiTest proves on the real backend.
 import { http, HttpResponse } from 'msw'
+import { studentView } from './applicationsFixture.js'
 
 const term = { id: 10, name: 'HK1 2026–2027', status: 'OPEN' }
 const laMe = { id: 1, name: 'Công ty TNHH Công nghệ Lá Me' }
@@ -29,6 +30,7 @@ export function postingHandlers(state) {
   const pendingQueue = () => state.postings.filter((p) => p.status === 'PENDING').map((p) => p.id)
   const withMeta = (p) => {
     const editable = state.session?.role === 'COMPANY' && (p.status === 'PENDING' || p.status === 'REJECTED')
+    if (state.session?.role === 'STUDENT') return { ...p, editable: false, queue: null, student: studentView(state, p) }
     if (state.session?.role !== 'COORDINATOR') return { ...p, editable, queue: null }
     const queue = pendingQueue()
     const index = queue.indexOf(p.id)
@@ -43,7 +45,17 @@ export function postingHandlers(state) {
       return HttpResponse.json(counts)
     }),
     http.get('/api/v1/postings', ({ request }) => {
-      const status = new URL(request.url).searchParams.get('status')
+      const url = new URL(request.url)
+      const status = url.searchParams.get('status')
+      if (state.session?.role === 'STUDENT') { // FR-13 plus the FR-17 filters, as the server applies them
+        const q = url.searchParams.get('q')?.toLowerCase()
+        const workMode = url.searchParams.get('workMode')
+        const items = state.postings.filter((p) => p.status === 'PUBLISHED')
+          .filter((p) => !q || p.title.toLowerCase().includes(q))
+          .filter((p) => !workMode || p.workMode === workMode)
+          .map(withMeta)
+        return HttpResponse.json({ items, page: 0, size: 50, total: items.length })
+      }
       const items = state.postings.filter((p) => !status || p.status === status)
       return HttpResponse.json({ items, page: 0, size: 50, total: items.length })
     }),

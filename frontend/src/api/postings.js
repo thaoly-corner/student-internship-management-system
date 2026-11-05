@@ -6,10 +6,13 @@ import { ensureCsrf, request } from './http.js'
  * The server applies each role's scope (FR-11, FR-13); these calls cannot widen it.
  */
 
-export function listPostings({ status, q, page = 0, size = 50 } = {}) {
+/** companyId and workMode are the Student's S-03 filters (FR-17, S). */
+export function listPostings({ status, q, companyId, workMode, page = 0, size = 50 } = {}) {
   const params = new URLSearchParams({ page: String(page), size: String(size) })
   if (status) params.set('status', status)
   if (q) params.set('q', q)
+  if (companyId) params.set('companyId', companyId)
+  if (workMode) params.set('workMode', workMode)
   return request(`/postings?${params}`)
 }
 

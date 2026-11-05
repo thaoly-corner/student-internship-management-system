@@ -24,10 +24,14 @@ export function RequireSession() {
   return <Outlet />
 }
 
-/** A signed-in user on another role's section sees X-02 (403) inside their own shell, with the URL kept. */
-export function RequireRole({ role }) {
+/**
+ * A signed-in user on another role's section sees X-02 (403) inside their own shell, with the URL kept.
+ * `roles` is for a shared screen such as X-04 (Lecturer and Coordinator).
+ */
+export function RequireRole({ role, roles }) {
   const { user } = useSession()
-  if (user.role !== role) {
+  const allowed = roles ?? [role]
+  if (!allowed.includes(user.role)) {
     return <AppShell><ErrorPage code="403" /></AppShell>
   }
   return <AppShell />

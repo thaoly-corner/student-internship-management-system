@@ -25,6 +25,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.sims.application.Application;
+import com.sims.application.ApplicationService;
+import com.sims.application.ApplicationStatus;
+import com.sims.common.error.ProblemFactory;
 import com.sims.posting.Posting.PostingContent;
 import com.sims.posting.PostingService.PostingInput;
 import com.sims.security.SecurityConfig;
@@ -39,19 +43,42 @@ public class PostingController {
 
     private final PostingService service;
     private final AppUserRepository users;
+    private final ApplicationService applications;
+    private final ProblemFactory problems;
 
-    public PostingController(PostingService service, AppUserRepository users) {
+    public PostingController(PostingService service, AppUserRepository users, ApplicationService applications,
+            ProblemFactory problems) {
         this.service = service;
         this.users = users;
+        this.applications = applications;
+        this.problems = problems;
     }
 
+    /** companyId and workMode are the Student's S-03 filters (FR-17, S). */
     @GetMapping
     PageResponse<PostingSummary> list(@AuthenticationPrincipal SimsUserDetails user,
             @RequestParam(required = false) PostingStatus status, @RequestParam(required = false) String q,
+            @RequestParam(required = false) Long companyId, @RequestParam(required = false) WorkMode workMode,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
-        Page<Posting> result = service.list(user, status, q, page, size);
-        return new PageResponse<>(result.map(p -> PostingSummary.of(p, user.role())).getContent(),
-                result.getNumber(), result.getSize(), result.getTotalElements());
+        Page<Posting> result = service.list(user, status, q, companyId, workMode, page, size);
+        Map<Long, Application> mine = user.role() == Role.STUDENT
+                ? applications.ownForPostings(user.id(), result.map(Posting::getId).getContent()) : Map.of();
+        return new PageResponse<>(result.map(p -> PostingSummary.of(p, user.role(), studentView(p, mine.get(p.getId()), user)))
+                .getContent(), result.getNumber(), result.getSize(), result.getTotalElements());
+    }
+
+    /**
+     * For a Student only: their application to this posting, and the sentence that explains why "Ứng tuyển" is not
+     * offered (FR-19 to FR-21, PA-31). The same rule refuses the POST, so the page and the server agree.
+     */
+    private StudentView studentView(Posting posting, Application mine, SimsUserDetails user) {
+        if (user.role() != Role.STUDENT) {
+            return null;
+        }
+        MyApplication own = mine == null ? null : new MyApplication(mine.getId(), mine.getStatus(), mine.getSubmittedAt());
+        var refusal = applications.applyRefusal(posting, mine != null);
+        return new StudentView(own, refusal.map(r -> r.code()).orElse(null),
+                refusal.map(r -> problems.detail(r.code(), r.args())).orElse(null));
     }
 
     @GetMapping("/counts")
@@ -89,6 +116,9 @@ public class PostingController {
     }
 
     private PostingDetail detail(Posting posting, SimsUserDetails user) {
+        StudentView student = user.role() == Role.STUDENT
+                ? studentView(posting, applications.ownForPostings(user.id(), List.of(posting.getId())).get(posting.getId()), user)
+                : null;
         QueueInfo queue = null;
         if (user.role() == Role.COORDINATOR) {
             List<Long> pending = service.pendingQueue();
@@ -98,7 +128,7 @@ public class PostingController {
         }
         String decidedByName = user.role() == Role.STUDENT || posting.getDecidedBy() == null ? null
                 : users.findById(posting.getDecidedBy()).map(u -> u.getFullName()).orElse(null);
-        return PostingDetail.of(posting, user.role(), decidedByName, queue);
+        return PostingDetail.of(posting, user.role(), decidedByName, queue, student);
     }
 
     // ---- request and response shapes -------------------------------------------------------------------------
@@ -145,7 +175,18 @@ public class PostingController {
     record CompanyRef(Long id, String name) {
     }
 
-    record TermRef(Long id, String name, String status) {
+    record TermRef(Long id, String name, String status, LocalDate applicationOpenDate, LocalDate applicationCloseDate) {
+        static TermRef of(Posting p) {
+            return new TermRef(p.getTerm().getId(), p.getTerm().getName(), p.getTerm().getStatus().name(),
+                    p.getTerm().getApplicationOpenDate(), p.getTerm().getApplicationCloseDate());
+        }
+    }
+
+    record MyApplication(Long id, ApplicationStatus status, Instant submittedAt) {
+    }
+
+    /** Student-only part of a posting: myApplication (S-03 "Đã ứng tuyển") and why applying is blocked, if it is. */
+    record StudentView(MyApplication myApplication, String applyBlockCode, String applyBlock) {
     }
 
     record QueueInfo(Integer position, int total, Long nextPendingId) {
@@ -153,34 +194,34 @@ public class PostingController {
 
     record PostingSummary(Long id, String title, CompanyRef company, TermRef term, int slots, String location,
             WorkMode workMode, LocalDate applicationDeadline, LocalDate startDate, LocalDate endDate,
-            PostingStatus status, String rejectionReason, Instant submittedAt) {
+            PostingStatus status, String rejectionReason, Instant submittedAt, StudentView student) {
 
-        static PostingSummary of(Posting p, Role role) {
+        static PostingSummary of(Posting p, Role role, StudentView student) {
             boolean staff = role != Role.STUDENT; // review details are not shown to Students
             return new PostingSummary(p.getId(), p.getTitle(),
                     new CompanyRef(p.getCompany().getId(), p.getCompany().getName()),
-                    new TermRef(p.getTerm().getId(), p.getTerm().getName(), p.getTerm().getStatus().name()),
+                    TermRef.of(p),
                     p.getSlots(), p.getLocation(), p.getWorkMode(), p.getApplicationDeadline(), p.getStartDate(),
                     p.getEndDate(), p.getStatus(), staff ? p.getRejectionReason() : null,
-                    staff ? p.getSubmittedAt() : null);
+                    staff ? p.getSubmittedAt() : null, student);
         }
     }
 
     record PostingDetail(Long id, String title, CompanyRef company, TermRef term, String description,
             String requirements, int slots, String location, WorkMode workMode, LocalDate applicationDeadline,
             LocalDate startDate, LocalDate endDate, PostingStatus status, String rejectionReason, Instant submittedAt,
-            Instant decidedAt, String decidedByName, boolean editable, long version, QueueInfo queue) {
+            Instant decidedAt, String decidedByName, boolean editable, long version, QueueInfo queue, StudentView student) {
 
-        static PostingDetail of(Posting p, Role role, String decidedByName, QueueInfo queue) {
+        static PostingDetail of(Posting p, Role role, String decidedByName, QueueInfo queue, StudentView student) {
             boolean staff = role != Role.STUDENT;
             return new PostingDetail(p.getId(), p.getTitle(),
                     new CompanyRef(p.getCompany().getId(), p.getCompany().getName()),
-                    new TermRef(p.getTerm().getId(), p.getTerm().getName(), p.getTerm().getStatus().name()),
+                    TermRef.of(p),
                     p.getDescription(), p.getRequirements(), p.getSlots(), p.getLocation(), p.getWorkMode(),
                     p.getApplicationDeadline(), p.getStartDate(), p.getEndDate(), p.getStatus(),
                     staff ? p.getRejectionReason() : null, staff ? p.getSubmittedAt() : null,
                     staff ? p.getDecidedAt() : null, decidedByName,
-                    role == Role.COMPANY && p.isEditable(), p.getVersion(), queue);
+                    role == Role.COMPANY && p.isEditable(), p.getVersion(), queue, student);
         }
     }
 }

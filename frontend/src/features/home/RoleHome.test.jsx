@@ -44,12 +44,34 @@ describe('role homes (DEC-07, M06)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/dpv/tin'))
   })
 
-  it('S-01 in I1 is the landing page with the profile shortcut only (no placeholder panels)', async () => {
+  it('S-01 shows the own applications with status and decision date, and the I2 shortcuts (FR-22, M07)', async () => {
     state.session = ACCOUNTS['sv.test@sims.example.edu']
     renderApp('/sv')
     expect(await screen.findByRole('heading', { level: 1, name: 'Trang chủ' })).toBeInTheDocument()
+    const panel = screen.getByRole('region', { name: 'Đơn ứng tuyển' })
+    await within(panel).findByText('Thực tập sinh Web')
+    expect(within(panel).getAllByRole('listitem')).toHaveLength(2) // only this student's two applications
+    expect(within(panel).getByText('Chờ xét duyệt')).toBeInTheDocument()
+    expect(within(panel).getByText('Bị từ chối')).toBeInTheDocument()
+    expect(within(panel).getByText('04/11/2026')).toBeInTheDocument() // decision date
     const shortcuts = screen.getByRole('region', { name: 'Lối tắt' })
     expect(within(shortcuts).getByRole('link', { name: 'Hồ sơ của tôi' })).toHaveAttribute('href', '/sv/ho-so')
-    expect(screen.queryByText(/Đơn ứng tuyển/)).not.toBeInTheDocument()
+    expect(within(shortcuts).getByRole('link', { name: 'Tin thực tập' })).toHaveAttribute('href', '/sv/tin')
+    expect(within(shortcuts).getByRole('link', { name: 'Đơn ứng tuyển của tôi' })).toHaveAttribute('href', '/sv/don')
+  })
+
+  it('S-01 says so when the student has not applied yet', async () => {
+    state.session = ACCOUNTS['sv.test@sims.example.edu']
+    state.applications = []
+    renderApp('/sv')
+    expect(await screen.findByText('Bạn chưa nộp đơn ứng tuyển nào.')).toBeInTheDocument()
+  })
+
+  it('K-01 counts Pending applications and the count opens K-03 (FR-65, part)', async () => {
+    state.session = ACCOUNTS['dpv.test@sims.example.edu']
+    const user = userEvent.setup()
+    const { router } = renderApp('/dpv')
+    await user.click(await screen.findByRole('link', { name: 'Đơn chờ xét duyệt 2 đơn chờ xét duyệt' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dpv/don'))
   })
 })

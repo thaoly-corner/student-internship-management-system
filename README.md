@@ -13,7 +13,7 @@ SIMS manages a university internship from posting to completion for four roles: 
 
 ## Current Status
 
-Increment I1 in progress. These modules are done: M00 backend foundation, M01 frontend foundation, M02 authentication, and M03 seed and reference data. The coverage checklist is `docs/REQUIREMENT_COVERAGE_BASELINE.md`.
+Increment I1 is done (M00 to M06). Increment I2 is in progress: M07 (browse and apply) and M08 (application decision) are done. The coverage checklist is `docs/REQUIREMENT_COVERAGE_BASELINE.md`.
 
 ## Technology Stack
 

@@ -80,6 +80,16 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, API + "/postings").hasRole("COMPANY")
                 .requestMatchers(HttpMethod.PUT, API + "/postings/*").hasRole("COMPANY")
                 .requestMatchers(HttpMethod.POST, API + "/postings/*/publish", API + "/postings/*/reject").hasRole("COORDINATOR")
+                // M07/M08 applications (SRS 5.2 "Applications"): Student W (own: apply, withdraw Pending);
+                // Coordinator R/W (decide). Company and Lecturer have no access. Scope is applied in ApplicationService.
+                .requestMatchers(HttpMethod.POST, API + "/postings/*/applications").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, API + "/applications/*/withdraw").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.GET, API + "/applications").hasAnyRole("STUDENT", "COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/applications/counts", API + "/applications/*").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/applications/*/approve", API + "/applications/*/reject").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/lecturers").hasRole("COORDINATOR")
+                // X-04 (FR-08): Coordinator all students; Lecturer own students only (checked in the controller).
+                .requestMatchers(HttpMethod.GET, API + "/students/*/profile").hasAnyRole("LECTURER", "COORDINATOR")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

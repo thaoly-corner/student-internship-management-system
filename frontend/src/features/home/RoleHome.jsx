@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { listPostings, postingCounts } from '../../api/postings.js'
+import { applicationCounts, listApplications } from '../../api/applications.js'
 import { listTerms } from '../../api/terms.js'
 import { useSession } from '../../app/session.jsx'
 import { ButtonLink } from '../../components/Button.jsx'
@@ -10,6 +11,8 @@ import { BlockError, EmptyState, Skeleton } from '../../components/States.jsx'
 import { formatDate, formatDateTime } from '../../lib/format.js'
 import { vi } from '../../strings/vi.js'
 import { POSTING_STATUS } from '../postings/postingLabels.js'
+import { APPLICATION_STATUS } from '../applications/applicationLabels.js'
+import { StatusPill } from '../../components/StatusPill.jsx'
 import styles from './home.module.css'
 
 /**
@@ -23,7 +26,7 @@ export function RoleHome() {
     case 'COMPANY': return <CompanyHome user={user} />
     case 'COORDINATOR': return <CoordinatorHome user={user} />
     case 'LECTURER': return <BasicHome user={user} shortcuts={[]} />
-    default: return <BasicHome user={user} shortcuts={[{ to: '/sv/ho-so', label: vi.nav.profile, note: 'Xem và cập nhật thông tin sinh viên.' }]} />
+    default: return <StudentHome user={user} />
   }
 }
 
@@ -44,12 +47,58 @@ function Shortcuts({ items }) {
   )
 }
 
-/** S-01 and L-01 in I1: the landing page and the role's built shortcuts only (their panels start in I2). */
+/** L-01 in I1: the landing page and the role's built shortcuts only (its panels start with M09). */
 function BasicHome({ user, shortcuts }) {
   return (
     <div className={styles.page}>
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`} />
       <Shortcuts items={shortcuts} />
+    </div>
+  )
+}
+
+/**
+ * S-01: the Student's applications in Open terms (FR-22, DEC-07 panel "Đơn ứng tuyển"), up to 5 rows with status
+ * and decision date. The placement-status panel joins with M09, the next-milestone panel with M12 (DEC-06).
+ */
+function StudentHome({ user }) {
+  const apps = useQuery({ queryKey: ['applications', 'own', 'home'], queryFn: () => listApplications({ size: 5 }) })
+  return (
+    <div className={styles.page}>
+      <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`}
+        actions={<ButtonLink variant="primary" to="/sv/tin">Tìm tin thực tập</ButtonLink>} />
+      <section className={styles.panel} aria-labelledby="don-ung-tuyen">
+        <div className={styles.panelHead}>
+          <h2 id="don-ung-tuyen" className={styles.panelTitle}>Đơn ứng tuyển</h2>
+          {apps.data?.total > 0 && <Link to="/sv/don">Xem tất cả ({apps.data.total})</Link>}
+        </div>
+        {apps.isPending && <div aria-busy="true"><Skeleton width="60%" /></div>}
+        {apps.isError && <BlockError message="Không tải được đơn ứng tuyển." onRetry={() => apps.refetch()} />}
+        {apps.data && apps.data.items.length === 0 && (
+          <EmptyState action={<Link to="/sv/tin">Xem tin thực tập</Link>}>Bạn chưa nộp đơn ứng tuyển nào.</EmptyState>
+        )}
+        {apps.data && apps.data.items.length > 0 && (
+          <ul className={styles.rows}>
+            {apps.data.items.map((a) => (
+              <li key={a.id} className={styles.row}>
+                <span className={styles.rowMain}>
+                  <Link to={`/sv/tin/${a.posting.id}`}>{a.posting.title}</Link>
+                  <span className={styles.meta}>
+                    {a.posting.companyName}
+                    {a.decidedAt && <> · quyết định <span className="num">{formatDateTime(a.decidedAt).slice(0, 10)}</span></>}
+                  </span>
+                </span>
+                <StatusPill tone={APPLICATION_STATUS[a.status].tone}>{APPLICATION_STATUS[a.status].label}</StatusPill>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <Shortcuts items={[
+        { to: '/sv/tin', label: vi.nav.browsePostings, note: 'Tin đang đăng trong kỳ đang mở.' },
+        { to: '/sv/don', label: vi.nav.myApplications, note: 'Trạng thái, ngày và ghi chú quyết định.' },
+        { to: '/sv/ho-so', label: vi.nav.profile, note: 'Xem và cập nhật thông tin sinh viên.' },
+      ]} />
     </div>
   )
 }
@@ -99,9 +148,10 @@ function CompanyHome({ user }) {
   )
 }
 
-/** K-01: what is waiting on the Coordinator. In I1 that is the Pending postings (FR-65, part). */
+/** K-01: what is waiting on the Coordinator: Pending postings (I1) and Pending applications (M08) (FR-65, part). */
 function CoordinatorHome() {
   const counts = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts })
+  const appCounts = useQuery({ queryKey: ['applications', 'counts', ''], queryFn: () => applicationCounts() })
   const queue = useQuery({ queryKey: ['postings', 'list', 'PENDING', 'home'], queryFn: () => listPostings({ status: 'PENDING', size: 5 }) })
   const terms = useQuery({ queryKey: ['terms', 'all'], queryFn: () => listTerms() })
   const openTerms = terms.data?.filter((t) => t.status === 'OPEN').map((t) => t.name).join(', ')
@@ -109,9 +159,13 @@ function CoordinatorHome() {
   return (
     <div className={styles.page}>
       <PageHeader title={vi.nav.overview} subline={openTerms ? `Kỳ đang mở: ${openTerms}` : undefined} />
-      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending}
-        error={counts.isError ? 'Không tải được số lượng.' : undefined} onRetry={() => counts.refetch()}
-        cells={[{ label: 'Tin chờ duyệt', value: counts.data?.PENDING, to: '/dpv/tin', noun: 'tin chờ duyệt' }]} />
+      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending}
+        error={counts.isError || appCounts.isError ? 'Không tải được số lượng.' : undefined}
+        onRetry={() => { counts.refetch(); appCounts.refetch() }}
+        cells={[
+          { label: 'Tin chờ duyệt', value: counts.data?.PENDING, to: '/dpv/tin', noun: 'tin chờ duyệt' },
+          { label: 'Đơn chờ xét duyệt', value: appCounts.data?.PENDING, to: '/dpv/don', noun: 'đơn chờ xét duyệt' },
+        ]} />
       <section className={styles.panel} aria-labelledby="tin-cho-duyet">
         <div className={styles.panelHead}>
           <h2 id="tin-cho-duyet" className={styles.panelTitle}>Tin chờ duyệt lâu nhất</h2>
