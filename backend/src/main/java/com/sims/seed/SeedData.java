@@ -85,6 +85,26 @@ final class SeedData {
             new SeedAccount("sv.2212357@sims.example.edu", "Dương Minh Trí", Role.STUDENT, UserStatus.ACTIVE, null),
             new SeedAccount("sv.2112001@sims.example.edu", "Hồ Văn Lộc", Role.STUDENT, UserStatus.INACTIVE, null));
 
+    record SeedProfile(String email, String studentCode, String className, String major, String phone, String skills) {
+    }
+
+    /** Student profiles (FR-05, M04). Classes, majors and skills are sample values; phones are left empty. */
+    static final List<SeedProfile> PROFILES = List.of(
+            new SeedProfile("sv.2212345@sims.example.edu", "2212345", "MT22KH03", "Khoa học Máy tính", null, "Java, Spring Boot, PostgreSQL"),
+            new SeedProfile("sv.2212346@sims.example.edu", "2212346", "MT22KH03", "Khoa học Máy tính", null, "React, JavaScript"),
+            new SeedProfile("sv.2212347@sims.example.edu", "2212347", "MT22KT01", "Kỹ thuật Máy tính", null, "C, hệ thống nhúng"),
+            new SeedProfile("sv.2212348@sims.example.edu", "2212348", "MT22KT01", "Kỹ thuật Máy tính", null, null),
+            new SeedProfile("sv.2212349@sims.example.edu", "2212349", "MT22HT02", "Hệ thống Thông tin", null, "SQL, phân tích nghiệp vụ"),
+            new SeedProfile("sv.2212350@sims.example.edu", "2212350", "MT22HT02", "Hệ thống Thông tin", null, null),
+            new SeedProfile("sv.2212351@sims.example.edu", "2212351", "MT22KH03", "Khoa học Máy tính", null, "Python, học máy"),
+            new SeedProfile("sv.2212352@sims.example.edu", "2212352", "MT22KH01", "Khoa học Máy tính", null, null),
+            new SeedProfile("sv.2212353@sims.example.edu", "2212353", "MT22KH01", "Khoa học Máy tính", null, "Kiểm thử phần mềm"),
+            new SeedProfile("sv.2212354@sims.example.edu", "2212354", "MT22KT01", "Kỹ thuật Máy tính", null, null),
+            new SeedProfile("sv.2212355@sims.example.edu", "2212355", "MT22HT02", "Hệ thống Thông tin", null, "Thiết kế giao diện"),
+            new SeedProfile("sv.2212356@sims.example.edu", "2212356", "MT22KH03", "Khoa học Máy tính", null, null),
+            new SeedProfile("sv.2212357@sims.example.edu", "2212357", "MT22KH01", "Khoa học Máy tính", null, "Go, Docker"),
+            new SeedProfile("sv.2112001@sims.example.edu", "2112001", "MT21KH02", "Khoa học Máy tính", null, null));
+
     /** The standard template (FR-34). Offsets are days after the placement start; values are sample data. */
     static final List<SeedTemplateItem> TEMPLATE = List.of(
             new SeedTemplateItem("Nộp kế hoạch thực tập", "Kế hoạch công việc đã thống nhất với doanh nghiệp.", 7),

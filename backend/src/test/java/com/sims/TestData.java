@@ -1,0 +1,20 @@
+package com.sims;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/**
+ * Clears business data between integration tests that share one Testcontainers database, child tables first.
+ * audit_log is append-only by design (A7) and is never cleared; tests that write audit rows use a null actor.
+ */
+public final class TestData {
+
+    private TestData() {
+    }
+
+    public static void reset(JdbcTemplate jdbc) {
+        jdbc.update("delete from student_profile");
+        jdbc.update("delete from app_user");
+        jdbc.update("delete from company");
+        jdbc.update("delete from term");
+    }
+}

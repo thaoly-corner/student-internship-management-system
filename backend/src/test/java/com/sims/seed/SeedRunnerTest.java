@@ -60,7 +60,8 @@ class SeedRunnerTest {
                 "terms", jdbc.queryForList("select name, start_date, end_date, application_open_date, application_close_date, status from term order by name"),
                 "companies", jdbc.queryForList("select name, address, contact_person from company order by name"),
                 "template", jdbc.queryForList("select title, due_offset_days, sort_order from milestone_template_item order by sort_order"),
-                "criteria", jdbc.queryForList("select type, code, label_vi, sort_order from evaluation_criterion order by type, sort_order"));
+                "criteria", jdbc.queryForList("select type, code, label_vi, sort_order from evaluation_criterion order by type, sort_order"),
+                "profiles", jdbc.queryForList("select u.email, p.student_code, p.class_name, p.major from student_profile p join app_user u on u.id = p.user_id order by u.email"));
     }
 
     @Tag("FR-70")
@@ -81,6 +82,13 @@ class SeedRunnerTest {
         var coordinator = users.findByEmailIgnoreCase("dpv.pham.thuha@sims.example.edu").orElseThrow();
         assertThat(encoder.matches("Thu-nghiem-seed-2026", coordinator.getPasswordHash())).isTrue();
         assertThat(coordinator.getPasswordHash()).startsWith("$2a$12$");
+    }
+
+    @Tag("FR-05")
+    @Test
+    void everyStudentHasAProfileAndNoOtherRoleDoes() {
+        assertThat(jdbc.queryForObject("select count(*) from app_user u left join student_profile p on p.user_id = u.id where u.role = 'STUDENT' and p.user_id is null", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from student_profile p join app_user u on u.id = p.user_id where u.role <> 'STUDENT'", Long.class)).isZero();
     }
 
     @Tag("FR-78")

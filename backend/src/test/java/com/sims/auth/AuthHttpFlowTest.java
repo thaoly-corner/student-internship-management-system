@@ -17,6 +17,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.sims.TestData;
 import com.sims.TestcontainersConfiguration;
 import com.sims.user.AppUser;
 import com.sims.user.AppUserRepository;
@@ -33,13 +34,14 @@ class AuthHttpFlowTest {
 
     @LocalServerPort int port;
     @Autowired AppUserRepository users;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired PasswordEncoder encoder;
 
     @Tag("FR-01")
     @Tag("FR-02")
     @Test
     void csrfLoginMeLogoutOverRealCookies() throws Exception {
-        users.deleteAll();
+        TestData.reset(jdbc);
         users.save(new AppUser("dpv.flow@sims.example.edu", encoder.encode("Thu-nghiem-2026"), "Điều Phối Luồng",
                 Role.COORDINATOR, UserStatus.ACTIVE));
 

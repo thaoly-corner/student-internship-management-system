@@ -20,10 +20,10 @@ Per CLAUDE.md's completion standard, a screen that renders is not "Done". Its wo
 
 | | Total | Not started | Partial | Done (mock) | Done | Excluded / Not planned |
 |---|---|---|---|---|---|---|
-| FR — Must | 57 | 47 | 8 | 0 | 2 | 0 |
+| FR — Must | 57 | 44 | 8 | 0 | 5 | 0 |
 | FR — Should | 19 | 19 | 0 | 0 | 0 | 0 |
 | FR — Could | 4 | 1 (FR-49) | 0 | 0 | 0 | 3 (FR-71, FR-72, FR-73) |
-| Screens — Must | 27 | 21 | 4 | 0 | 2 | 0 |
+| Screens — Must | 27 | 20 | 4 | 0 | 3 | 0 |
 | Screens — Should | 4 | 4 | 0 | 0 | 0 | 0 |
 | NFR | 12 | 6 | 5 (NFR-01, NFR-03, NFR-07, NFR-08, NFR-10) | 0 | 1 (NFR-09) | 0 |
 
@@ -42,7 +42,7 @@ Build order for Must screens: I1 (10) → I2 (10) → I3 (4) → I4 (3). The inc
 | K-02 | Postings Review | Duyệt tin thực tập | Coordinator | FR-12 | I1 | Must | Not started |
 | L-01 | Lecturer Home | Trang chủ giảng viên | Lecturer | FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
 | S-01 | Student Home | Trang chủ sinh viên | Student | FR-22, FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
-| S-02 | My Profile | Hồ sơ của tôi | Student | FR-05 | I1 | Must | Not started |
+| S-02 | My Profile | Hồ sơ của tôi | Student | FR-05 | I1 | Must | Done (M04) |
 | X-01 | Login | Đăng nhập | All | FR-01, FR-02 | I1 | Must | Done (M02) |
 | X-02 | Access Denied / Error | Không có quyền truy cập / Lỗi | All | FR-04 | I1 | Must | Done (M02) |
 | C-04 | Interns at My Company | Sinh viên thực tập tại công ty | Company | FR-52 | I2 | Must | Not started |
@@ -126,9 +126,9 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-02 | MUST-01 | Must | I1 | T | X-01 | The system shall end the session on logout and shall refuse every screen and API call without a valid session. | Done | M02. Evidence: `withoutASessionEveryProtectedCallIsRefused`, `logoutEndsTheSession`, `AuthHttpFlowTest` (logout then 401), `frontend/e2e/auth.spec.js` (Chrome + Edge, 1366×768) FR-02. |
 | FR-03 | MUST-01 | Must | I1 | T | — (no screen) | The system shall enforce the role permissions of Section 5.2 on the server for every API call, not only by hiding … | Partial | M02 built the framework: server-side default deny (`SecurityConfig`), role authorities, 401/403 contract (`unlistedEndpointsAreDeniedByDefault`). Each later module adds its endpoints, role gates and `AccessPolicy` scope checks; the full §4.3 matrix test grows with them. |
 | FR-04 | MUST-01 | Must | I1 | T | X-02 | The system shall show an access-denied message when a user requests a function or record outside his/her role or scope. | Partial | M02: X-02 (403/401/404/500) and the 403 ProblemDetail work (`frontend/src/app/guards.test.jsx`, `frontend/e2e/auth.spec.js` (Chrome + Edge, 1366×768)). Record-level "outside scope" denials are verified per module as scoped records appear. |
-| FR-05 | MUST-02 | Must | I1 | T | S-02 | A Student shall view and update the own profile: student ID, full name, university email, class, major, contact number … | Not started |  |
-| FR-06 | MUST-02 | Must | I1 | T | — (no screen) | The system shall validate the profile: mandatory fields present, email format valid, student ID and email unique. | Not started |  |
-| FR-07 | MUST-02 | Must | I1 | T | — (no screen) | Profile data shall persist after logout and login. | Not started |  |
+| FR-05 | MUST-02 | Must | I1 | T | S-02 | A Student shall view and update the own profile: student ID, full name, university email, class, major, contact number … | Done | M04 S-02. Evidence: `backend/src/test/java/com/sims/student/StudentProfileApiTest.java` (read own profile, update, clear optional field, email change moves the login, own record only); `frontend/src/features/profile/ProfilePage.test.jsx`; `frontend/e2e/profile.spec.js` (Chrome + Edge). |
+| FR-06 | MUST-02 | Must | I1 | T | — (no screen) | The system shall validate the profile: mandatory fields present, email format valid, student ID and email unique. | Done | M04: required fields, email format, length limits; student ID and email unique (case-insensitive, across every role), both reported at once; DB indexes as backstop. Evidence: `backend/src/test/java/com/sims/student/StudentProfileApiTest.java` `missingMandatoryFields…`, `studentIdAndEmailMustBeUnique…`, `anEmailUsedByAnotherRole…`; `frontend/src/features/profile/ProfilePage.test.jsx`; `frontend/e2e/profile.spec.js` (Chrome + Edge). |
+| FR-07 | MUST-02 | Must | I1 | T | — (no screen) | Profile data shall persist after logout and login. | Done | M04: profile persists across logout/login (`backend/src/test/java/com/sims/student/StudentProfileApiTest.java` `anUpdatePersistsAcrossLogoutAndLogin`, `frontend/e2e/profile.spec.js` (Chrome + Edge)) and across a server restart (NFR-03 harness). |
 | FR-08 | MUST-02 | Must | I2 | T | X-04 | The Coordinator, and the assigned Lecturer for the own students, shall view a Student profile read-only. | Not started |  |
 | FR-09 | MUST-03 | Must | I1 | T | C-03 | A Company user shall create an internship posting with: company, term, title, description, requirements/skills, … | Not started |  |
 | FR-10 | MUST-03 | Must | I1 | T | — (no screen) | The system shall validate a posting: mandatory fields present; slots at least 1; application deadline on or before the … | Not started |  |
@@ -264,6 +264,7 @@ These come from inventory §4 and SRS §2.3: notification screen; CSV import scr
 
 | Date | Change | By |
 |---|---|---|
+| 2026-11-05 | M04 Student profile: FR-05, FR-06, FR-07 and S-02 Done. | Claude (M04) |
 | 2026-11-05 | M03 Seed and reference data: FR-34, FR-70 and FR-78 Partial with evidence. | Claude (M03) |
 | 2026-11-05 | M00 and M01 completed: NFR-09 Done; NFR-03, NFR-10 and FR-69 Partial (infrastructure). | Claude (M00/M01) |
 | 2026-11-05 | M02 Authentication implemented: FR-01, FR-02 and X-01, X-02 Done; FR-03, FR-04, FR-66, FR-67, FR-70 and four NFRs Partial; four home screens Partial (landing header only). | Claude (M02) |

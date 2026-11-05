@@ -70,6 +70,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/auth/me").authenticated()
                 // M03: every role may list terms; TermService applies each role's scope (SRS 5.2).
                 .requestMatchers(HttpMethod.GET, API + "/terms").hasAnyRole("STUDENT", "COMPANY", "LECTURER", "COORDINATOR")
+                // M04 S-02: a Student reads and edits only their own profile (SRS 5.2 "Own profile").
+                .requestMatchers(HttpMethod.GET, API + "/me/student-profile").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.PUT, API + "/me/student-profile").hasRole("STUDENT")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

@@ -102,6 +102,20 @@
 - **Depends on:** M00, M02
 
 ### M04 · Student profile (S-02)
+
+> **Status: DONE (2026-11-05).**
+> - **Data:** V4 `student_profile` (unique student ID); full name and email stay on `app_user` (PA-16, PA-21).
+> - **API:** `GET/PUT /api/v1/me/student-profile`, for Students only, always using the caller's own id.
+>   - Uniqueness: both fields are reported in one response, with a DB backstop.
+>   - Conflicts: a stale version gets 409 `STALE_STATE`.
+>   - Session: it is refreshed so the shell shows the saved name and email.
+> - **S-02 screen:**
+>   - a 720px form and a rules column;
+>   - client checks that mirror the server's;
+>   - a confirmation before the login email changes (PA-21);
+>   - an unsaved-changes guard, including browser reload;
+>   - loading, error, stale and saved states.
+> - **Seed:** 14 student profiles. Classes, majors and skills are sample values; phones are left empty.
 - **Scope:** `GET/PUT /me/student-profile`, with email = login email (PA-21) and uniqueness checks, and the S-02 form with its email-change confirmation.
 - **FR:** FR-05, FR-06, FR-07
 - **Done when:**

@@ -108,6 +108,15 @@ public class AppUser {
         return companyId;
     }
 
+    /**
+     * A Student edits their own name and university email in S-02 (FR-05, PA-21). The email is also the login
+     * email, so this changes the login. Uniqueness is checked by the caller and guaranteed by the DB index.
+     */
+    public void changeIdentity(String newEmail, String newFullName) {
+        this.email = newEmail;
+        this.fullName = newFullName;
+    }
+
     public boolean isActive() {
         return status == UserStatus.ACTIVE;
     }
