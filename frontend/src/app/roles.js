@@ -1,4 +1,4 @@
-import { House } from 'lucide-react'
+import { House, UserRound } from 'lucide-react'
 import { vi } from '../strings/vi.js'
 
 // Role sections and their sidebar destinations (PAGE-LAYOUTS §2). Only screens that are built are listed
@@ -11,7 +11,10 @@ export const ROLE_HOME = {
 }
 
 export const ROLE_NAV = {
-  STUDENT: [{ to: '/sv', label: vi.nav.home, icon: House, end: true }],
+  STUDENT: [
+    { to: '/sv', label: vi.nav.home, icon: House, end: true },
+    { to: '/sv/ho-so', label: vi.nav.profile, icon: UserRound, end: true },
+  ],
   COMPANY: [{ to: '/dn', label: vi.nav.home, icon: House, end: true }],
   LECTURER: [{ to: '/gv', label: vi.nav.home, icon: House, end: true }],
   COORDINATOR: [{ to: '/dpv', label: vi.nav.overview, icon: House, end: true }],

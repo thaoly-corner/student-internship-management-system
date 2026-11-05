@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { cleanup } from '@testing-library/react'
-import { server, state } from './server.js'
+import { PROFILE, server, state } from './server.js'
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
@@ -9,6 +9,8 @@ afterEach(() => {
   server.resetHandlers()
   state.session = null
   state.failLogout = false
+  state.profile = { ...PROFILE }
+  state.profileSaves = 0
   document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
 })
 afterAll(() => server.close())

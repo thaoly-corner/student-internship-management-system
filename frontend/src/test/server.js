@@ -9,7 +9,12 @@ export const ACCOUNTS = {
   'dpv.test@sims.example.edu': { id: 2, email: 'dpv.test@sims.example.edu', fullName: 'ThS. Phạm Thu Hà', role: 'COORDINATOR' },
 }
 
-export const state = { session: null, failLogout: false }
+export const PROFILE = {
+  studentCode: '2212345', fullName: 'Trần Thị Bảo Ngọc', email: 'sv.test@sims.example.edu', className: 'MT22KH03',
+  major: 'Khoa học Máy tính', phone: null, skills: 'Java', version: 0,
+}
+
+export const state = { session: null, failLogout: false, profile: { ...PROFILE }, profileSaves: 0 }
 
 const problem = (status, code, title, detail, fieldErrors) =>
   HttpResponse.json({ status, code, title, detail, ...(fieldErrors ? { fieldErrors } : {}) },
@@ -41,5 +46,26 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 ]
+
+// S-02 contract, mirroring the backend: 2212346 / sv.khang@… are taken; a stale version is refused.
+handlers.push(
+  http.get('/api/v1/me/student-profile', () => state.session?.role === 'STUDENT'
+    ? HttpResponse.json(state.profile)
+    : problem(403, 'FORBIDDEN', 'Không có quyền truy cập', 'Bạn không có quyền thực hiện thao tác này.')),
+  http.put('/api/v1/me/student-profile', async ({ request }) => {
+    const body = await request.json()
+    if (body.version !== state.profile.version) {
+      return problem(409, 'STALE_STATE', 'Hồ sơ đã thay đổi', 'Hồ sơ đã được người khác cập nhật. Vui lòng tải lại.')
+    }
+    const fieldErrors = []
+    if (body.studentCode === '2212346') fieldErrors.push({ field: 'studentCode', code: 'DUPLICATE', message: 'Mã số sinh viên đã được sử dụng.' })
+    if (body.email.toLowerCase() === 'sv.khang@sims.example.edu') fieldErrors.push({ field: 'email', code: 'DUPLICATE', message: 'Email đã được sử dụng.' })
+    if (fieldErrors.length) return problem(422, 'VALIDATION', 'Dữ liệu chưa hợp lệ', 'Vui lòng kiểm tra các trường được đánh dấu.', fieldErrors)
+    state.profileSaves += 1
+    state.profile = { ...body, version: state.profile.version + 1 }
+    state.session = { ...state.session, email: body.email, fullName: body.fullName }
+    return HttpResponse.json(state.profile)
+  }),
+)
 
 export const server = setupServer(...handlers)

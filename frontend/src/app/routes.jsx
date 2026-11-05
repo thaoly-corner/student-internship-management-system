@@ -2,6 +2,7 @@ import { RequireRole, RequireSession, RootRedirect, SharedShell } from './guards
 import { LoginPage } from '../features/auth/LoginPage.jsx'
 import { ErrorPage } from '../features/errors/ErrorPage.jsx'
 import { RoleHome } from '../features/home/RoleHome.jsx'
+import { ProfilePage } from '../features/profile/ProfilePage.jsx'
 
 /** Route map (ARCHITECTURE.md 7.2). Later modules add their screens under each role section. */
 export const routes = [
@@ -14,7 +15,14 @@ export const routes = [
   {
     element: <RequireSession />,
     children: [
-      { path: '/sv', element: <RequireRole role="STUDENT" />, children: [{ index: true, element: <RoleHome /> }] },
+      {
+        path: '/sv',
+        element: <RequireRole role="STUDENT" />,
+        children: [
+          { index: true, element: <RoleHome /> },
+          { path: 'ho-so', element: <ProfilePage /> },
+        ],
+      },
       { path: '/dn', element: <RequireRole role="COMPANY" />, children: [{ index: true, element: <RoleHome /> }] },
       { path: '/gv', element: <RequireRole role="LECTURER" />, children: [{ index: true, element: <RoleHome /> }] },
       { path: '/dpv', element: <RequireRole role="COORDINATOR" />, children: [{ index: true, element: <RoleHome /> }] },

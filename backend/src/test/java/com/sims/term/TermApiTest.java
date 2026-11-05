@@ -22,6 +22,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.sims.TestData;
 import com.sims.TestcontainersConfiguration;
 import com.sims.company.Company;
 import com.sims.company.CompanyRepository;
@@ -39,6 +40,7 @@ class TermApiTest {
     private static final String PASSWORD = "Thu-nghiem-2026"; // gitleaks:allow (throwaway Testcontainers account)
 
     @Autowired MockMvc mvc;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired TermRepository terms;
     @Autowired AppUserRepository users;
     @Autowired CompanyRepository companies;
@@ -46,9 +48,7 @@ class TermApiTest {
 
     @BeforeEach
     void data() {
-        users.deleteAll();
-        companies.deleteAll();
-        terms.deleteAll();
+        TestData.reset(jdbc);
         Long companyId = companies.save(new Company("Công ty Kỳ Thử", null, null)).getId();
         String hash = encoder.encode(PASSWORD);
         users.save(new AppUser("sv.ky@sims.example.edu", hash, "Sinh Viên Kỳ", Role.STUDENT, UserStatus.ACTIVE));

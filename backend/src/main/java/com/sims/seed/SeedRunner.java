@@ -22,6 +22,8 @@ import com.sims.evaluation.EvaluationCriterion;
 import com.sims.evaluation.EvaluationCriterionRepository;
 import com.sims.milestone.MilestoneTemplateItem;
 import com.sims.milestone.MilestoneTemplateItemRepository;
+import com.sims.student.StudentProfile;
+import com.sims.student.StudentProfileRepository;
 import com.sims.term.Term;
 import com.sims.term.TermRepository;
 import com.sims.user.AppUser;
@@ -47,12 +49,13 @@ public class SeedRunner implements CommandLineRunner {
     private final TermRepository terms;
     private final MilestoneTemplateItemRepository template;
     private final EvaluationCriterionRepository criteria;
+    private final StudentProfileRepository profiles;
     private final String seedPassword;
 
     public SeedRunner(Flyway flyway, TransactionTemplate tx, Clock clock, PasswordEncoder encoder,
             AppUserRepository users, CompanyRepository companies, TermRepository terms,
             MilestoneTemplateItemRepository template, EvaluationCriterionRepository criteria,
-            @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
+            StudentProfileRepository profiles, @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
         this.flyway = flyway;
         this.tx = tx;
         this.clock = clock;
@@ -62,6 +65,7 @@ public class SeedRunner implements CommandLineRunner {
         this.terms = terms;
         this.template = template;
         this.criteria = criteria;
+        this.profiles = profiles;
         this.seedPassword = seedPassword;
     }
 
@@ -74,8 +78,8 @@ public class SeedRunner implements CommandLineRunner {
         flyway.migrate();
         LocalDate anchor = LocalDate.now(clock);
         tx.executeWithoutResult(status -> load(anchor));
-        LOG.info("Seed complete (anchor {}): {} terms, {} companies, {} accounts, {} template items, {} criteria",
-                anchor, terms.count(), companies.count(), users.count(), template.count(), criteria.count());
+        LOG.info("Seed complete (anchor {}): {} terms, {} companies, {} accounts, {} student profiles, {} template items, {} criteria",
+                anchor, terms.count(), companies.count(), users.count(), profiles.count(), template.count(), criteria.count());
     }
 
     private void load(LocalDate anchor) {
@@ -89,6 +93,10 @@ public class SeedRunner implements CommandLineRunner {
         String hash = encoder.encode(seedPassword);
         SeedData.ACCOUNTS.forEach(a -> users.save(new AppUser(a.email(), hash, a.fullName(), a.role(), a.status(),
                 a.companyKey() == null ? null : companyIds.get(a.companyKey()))));
+
+        SeedData.PROFILES.forEach(p -> profiles.save(new StudentProfile(
+                users.findByEmailIgnoreCase(p.email()).orElseThrow().getId(), p.studentCode(), p.className(), p.major(),
+                p.phone(), p.skills())));
 
         AtomicInteger order = new AtomicInteger();
         SeedData.TEMPLATE.forEach(i -> template.save(

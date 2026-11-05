@@ -26,6 +26,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.sims.TestData;
 import com.sims.TestcontainersConfiguration;
 import com.sims.company.Company;
 import com.sims.company.CompanyRepository;
@@ -52,8 +53,7 @@ class AuthApiTest {
 
     @BeforeEach
     void accounts() {
-        users.deleteAll();
-        companies.deleteAll();
+        TestData.reset(jdbc);
         Long companyId = companies.save(new Company("Công ty Thử Nghiệm", null, null)).getId();
         String hash = encoder.encode(PASSWORD);
         users.save(new AppUser("sv.test@sims.example.edu", hash, "Sinh Viên Thử", Role.STUDENT, UserStatus.ACTIVE));

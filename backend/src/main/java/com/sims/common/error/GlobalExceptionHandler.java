@@ -38,6 +38,14 @@ public class GlobalExceptionHandler {
         return problems.problem(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION", fieldErrors);
     }
 
+    @ExceptionHandler(FieldRuleException.class)
+    ProblemDetail handleFieldRule(FieldRuleException ex) {
+        List<ProblemFactory.FieldError> fieldErrors = ex.violations().stream()
+                .map(violation -> problems.fieldError(violation.field(), violation.code()))
+                .toList();
+        return problems.problem(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION", fieldErrors);
+    }
+
     /** Someone else changed the record first (ARCHITECTURE.md 3.4). The user reloads and decides again. */
     @ExceptionHandler(OptimisticLockingFailureException.class)
     ProblemDetail handleStale(OptimisticLockingFailureException ex) {
