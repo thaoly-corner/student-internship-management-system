@@ -15,7 +15,7 @@ async function signIn(page) {
 }
 
 async function openProfile(page) {
-  await page.getByRole('link', { name: 'Hồ sơ của tôi' }).click()
+  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Hồ sơ của tôi' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Hồ sơ của tôi' })).toBeVisible()
   await expect(page.getByLabel(/Mã số sinh viên/)).toHaveValue('2212347')
 }
@@ -75,7 +75,7 @@ test('S-02 · leaving with unsaved changes asks first', async ({ page }) => {
   await signIn(page)
   await openProfile(page)
   await page.getByLabel(/Số điện thoại/).fill('0900000000')
-  await page.getByRole('link', { name: 'Trang chủ' }).click()
+  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Trang chủ' }).click()
   const dialog = page.getByRole('dialog', { name: 'Rời trang khi chưa lưu?' })
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Rời trang' }).click()

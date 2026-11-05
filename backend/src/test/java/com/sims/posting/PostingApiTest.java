@@ -299,6 +299,32 @@ class PostingApiTest {
                 .andExpect(jsonPath("$.PUBLISHED").value(1));
     }
 
+    @Tag("FR-65")
+    @Tag("FR-68")
+    @Test
+    void homeCountsEqualTheTotalsOfTheListsTheyLinkTo() throws Exception {
+        // M06 (DEC-07): every count on C-01 and K-01 opens a list whose total must be the same number.
+        MockHttpSession a = login("dn.a@sims.example.edu");
+        MockHttpSession b = login("dn.b@sims.example.edu");
+        long p1 = created(a, Map.of("title", "A1")).get("id").asLong();
+        created(a, Map.of("title", "A2"));
+        long p3 = created(b, Map.of("title", "B1")).get("id").asLong();
+        MockHttpSession coordinator = login("dpv.tin@sims.example.edu");
+        decide(coordinator, p1, "publish", Map.of());
+        decide(coordinator, p3, "reject", Map.of("reason", "Thiếu thông tin."));
+
+        for (MockHttpSession session : new MockHttpSession[] {a, b, coordinator}) {
+            JsonNode counts = json.readTree(mvc.perform(get(API + "/counts").session(session)).andReturn()
+                    .getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
+            for (PostingStatus status : PostingStatus.values()) {
+                mvc.perform(get(API).param("status", status.name()).session(session))
+                        .andExpect(jsonPath("$.total").value(counts.get(status.name()).asLong()));
+            }
+        }
+        mvc.perform(get(API + "/counts").session(coordinator)).andExpect(jsonPath("$.PENDING").value(1)).andExpect(jsonPath("$.CLOSED").value(0));
+        mvc.perform(get(API + "/counts").session(b)).andExpect(jsonPath("$.REJECTED").value(1)).andExpect(jsonPath("$.PENDING").value(0));
+    }
+
     @Tag("FR-13")
     @Test
     void studentsSeeOnlyPublishedPostingsOfOpenTermsWithoutReviewDetails() throws Exception {

@@ -28,7 +28,7 @@ test('FR-09…FR-14 · the posting review workflow across Company, Coordinator a
 
   // Company creates (C-03) — the form refuses an impossible date order first.
   await signIn(page, 'dn.nguyen.vantai@sims.example.edu', '/dn')
-  await page.getByRole('link', { name: 'Tin thực tập của tôi' }).click()
+  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Tin thực tập của tôi' }).click()
   await expect(page.getByRole('table', { name: 'Tin thực tập của doanh nghiệp' })).toBeVisible()
   await noSeriousA11y(page)
   await page.screenshot({ path: `test-results/c02-${info.project.name}.png`, fullPage: true })
@@ -58,7 +58,7 @@ test('FR-09…FR-14 · the posting review workflow across Company, Coordinator a
 
   // Coordinator rejects with a reason (K-02).
   await signIn(page, 'dpv.pham.thuha@sims.example.edu', '/dpv')
-  await page.getByRole('link', { name: /Duyệt tin thực tập/ }).click()
+  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: /Duyệt tin thực tập/ }).click()
   await page.getByRole('link', { name: title }).click()
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await noSeriousA11y(page)

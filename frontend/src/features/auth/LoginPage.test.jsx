@@ -49,7 +49,7 @@ describe('X-01 Đăng nhập', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Tổng quan' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/dpv')
-    expect(screen.getByText('ThS. Phạm Thu Hà · Điều phối viên')).toBeInTheDocument()
+    expect(screen.getByText('ThS. Phạm Thu Hà', { selector: 'p' })).toBeInTheDocument() // the sidebar user block
     expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeInTheDocument()
   })
 
