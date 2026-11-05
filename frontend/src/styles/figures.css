@@ -1,0 +1,30 @@
+/*
+ * "SIMS Figures": Noto Sans used ONLY for digits and number punctuation (DEC-15, DESIGN.md Typography).
+ * Be Vietnam Pro has no tabular figures (measured 2026-11-05: tabular-nums left 1111 at 21.6px and 0000 at
+ * 37.9px). The unicode-range limits this face to figures, so letters in the same element stay Be Vietnam Pro.
+ * Noto Sans is SIL Open Font License 1.1, served from the project via @fontsource/noto-sans.
+ */
+@font-face {
+  font-family: "SIMS Figures";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0025, U+002B-002F, U+0030-0039, U+003A, U+2013, U+2212;
+}
+@font-face {
+  font-family: "SIMS Figures";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("@fontsource/noto-sans/files/noto-sans-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0025, U+002B-002F, U+0030-0039, U+003A, U+2013, U+2212;
+}
+@font-face {
+  font-family: "SIMS Figures";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/noto-sans/files/noto-sans-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0025, U+002B-002F, U+0030-0039, U+003A, U+2013, U+2212;
+}

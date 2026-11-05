@@ -4,6 +4,7 @@
 @import "@fontsource/be-vietnam-pro/latin-400.css";
 @import "@fontsource/be-vietnam-pro/latin-500.css";
 @import "@fontsource/be-vietnam-pro/latin-600.css";
+@import "./figures.css";
 @import "./tokens.css";
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -31,7 +32,8 @@ a:hover { color: var(--dossier-blue-hover); }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 input { caret-color: var(--dossier-blue); }
 
-.num { font-variant-numeric: tabular-nums; }
+/* Figures in columns, IDs, dates and scores: digits from "SIMS Figures", letters stay Be Vietnam Pro. */
+.num { font-family: var(--font-figures); font-variant-numeric: tabular-nums; }
 
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;

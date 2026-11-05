@@ -84,6 +84,33 @@ test('FR-03/FR-04 · another role’s screen shows X-02 and its API is refused b
   expect((await denied.json()).title).toBe('Không có quyền truy cập')
 })
 
+test('DEC-15 · figures in .num are tabular; letters stay Be Vietnam Pro', async ({ page }) => {
+  await page.goto('/dang-nhap')
+  const widths = await page.evaluate(async () => {
+    const measure = (text, className) => {
+      const span = document.createElement('span')
+      span.textContent = text
+      if (className) span.className = className
+      document.body.appendChild(span)
+      const width = span.getBoundingClientRect().width
+      span.remove()
+      return width
+    }
+    measure('0123456789', 'num') // ask for the figure face so it loads
+    await document.fonts.load('400 14px "SIMS Figures"', '0123456789')
+    await document.fonts.ready
+    return {
+      ones: measure('1111', 'num'), zeros: measure('0000', 'num'), eights: measure('8888', 'num'),
+      lettersPlain: measure('Ngọc', ''), lettersNum: measure('Ngọc', 'num'),
+      figureFaceLoaded: document.fonts.check('400 14px "SIMS Figures"', '0123'),
+    }
+  })
+  expect(widths.figureFaceLoaded).toBe(true)
+  expect(widths.ones).toBeCloseTo(widths.zeros, 1)
+  expect(widths.eights).toBeCloseTo(widths.zeros, 1)
+  expect(widths.lettersNum).toBeCloseTo(widths.lettersPlain, 1) // letters are not taken from the figure face
+})
+
 test('X-02 · unknown page inside the shell, and the home shell is accessible', async ({ page }, info) => {
   await login(page, ACCOUNTS[3].email)
   await expect(page).toHaveURL('/dpv')
