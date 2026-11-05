@@ -30,6 +30,7 @@
 | DEC-12 | Prompt 4 (architecture) A1–A9 | **Architecture approved** (`docs/ARCHITECTURE.md`). A1: keep JavaScript (JSX) with JSDoc where useful, with no TypeScript migration. A2: the listed dependencies. A3: server session cookie with CSRF and a 30-minute idle timeout. A5: Testcontainers integration tests. A7: append-only audit log. A8: split posting `location` and `work_mode` (PA-34 accepted). A9: FR-35 milestone copy in M08 (I2), and FR-34 template data in M03 (I1). | Project owner | 2026-11-04 |
 | DEC-13 | A4 file storage | **Provisionally approved:** local disk for file contents, PostgreSQL for metadata, because the current scope is local development and demo. To be re-evaluated by the team if real deployment is required. | Project owner | 2026-11-04 |
 | DEC-14 | A6 demo packaging | **The official demo is two processes:** React/Vite and Spring Boot run separately, with local PostgreSQL or Docker Compose. A single JAR is an optional enhancement, done only if time allows. | Project owner | 2026-11-04 |
+| DEC-15 | Figures font (raised in M02) | Be Vietnam Pro has no tabular figures (measured). **Option (a):** keep Be Vietnam Pro for all text and add **"SIMS Figures"**, Noto Sans restricted by `unicode-range` to digits and number punctuation, applied through `.num`. A regression test in `frontend/e2e/auth.spec.js` checks it. | Project owner ("continue with option (a)"); face chosen by Claude from a measured comparison | 2026-11-05 |
 
 ---
 
@@ -90,6 +91,7 @@ The Vietnamese panel labels are working labels. The final wording is set with `D
 | Date | Change |
 |---|---|
 | 2026-11-03 | Created: DEC-01 … DEC-07. |
+| 2026-11-05 | Added DEC-15 (figures font).
 | 2026-11-04 | Added DEC-12 to DEC-14 (architecture approval).
 | 2026-11-03 | Added DEC-11 (green completion cells).
 | 2026-11-03 | Added DEC-10 (visual direction).

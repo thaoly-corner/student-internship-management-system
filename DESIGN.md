@@ -72,6 +72,12 @@ typography:
     fontWeight: 400
     lineHeight: "18px"
     letterSpacing: "0em"
+  figures:
+    fontFamily: "SIMS Figures, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "22px"
+    letterSpacing: "0em"
 rounded:
   chip: "4px"
   control: "6px"
@@ -210,7 +216,13 @@ The strategy is **restrained, with a tinted world**. A pale blue card-stock fram
 
 ## Typography
 
-**Be Vietnam Pro** is the only family. It was designed for Vietnamese and has full support for stacked diacritics (Ệ, Ỗ, Ử). It is self-hosted from the project (WOFF2 at weights 400, 500 and 600), with `system-ui` as a fallback only while it loads, and the Vietnamese subset is required.
+**Be Vietnam Pro** carries all text. It was designed for Vietnamese and has full support for stacked diacritics (Ệ, Ỗ, Ử). It is self-hosted from the project (WOFF2 at weights 400, 500 and 600), with `system-ui` as a fallback only while it loads, and the Vietnamese subset is required.
+
+**SIMS Figures** is a second face with exactly one job: digits (DEC-15).
+- **Why:** Be Vietnam Pro has no tabular figures. Measured on 2026-11-05, `tabular-nums` left "1111" at 21.6px and "0000" at 37.9px, so columns could not align.
+- **What it is:** Noto Sans (SIL Open Font License), self-hosted through `@fontsource/noto-sans`. A `unicode-range` limits it to digits and number punctuation (`0–9 . , / : - + % –`).
+- **How it applies:** an element with `.num` takes digits from SIMS Figures and letters from Be Vietnam Pro, so "MSSV 2212345" mixes the two cleanly.
+- **Why Noto Sans:** it was chosen over Public Sans (too wide next to Be Vietnam Pro) and Source Sans 3 (visibly smaller) by a side-by-side render.
 
 ### Hierarchy
 
@@ -226,7 +238,7 @@ The strategy is **restrained, with a tinted world**. A pale blue card-stock fram
 The scale has five sizes in total. Line heights are 1.5–1.6× rather than the usual 1.4×, because Vietnamese stacks tone marks above circumflexes and they must never clip. Body text in paragraphs is limited to a 72ch measure, while tables can run wider.
 
 ### Named Rules
-- **Tabular figures everywhere numbers sit in columns.** Use `font-variant-numeric: tabular-nums` on MSSV, dates, counts and scores. *Verify at build:* if Be Vietnam Pro's `tnum` does not change digit widths, raise it before shipping; the fix is not a monospace.
+- **Tabular figures everywhere numbers sit in columns.** Put the `.num` class on MSSV, IDs, dates, counts and scores. It applies the `figures` token: the SIMS Figures face plus `tabular-nums`. The test `frontend/e2e/auth.spec.js` › DEC-15 checks in Chrome and Edge that the digits really are equal width, and that letters stay Be Vietnam Pro.
 - **Vietnamese number and date formats.**
   - Dates are `dd/MM/yyyy`, times `HH:mm` (24h), and date ranges `03/08 – 31/10/2026` (PA-22).
   - Decimal scores use a comma: **8,5**. Score inputs accept either `8,5` or `8.5` and display the comma (PA-05: one decimal, 0–10).
