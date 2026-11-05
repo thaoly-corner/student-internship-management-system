@@ -68,6 +68,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/auth/csrf").permitAll()
                 .requestMatchers(HttpMethod.POST, API + "/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, API + "/auth/me").authenticated()
+                // M03: every role may list terms; TermService applies each role's scope (SRS 5.2).
+                .requestMatchers(HttpMethod.GET, API + "/terms").hasAnyRole("STUDENT", "COMPANY", "LECTURER", "COORDINATOR")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

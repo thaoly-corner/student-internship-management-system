@@ -82,6 +82,13 @@
 - **Depends on:** M00, M01
 
 ### M03 · Seed and reference data
+
+> **Status: DONE (2026-11-05).**
+> - **Data:** V3 migration with `term`, `company` (plus `app_user.company_id`, which must be set for Company users only), `milestone_template_item` and `evaluation_criterion`.
+> - **Read API:** `GET /api/v1/terms`, scoped per role on the server.
+> - **Seed:** `SeedData` (fictional, dates relative to the seed day) loaded by `SeedRunner`. In the seed profile, the start-up migration resets the schema first, so a database left from an older seed cannot fail a new constraint.
+> - **Docs:** the README and README.vi pair now include the run and seed steps.
+> - **Deferred:** student profile data belongs to M04 (`student_profile` table).
 - **Scope:**
   - **Seed runner:** `SeedRunner` with the `seed` profile and the anchor date; `SIMS_SEED_PASSWORD`.
   - **Data:** terms (one Open, one Closed; DEC-08), companies, users of every role, the milestone template (5 items), and the evaluation criteria (Appendix A proposal).

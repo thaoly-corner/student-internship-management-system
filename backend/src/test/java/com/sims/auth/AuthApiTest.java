@@ -27,6 +27,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.sims.TestcontainersConfiguration;
+import com.sims.company.Company;
+import com.sims.company.CompanyRepository;
 import com.sims.user.AppUser;
 import com.sims.user.AppUserRepository;
 import com.sims.user.Role;
@@ -38,11 +40,12 @@ import com.sims.user.UserStatus;
 @Import(TestcontainersConfiguration.class)
 class AuthApiTest {
 
-    private static final String PASSWORD = "Thu-nghiem-2026";
+    private static final String PASSWORD = "Thu-nghiem-2026"; // gitleaks:allow (throwaway Testcontainers account)
     private static final String WRONG = "Email hoặc mật khẩu không đúng.";
 
     @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
+    @Autowired CompanyRepository companies;
     @Autowired PasswordEncoder encoder;
     @Autowired JdbcTemplate jdbc;
     @Autowired ServerProperties server;
@@ -50,9 +53,11 @@ class AuthApiTest {
     @BeforeEach
     void accounts() {
         users.deleteAll();
+        companies.deleteAll();
+        Long companyId = companies.save(new Company("Công ty Thử Nghiệm", null, null)).getId();
         String hash = encoder.encode(PASSWORD);
         users.save(new AppUser("sv.test@sims.example.edu", hash, "Sinh Viên Thử", Role.STUDENT, UserStatus.ACTIVE));
-        users.save(new AppUser("dn.test@sims.example.edu", hash, "Doanh Nghiệp Thử", Role.COMPANY, UserStatus.ACTIVE));
+        users.save(new AppUser("dn.test@sims.example.edu", hash, "Doanh Nghiệp Thử", Role.COMPANY, UserStatus.ACTIVE, companyId));
         users.save(new AppUser("gv.test@sims.example.edu", hash, "Giảng Viên Thử", Role.LECTURER, UserStatus.ACTIVE));
         users.save(new AppUser("dpv.test@sims.example.edu", hash, "Điều Phối Thử", Role.COORDINATOR, UserStatus.ACTIVE));
         users.save(new AppUser("khoa@sims.example.edu", hash, "Tài Khoản Khóa", Role.STUDENT, UserStatus.INACTIVE));
