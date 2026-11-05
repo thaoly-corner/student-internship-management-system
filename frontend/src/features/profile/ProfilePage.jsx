@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useBeforeUnload, useBlocker } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchMyProfile, saveMyProfile } from '../../api/studentProfile.js'
 import { ApiError } from '../../api/http.js'
@@ -13,6 +12,7 @@ import { BlockError, Skeleton } from '../../components/States.jsx'
 import { TextArea } from '../../components/TextArea.jsx'
 import { TextField } from '../../components/TextField.jsx'
 import { vi } from '../../strings/vi.js'
+import { useUnsavedGuard } from '../../lib/useUnsavedGuard.jsx'
 import { emailChanged, isDirty, toBody, toValues, validate } from './profileForm.js'
 import styles from './ProfilePage.module.css'
 
@@ -58,9 +58,7 @@ function ProfileForm({ profile, onReload }) {
   const summaryRef = useRef(null)
 
   const dirty = isDirty(values, baseline)
-  const blocker = useBlocker(({ currentLocation, nextLocation }) =>
-    dirty && !busy && currentLocation.pathname !== nextLocation.pathname)
-  useBeforeUnload((event) => { if (dirty) event.preventDefault() })
+  const leaveGuard = useUnsavedGuard(dirty && !busy, T.leaveDialog)
 
   const errorList = [
     ...Object.entries(fieldErrors).map(([field, message]) => ({ fieldId: fieldId(field), message })),
@@ -190,10 +188,7 @@ function ProfileForm({ profile, onReload }) {
         {T.emailDialog.body(values.email.trim())}
       </ConfirmDialog>
 
-      <ConfirmDialog open={blocker.state === 'blocked'} title={T.leaveDialog.title} confirmLabel={T.leaveDialog.confirm}
-        cancelLabel={T.leaveDialog.cancel} danger onConfirm={async () => blocker.proceed?.()} onClose={() => blocker.reset?.()}>
-        {T.leaveDialog.body}
-      </ConfirmDialog>
+      {leaveGuard}
     </div>
   )
 }

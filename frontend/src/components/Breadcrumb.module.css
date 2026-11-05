@@ -1,0 +1,5 @@
+.crumb { font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+.list { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.list li + li::before { content: "/"; margin-right: 6px; color: var(--control-edge); }
+.list a { color: var(--ink-muted); text-decoration: none; }
+.list a:hover { color: var(--dossier-blue); text-decoration: underline; }

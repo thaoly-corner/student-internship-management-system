@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { postingCounts } from '../api/postings.js'
 import { NavLink, Outlet } from 'react-router'
 import { LogOut } from 'lucide-react'
 import { useSession } from './session.jsx'
@@ -26,6 +28,9 @@ export function AppShell({ children }) {
   }
 
   const items = ROLE_NAV[user.role] || []
+  const needsCounts = items.some((item) => item.count)
+  const counts = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts, enabled: needsCounts })
+  const navCount = (key) => (key === 'pendingPostings' ? counts.data?.PENDING : undefined)
 
   return (
     <div className={styles.frame}>
@@ -40,14 +45,23 @@ export function AppShell({ children }) {
         </div>
         <nav aria-label={vi.nav.label}>
           <ul className={styles.nav}>
-            {items.map(({ to, label, icon: Icon, end }) => (
-              <li key={to}>
-                <NavLink to={to} end={end} className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}>
-                  <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
-                  <span>{label}</span>
-                </NavLink>
-              </li>
-            ))}
+            {items.map(({ to, label, icon: Icon, end, count, countNoun }) => {
+              const value = count ? navCount(count) : undefined
+              return (
+                <li key={to}>
+                  <NavLink to={to} end={end} className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}>
+                    <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                    <span className={styles.label}>{label}</span>
+                    {value > 0 && (
+                      <span className={`${styles.count} num`}>
+                        <span aria-hidden="true">{value}</span>
+                        <span className="visually-hidden">, {value} {countNoun}</span>
+                      </span>
+                    )}
+                  </NavLink>
+                </li>
+              )
+            })}
           </ul>
         </nav>
         <div className={styles.user}>

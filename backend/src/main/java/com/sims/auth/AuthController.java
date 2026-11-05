@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sims.common.error.ApiException;
+import com.sims.company.CompanyRepository;
 import com.sims.security.SecurityConfig;
 import com.sims.security.SimsUserDetails;
 
@@ -35,12 +36,14 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository contextRepository;
     private final CsrfAuthenticationStrategy csrfStrategy;
+    private final CompanyRepository companies;
 
     public AuthController(AuthenticationManager authenticationManager, SecurityContextRepository contextRepository,
-            CookieCsrfTokenRepository csrfRepository) {
+            CookieCsrfTokenRepository csrfRepository, CompanyRepository companies) {
         this.authenticationManager = authenticationManager;
         this.contextRepository = contextRepository;
         this.csrfStrategy = new CsrfAuthenticationStrategy(csrfRepository);
+        this.companies = companies;
     }
 
     /** Issues the XSRF-TOKEN cookie before the first mutating request. */
@@ -78,7 +81,9 @@ public class AuthController {
         return toSessionUser(user);
     }
 
-    private static SessionUser toSessionUser(SimsUserDetails user) {
-        return new SessionUser(user.id(), user.getUsername(), user.fullName(), user.role());
+    private SessionUser toSessionUser(SimsUserDetails user) {
+        String companyName = user.companyId() == null ? null
+                : companies.findById(user.companyId()).map(c -> c.getName()).orElse(null);
+        return new SessionUser(user.id(), user.getUsername(), user.fullName(), user.role(), user.companyId(), companyName);
     }
 }

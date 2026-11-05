@@ -152,10 +152,10 @@ class AuthApiTest {
     @Tag("FR-04")
     @Test
     void unlistedEndpointsAreDeniedByDefault() throws Exception {
-        mvc.perform(get("/api/v1/postings")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/khong-co-dich-vu-nay")).andExpect(status().isUnauthorized());
 
         MockHttpSession session = (MockHttpSession) login("dpv.test@sims.example.edu", PASSWORD).getRequest().getSession(false);
-        mvc.perform(get("/api/v1/postings").session(session))
+        mvc.perform(get("/api/v1/khong-co-dich-vu-nay").session(session))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN"))
                 .andExpect(jsonPath("$.title").value("Không có quyền truy cập"));

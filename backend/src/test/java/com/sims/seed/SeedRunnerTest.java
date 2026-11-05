@@ -61,6 +61,7 @@ class SeedRunnerTest {
                 "companies", jdbc.queryForList("select name, address, contact_person from company order by name"),
                 "template", jdbc.queryForList("select title, due_offset_days, sort_order from milestone_template_item order by sort_order"),
                 "criteria", jdbc.queryForList("select type, code, label_vi, sort_order from evaluation_criterion order by type, sort_order"),
+                "postings", jdbc.queryForList("select p.title, p.status, p.slots, p.application_deadline, t.name as term from posting p join term t on t.id = p.term_id order by p.title"),
                 "profiles", jdbc.queryForList("select u.email, p.student_code, p.class_name, p.major from student_profile p join app_user u on u.id = p.user_id order by u.email"));
     }
 
@@ -89,6 +90,16 @@ class SeedRunnerTest {
     void everyStudentHasAProfileAndNoOtherRoleDoes() {
         assertThat(jdbc.queryForObject("select count(*) from app_user u left join student_profile p on p.user_id = u.id where u.role = 'STUDENT' and p.user_id is null", Long.class)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from student_profile p join app_user u on u.id = p.user_id where u.role <> 'STUDENT'", Long.class)).isZero();
+    }
+
+    @Tag("FR-09")
+    @Test
+    void seedsPostingsInEveryReviewStatusThroughTheRealService() {
+        assertThat(jdbc.queryForList("select status || ':' || count(*) from posting group by status order by 1", String.class))
+                .containsExactly("PENDING:2", "PUBLISHED:4", "REJECTED:1");
+        assertThat(jdbc.queryForObject("select count(*) from posting p join term t on t.id = p.term_id where t.status = 'CLOSED'", Long.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from posting p join term t on t.id = p.term_id where t.status = 'OPEN' and p.status = 'PUBLISHED' and p.application_deadline < ?", Long.class, ANCHOR)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action in ('POSTING_PUBLISHED', 'POSTING_REJECTED')", Long.class)).isGreaterThanOrEqualTo(5);
     }
 
     @Tag("FR-78")

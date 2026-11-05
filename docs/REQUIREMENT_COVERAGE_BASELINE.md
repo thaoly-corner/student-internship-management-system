@@ -20,10 +20,10 @@ Per CLAUDE.md's completion standard, a screen that renders is not "Done". Its wo
 
 | | Total | Not started | Partial | Done (mock) | Done | Excluded / Not planned |
 |---|---|---|---|---|---|---|
-| FR — Must | 57 | 44 | 8 | 0 | 5 | 0 |
-| FR — Should | 19 | 19 | 0 | 0 | 0 | 0 |
+| FR — Must | 57 | 39 | 8 | 0 | 10 | 0 |
+| FR — Should | 19 | 18 | 0 | 0 | 1 | 0 |
 | FR — Could | 4 | 1 (FR-49) | 0 | 0 | 0 | 3 (FR-71, FR-72, FR-73) |
-| Screens — Must | 27 | 20 | 4 | 0 | 3 | 0 |
+| Screens — Must | 27 | 17 | 4 | 0 | 6 | 0 |
 | Screens — Should | 4 | 4 | 0 | 0 | 0 | 0 |
 | NFR | 12 | 6 | 5 (NFR-01, NFR-03, NFR-07, NFR-08, NFR-10) | 0 | 1 (NFR-09) | 0 |
 
@@ -36,10 +36,10 @@ Build order for Must screens: I1 (10) → I2 (10) → I3 (4) → I4 (3). The inc
 | ID | Screen | Tiêu đề (UI) | Roles | FRs | Incr. | Priority | Status |
 |---|---|---|---|---|---|---|---|
 | C-01 | Company Home | Trang chủ doanh nghiệp | Company | FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
-| C-02 | My Postings | Tin thực tập của tôi | Company | FR-11, FR-15 | I1 | Must | Not started |
-| C-03 | Posting Form | Tạo/sửa tin thực tập | Company | FR-09, FR-14 | I1 | Must | Not started |
+| C-02 | My Postings | Tin thực tập của tôi | Company | FR-11, FR-15 | I1 | Must | Done (M05; FR-15 close and FR-80 term filter join in M10) |
+| C-03 | Posting Form | Tạo/sửa tin thực tập | Company | FR-09, FR-14 | I1 | Must | Done (M05; FR-15 close and FR-80 term filter join in M10) |
 | K-01 | Coordinator Home / Overview | Trang chủ điều phối viên | Coordinator | FR-65 | I1 | Must | Partial (M02: landing header only; M06) |
-| K-02 | Postings Review | Duyệt tin thực tập | Coordinator | FR-12 | I1 | Must | Not started |
+| K-02 | Postings Review | Duyệt tin thực tập | Coordinator | FR-12 | I1 | Must | Done (M05; FR-15 close and FR-80 term filter join in M10) |
 | L-01 | Lecturer Home | Trang chủ giảng viên | Lecturer | FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
 | S-01 | Student Home | Trang chủ sinh viên | Student | FR-22, FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
 | S-02 | My Profile | Hồ sơ của tôi | Student | FR-05 | I1 | Must | Done (M04) |
@@ -130,12 +130,12 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-06 | MUST-02 | Must | I1 | T | — (no screen) | The system shall validate the profile: mandatory fields present, email format valid, student ID and email unique. | Done | M04: required fields, email format, length limits; student ID and email unique (case-insensitive, across every role), both reported at once; DB indexes as backstop. Evidence: `backend/src/test/java/com/sims/student/StudentProfileApiTest.java` `missingMandatoryFields…`, `studentIdAndEmailMustBeUnique…`, `anEmailUsedByAnotherRole…`; `frontend/src/features/profile/ProfilePage.test.jsx`; `frontend/e2e/profile.spec.js` (Chrome + Edge). |
 | FR-07 | MUST-02 | Must | I1 | T | — (no screen) | Profile data shall persist after logout and login. | Done | M04: profile persists across logout/login (`backend/src/test/java/com/sims/student/StudentProfileApiTest.java` `anUpdatePersistsAcrossLogoutAndLogin`, `frontend/e2e/profile.spec.js` (Chrome + Edge)) and across a server restart (NFR-03 harness). |
 | FR-08 | MUST-02 | Must | I2 | T | X-04 | The Coordinator, and the assigned Lecturer for the own students, shall view a Student profile read-only. | Not started |  |
-| FR-09 | MUST-03 | Must | I1 | T | C-03 | A Company user shall create an internship posting with: company, term, title, description, requirements/skills, … | Not started |  |
-| FR-10 | MUST-03 | Must | I1 | T | — (no screen) | The system shall validate a posting: mandatory fields present; slots at least 1; application deadline on or before the … | Not started |  |
-| FR-11 | MUST-03 | Must | I1 | T | C-02 | A Company user shall see only the postings of the own company and their status. | Not started |  |
-| FR-12 | MUST-03 | Must | I1 | T | K-02 | The Coordinator shall list postings by status and confirm (publish) or reject a Pending posting; a rejection requires a … | Not started |  |
-| FR-13 | MUST-03 | Must | I1 | T | — (no screen) | Only Published postings shall be visible to Students. | Not started |  |
-| FR-14 | SHOULD-05 | Should | I1 | T | C-03 | A Company user shall edit a posting while it is Pending or Rejected; saving a Rejected posting returns it to Pending. | Not started |  |
+| FR-09 | MUST-03 | Must | I1 | T | C-03 | A Company user shall create an internship posting with: company, term, title, description, requirements/skills, … | Done | M05 C-03: a Company creates a posting (all SRS fields; location and work mode per PA-34) that starts Pending for its own company; audited. Evidence: `backend/src/test/java/com/sims/posting/PostingApiTest.java` `aCompanyCreatesAPosting…`; `frontend/src/features/postings/postings.test.jsx`; `frontend/e2e/postings.spec.js` (Chrome + Edge). |
+| FR-10 | MUST-03 | Must | I1 | T | — (no screen) | The system shall validate a posting: mandatory fields present; slots at least 1; application deadline on or before the … | Done | M05: mandatory fields, slots ≥ 1, deadline ≤ start < end (Vietnamese field messages; DB CHECK backstop); deadline on the start day allowed. Evidence: `backend/src/test/java/com/sims/posting/PostingApiTest.java` `invalidPostingsAreRefused…`, `theDeadlineMayFallOnTheStartDate`; `frontend/src/features/postings/postings.test.jsx`; `frontend/e2e/postings.spec.js` (Chrome + Edge). |
+| FR-11 | MUST-03 | Must | I1 | T | C-02 | A Company user shall see only the postings of the own company and their status. | Done | M05 C-02: a Company lists, reads and edits only its own company’s postings (another company’s posting is 404). Evidence: `backend/src/test/java/com/sims/posting/PostingApiTest.java` `aCompanySeesAndTouchesOnlyItsOwnPostings`; `frontend/src/features/postings/postings.test.jsx`. |
+| FR-12 | MUST-03 | Must | I1 | T | K-02 | The Coordinator shall list postings by status and confirm (publish) or reject a Pending posting; a rejection requires a … | Done | M05 K-02: the Coordinator lists by status (Pending queue oldest first) and publishes or rejects (reason required); a second decision is refused; decided-by and time recorded and audited; QueueNext. Evidence: `backend/src/test/java/com/sims/posting/PostingApiTest.java` `theCoordinatorPublishes…`, `aRejectionNeedsAReason…`, `theReviewQueueIsOldestFirst…`, `aDecisionOnAStaleVersionIsRefused`; `frontend/src/features/postings/postings.test.jsx`; `frontend/e2e/postings.spec.js` (Chrome + Edge). |
+| FR-13 | MUST-03 | Must | I1 | T | — (no screen) | Only Published postings shall be visible to Students. | Done | M05: Students get only Published postings of Open terms; a status filter cannot widen it; Pending and Rejected are 404; review details hidden. Evidence: `backend/src/test/java/com/sims/posting/PostingApiTest.java` `studentsSeeOnlyPublishedPostingsOfOpenTerms…`; `frontend/e2e/postings.spec.js` (Chrome + Edge). The S-03 screen itself is M07. |
+| FR-14 | SHOULD-05 | Should | I1 | T | C-03 | A Company user shall edit a posting while it is Pending or Rejected; saving a Rejected posting returns it to Pending. | Done | M05 (Should): edit while Pending or Rejected; saving a Rejected posting returns it to Pending (audited); Published postings cannot be edited. Evidence: `backend/src/test/java/com/sims/posting/PostingApiTest.java` `editingARejectedPostingSendsItBackForReview`, `aPublishedPostingCannotBeEdited`; `frontend/e2e/postings.spec.js` (Chrome + Edge). |
 | FR-15 | SHOULD-05 | Should | I2 | T | C-02 | A Company user or the Coordinator shall close a Published posting; a Closed posting accepts no new applications. | Not started |  |
 | FR-16 | MUST-04 | Must | I2 | T | S-03, S-04 | A Student shall see a list of Published postings of the Open terms and the detail of each. | Not started |  |
 | FR-17 | SHOULD-01 | Should | I2 | T | S-03 | A Student shall filter/search Published postings by keyword, company or work mode. | Not started |  |
@@ -199,7 +199,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-75 | MUST-14 | Must | I2 | T | K-06 | The Coordinator shall assign the supervising Lecturer to a placement, at approval or afterwards; a placement without a … | Not started |  |
 | FR-76 | MUST-14 | Must | I3 | T | — (no screen) | The system shall refuse progress updates and milestone completion for a placement that has no supervising Lecturer, … | Not started |  |
 | FR-77 | SHOULD-06 | Should | I3 | T | S-06 | A Student shall send a request to cancel an approved placement, with a reason; the request is listed for the … | Not started |  |
-| FR-78 | MUST-15 | Must | I1 | T | — (no screen) | Every posting belongs to a term and every placement takes the term of its posting; the rule of BR2 is applied per term, … | Partial | M03: Term entity and data (DEC-08); role-scoped `GET /api/v1/terms` (`TermApiTest`: Student and Company Open only, Lecturer and Coordinator all; `e2e/reference-data.spec.js`). Postings-in-term and placements-take-term arrive with M05 and M08; the BR2-per-term rule arrives with M08. |
+| FR-78 | MUST-15 | Must | I1 | T | — (no screen) | Every posting belongs to a term and every placement takes the term of its posting; the rule of BR2 is applied per term, … | Partial | M03 Term data and role-scoped `GET /api/v1/terms` (`TermApiTest`); M05: every posting belongs to a term (FK, NOT NULL). Placements take the term of their posting and BR2 per term in M08. |
 | FR-79 | SHOULD-10 | Should | I2 | T | K-08 | The Coordinator shall create and edit terms (name, start and end date, application window) and set a term to Open or … | Not started |  |
 | FR-80 | SHOULD-10 | Should | I2 | D | K-03, K-05 | Lists of postings, applications and placements shall be filterable by term so that data of earlier terms can be looked … | Not started |  |
 
@@ -264,6 +264,7 @@ These come from inventory §4 and SRS §2.3: notification screen; CSV import scr
 
 | Date | Change | By |
 |---|---|---|
+| 2026-11-05 | M05 Postings: FR-09 to FR-14 Done; C-02, C-03 and K-02 Done (I1 scope). | Claude (M05) |
 | 2026-11-05 | M04 Student profile: FR-05, FR-06, FR-07 and S-02 Done. | Claude (M04) |
 | 2026-11-05 | M03 Seed and reference data: FR-34, FR-70 and FR-78 Partial with evidence. | Claude (M03) |
 | 2026-11-05 | M00 and M01 completed: NFR-09 Done; NFR-03, NFR-10 and FR-69 Partial (infrastructure). | Claude (M00/M01) |

@@ -18,6 +18,7 @@ public final class SimsUserDetails implements UserDetails, CredentialsContainer 
     private final String email;
     private final String fullName;
     private final Role role;
+    private final Long companyId;
     private final boolean active;
     private transient String passwordHash;
 
@@ -26,6 +27,7 @@ public final class SimsUserDetails implements UserDetails, CredentialsContainer 
         this.email = user.getEmail();
         this.fullName = user.getFullName();
         this.role = user.getRole();
+        this.companyId = user.getCompanyId();
         this.active = user.isActive();
         this.passwordHash = user.getPasswordHash();
     }
@@ -40,6 +42,11 @@ public final class SimsUserDetails implements UserDetails, CredentialsContainer 
 
     public Role role() {
         return role;
+    }
+
+    /** The Company user's company (null for every other role); the scope of every Company query (FR-11). */
+    public Long companyId() {
+        return companyId;
     }
 
     @Override

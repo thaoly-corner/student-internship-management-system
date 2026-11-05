@@ -14,6 +14,8 @@
 }
 
 .block { width: 100%; }
+.link { text-decoration: none; }
+.link.primary, .link.primary:hover { color: var(--sheet); }
 
 .primary {
   height: var(--button-height);

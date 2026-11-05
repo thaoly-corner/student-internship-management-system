@@ -2,9 +2,11 @@
 // isolation. It is never shipped and proves nothing about server-side security; the backend tests do that.
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { postingHandlers, seedPostings } from './postingsFixture.js'
 
 export const PASSWORD = 'Thu-nghiem-2026'
 export const ACCOUNTS = {
+  'dn.test@sims.example.edu': { id: 3, email: 'dn.test@sims.example.edu', fullName: 'Nguyễn Văn Tài', role: 'COMPANY', companyId: 1, companyName: 'Công ty TNHH Công nghệ Lá Me' },
   'sv.test@sims.example.edu': { id: 1, email: 'sv.test@sims.example.edu', fullName: 'Trần Thị Bảo Ngọc', role: 'STUDENT' },
   'dpv.test@sims.example.edu': { id: 2, email: 'dpv.test@sims.example.edu', fullName: 'ThS. Phạm Thu Hà', role: 'COORDINATOR' },
 }
@@ -14,7 +16,7 @@ export const PROFILE = {
   major: 'Khoa học Máy tính', phone: null, skills: 'Java', version: 0,
 }
 
-export const state = { session: null, failLogout: false, profile: { ...PROFILE }, profileSaves: 0 }
+export const state = { session: null, failLogout: false, profile: { ...PROFILE }, profileSaves: 0, postings: seedPostings() }
 
 const problem = (status, code, title, detail, fieldErrors) =>
   HttpResponse.json({ status, code, title, detail, ...(fieldErrors ? { fieldErrors } : {}) },
@@ -67,5 +69,7 @@ handlers.push(
     return HttpResponse.json(state.profile)
   }),
 )
+
+handlers.push(...postingHandlers(state))
 
 export const server = setupServer(...handlers)

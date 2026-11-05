@@ -47,6 +47,8 @@
 }
 .item:hover { background: var(--cover-cardstock); color: var(--ink); }
 .active, .active:hover { background: var(--cover-cardstock-deep); color: var(--ink); }
+.label { flex: 1; min-width: 0; }
+.count { flex: none; min-width: 22px; padding: 0 7px; border-radius: 10px; background: var(--sheet); color: var(--ink); font-size: var(--fs-meta); line-height: 20px; text-align: center; }
 
 .user { margin-top: auto; padding: var(--space-md) 10px 0; }
 .userName { font-weight: 500; }
