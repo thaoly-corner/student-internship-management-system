@@ -1,0 +1,18 @@
+.panel { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); border: 1px solid var(--edge); border-radius: var(--radius-panel); }
+.title { font: 600 var(--fs-body) / var(--lh-body) var(--font); }
+.cells { list-style: none; display: grid; }
+.cell + .cell { border-left: 1px solid var(--rule); }
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-decoration: none;
+}
+.cell:first-child .link { padding-left: 0; }
+.link:hover { background: var(--raised); }
+.link:hover .label { color: var(--dossier-blue); }
+.label { color: var(--ink-muted); font-size: var(--fs-body); }
+.figure { font: 500 var(--fs-figure) / var(--lh-figure) var(--font); font-family: var(--font-figures); }

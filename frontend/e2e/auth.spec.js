@@ -4,10 +4,10 @@ import AxeBuilder from '@axe-core/playwright'
 // Seed accounts (backend SeedRunner). The password is read from the environment, never committed.
 const PASSWORD = process.env.SIMS_SEED_PASSWORD
 const ACCOUNTS = [
-  { email: 'sv.2212345@sims.example.edu', home: '/sv', title: 'Trang chủ', label: 'Trần Thị Bảo Ngọc · Sinh viên' },
-  { email: 'dn.nguyen.vantai@sims.example.edu', home: '/dn', title: 'Trang chủ', label: 'Nguyễn Văn Tài · Doanh nghiệp' },
-  { email: 'gv.le.hoangphuc@sims.example.edu', home: '/gv', title: 'Trang chủ', label: 'TS. Lê Hoàng Phúc · Giảng viên' },
-  { email: 'dpv.pham.thuha@sims.example.edu', home: '/dpv', title: 'Tổng quan', label: 'ThS. Phạm Thu Hà · Điều phối viên' },
+  { email: 'sv.2212345@sims.example.edu', home: '/sv', title: 'Trang chủ', name: 'Trần Thị Bảo Ngọc', role: 'Sinh viên' },
+  { email: 'dn.nguyen.vantai@sims.example.edu', home: '/dn', title: 'Trang chủ', name: 'Nguyễn Văn Tài', role: 'Doanh nghiệp' },
+  { email: 'gv.le.hoangphuc@sims.example.edu', home: '/gv', title: 'Trang chủ', name: 'TS. Lê Hoàng Phúc', role: 'Giảng viên' },
+  { email: 'dpv.pham.thuha@sims.example.edu', home: '/dpv', title: 'Tổng quan', name: 'ThS. Phạm Thu Hà', role: 'Điều phối viên' },
 ]
 
 test.beforeAll(() => {
@@ -32,7 +32,9 @@ for (const account of ACCOUNTS) {
     await login(page, account.email)
     await expect(page).toHaveURL(account.home)
     await expect(page.getByRole('heading', { level: 1, name: account.title })).toBeVisible()
-    await expect(page.getByText(account.label)).toBeVisible()
+    const userBlock = page.getByRole('complementary')
+    await expect(userBlock.getByText(account.name, { exact: true })).toBeVisible()
+    await expect(userBlock.getByText(account.role, { exact: true })).toBeVisible()
   })
 }
 

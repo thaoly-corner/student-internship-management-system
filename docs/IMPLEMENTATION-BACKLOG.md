@@ -158,6 +158,19 @@
 - **Depends on:** M03
 
 ### M06 · Role homes, core and I1 panels (S-01, C-01, L-01, K-01)
+
+> **Status: DONE (2026-11-05).**
+> - **Homes (`RoleHome`):**
+>   - every role lands on its home with its built shortcuts;
+>   - C-01: a postings-by-status `CountGroup` (each count links to the filtered C-02 list) and "Tin bị từ chối cần sửa";
+>   - K-01: the open term, the Pending-postings count (links to K-02) and the oldest Pending postings;
+>   - S-01 and L-01: landing page only in I1, with no placeholder panels (DEC-06).
+> - **Tests:**
+>   - counts equal list totals: a backend test plus an E2E check against the real database;
+>   - NFR-12 three-click paths in E2E;
+>   - an axe check on every home.
+> - **Deviation:** no separate `/home/summary` endpoint yet. The I1 panels reuse `/postings/counts` and `/postings`, so the home numbers come from the same queries as the lists they open. A summary endpoint is added when a home first needs data from several modules (I2).
+> - **Accessibility fix:** a count link's name now starts with its visible text (`label-content-name-mismatch`).
 - **Scope:** `GET /home/summary`, landing pages with navigation and shortcuts (DEC-07), C-01's postings-by-status panel, K-01's Pending-postings count, and the FR-68 `Notice` pattern wired into M04 and M05.
 - **FR:** FR-68 (S), FR-65 (S, part)
 - **Done when:**

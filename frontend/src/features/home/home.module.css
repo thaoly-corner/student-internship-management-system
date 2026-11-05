@@ -1,0 +1,13 @@
+/* T1 Home (PAGE-LAYOUTS §1): header, the count row, short lists capped at 5 with "Xem tất cả", shortcuts. */
+.page { display: flex; flex-direction: column; gap: var(--space-xl); max-width: 1078px; }
+.panel { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); border: 1px solid var(--edge); border-radius: var(--radius-panel); }
+.panelHead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-lg); }
+.panelTitle { font: 600 var(--fs-body) / var(--lh-body) var(--font); }
+.meta { color: var(--ink-muted); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.rows { list-style: none; display: flex; flex-direction: column; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-lg); padding: var(--space-sm) 0; border-top: 1px solid var(--rule); }
+.row:first-child { border-top: 0; padding-top: 0; }
+.rowMain { display: flex; flex-direction: column; min-width: 0; }
+.rowMain a { font-weight: 500; text-decoration: none; }
+.rowMain a:hover { text-decoration: underline; }
+.shortcuts { display: flex; flex-direction: column; gap: var(--space-sm); padding-left: 18px; }

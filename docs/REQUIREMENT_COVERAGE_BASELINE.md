@@ -21,11 +21,11 @@ Per CLAUDE.md's completion standard, a screen that renders is not "Done". Its wo
 | | Total | Not started | Partial | Done (mock) | Done | Excluded / Not planned |
 |---|---|---|---|---|---|---|
 | FR — Must | 57 | 39 | 8 | 0 | 10 | 0 |
-| FR — Should | 19 | 18 | 0 | 0 | 1 | 0 |
+| FR — Should | 19 | 16 | 2 | 0 | 1 | 0 |
 | FR — Could | 4 | 1 (FR-49) | 0 | 0 | 0 | 3 (FR-71, FR-72, FR-73) |
-| Screens — Must | 27 | 17 | 4 | 0 | 6 | 0 |
+| Screens — Must | 27 | 17 | 2 | 0 | 8 | 0 |
 | Screens — Should | 4 | 4 | 0 | 0 | 0 | 0 |
-| NFR | 12 | 6 | 5 (NFR-01, NFR-03, NFR-07, NFR-08, NFR-10) | 0 | 1 (NFR-09) | 0 |
+| NFR | 12 | 5 | 6 (NFR-01, NFR-03, NFR-07, NFR-08, NFR-10, NFR-12) | 0 | 1 (NFR-09) | 0 |
 
 The repository contains only a React placeholder page and an empty Spring Boot application (see audit §1). FR-71 is Could with no planned screen, and FR-72 and FR-73 are listed as "not built" in inventory §4. Their status was taken from the source, not decided here.
 
@@ -35,13 +35,13 @@ Build order for Must screens: I1 (10) → I2 (10) → I3 (4) → I4 (3). The inc
 
 | ID | Screen | Tiêu đề (UI) | Roles | FRs | Incr. | Priority | Status |
 |---|---|---|---|---|---|---|---|
-| C-01 | Company Home | Trang chủ doanh nghiệp | Company | FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
+| C-01 | Company Home | Trang chủ doanh nghiệp | Company | FR-68 | I1 | Must | Done for I1 (M06: landing, postings-by-status counts, rejected postings to fix; interns panel in M09, evaluations panel in M16) |
 | C-02 | My Postings | Tin thực tập của tôi | Company | FR-11, FR-15 | I1 | Must | Done (M05; FR-15 close and FR-80 term filter join in M10) |
 | C-03 | Posting Form | Tạo/sửa tin thực tập | Company | FR-09, FR-14 | I1 | Must | Done (M05; FR-15 close and FR-80 term filter join in M10) |
-| K-01 | Coordinator Home / Overview | Trang chủ điều phối viên | Coordinator | FR-65 | I1 | Must | Partial (M02: landing header only; M06) |
+| K-01 | Coordinator Home / Overview | Trang chủ điều phối viên | Coordinator | FR-65 | I1 | Must | Done for I1 (M06: landing, Pending-postings count and queue; further FR-65 counts in M09, M14, M17) |
 | K-02 | Postings Review | Duyệt tin thực tập | Coordinator | FR-12 | I1 | Must | Done (M05; FR-15 close and FR-80 term filter join in M10) |
-| L-01 | Lecturer Home | Trang chủ giảng viên | Lecturer | FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
-| S-01 | Student Home | Trang chủ sinh viên | Student | FR-22, FR-68 | I1 | Must | Partial (M02: landing header only; M06) |
+| L-01 | Lecturer Home | Trang chủ giảng viên | Lecturer | FR-68 | I1 | Must | Partial (M06: landing only; assigned-students panel in M09) |
+| S-01 | Student Home | Trang chủ sinh viên | Student | FR-22, FR-68 | I1 | Must | Partial (M06: landing + profile shortcut; FR-22 applications panel in M07) |
 | S-02 | My Profile | Hồ sơ của tôi | Student | FR-05 | I1 | Must | Done (M04) |
 | X-01 | Login | Đăng nhập | All | FR-01, FR-02 | I1 | Must | Done (M02) |
 | X-02 | Access Denied / Error | Không có quyền truy cập / Lỗi | All | FR-04 | I1 | Must | Done (M02) |
@@ -122,7 +122,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 
 | FR | Group | Priority | Incr. | Verif. | Screens (inventory §6) | Requirement (SRS v0.3, abridged) | Status | Notes |
 |---|---|---|---|---|---|---|---|---|
-| FR-01 | MUST-01 | Must | I1 | T | X-01 | The system shall authenticate a user by university email and password and open the home screen of the user's role. | Done | M02. Evidence: `backend/src/test/java/com/sims/auth/AuthApiTest.java` `loginReturnsTheUsersRoleAndOpensASession` (4 roles), `emailIsCaseInsensitiveAndTrimmed`, `wrongPassword…SameVietnameseMessage`; `AuthHttpFlowTest`; `frontend/e2e/auth.spec.js` (Chrome + Edge, 1366×768) FR-01 tests. |
+| FR-01 | MUST-01 | Must | I1 | T | X-01 | The system shall authenticate a user by university email and password and open the home screen of the user's role. | Done | M02 + M06: login opens the role home, which now carries the role’s shortcuts and I1 panels. Evidence: `AuthApiTest`, `AuthHttpFlowTest`, `e2e/auth.spec.js`, `e2e/home.spec.js`. |
 | FR-02 | MUST-01 | Must | I1 | T | X-01 | The system shall end the session on logout and shall refuse every screen and API call without a valid session. | Done | M02. Evidence: `withoutASessionEveryProtectedCallIsRefused`, `logoutEndsTheSession`, `AuthHttpFlowTest` (logout then 401), `frontend/e2e/auth.spec.js` (Chrome + Edge, 1366×768) FR-02. |
 | FR-03 | MUST-01 | Must | I1 | T | — (no screen) | The system shall enforce the role permissions of Section 5.2 on the server for every API call, not only by hiding … | Partial | M02 built the framework: server-side default deny (`SecurityConfig`), role authorities, 401/403 contract (`unlistedEndpointsAreDeniedByDefault`). Each later module adds its endpoints, role gates and `AccessPolicy` scope checks; the full §4.3 matrix test grows with them. |
 | FR-04 | MUST-01 | Must | I1 | T | X-02 | The system shall show an access-denied message when a user requests a function or record outside his/her role or scope. | Partial | M02: X-02 (403/401/404/500) and the 403 ProblemDetail work (`frontend/src/app/guards.test.jsx`, `frontend/e2e/auth.spec.js` (Chrome + Edge, 1366×768)). Record-level "outside scope" denials are verified per module as scoped records appear. |
@@ -186,10 +186,10 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-62 | MUST-12 | Must | I4 | T | X-03, K-05 | The system shall show, for a placement, which of the four completion conditions are met and which are missing. | Not started |  |
 | FR-63 | MUST-10 | Must | I4 | D | X-03 | The system shall show the result summary of a Completed placement: Company score, Lecturer score and the overall result … | Not started | Must. DEC-04: the overall result is rounded to the nearest 0.5. Weights (OI-4) and the tie rule are still open. |
 | FR-64 | MUST-12 | Must | I4 | T | X-03 | An authorized user shall open a lifecycle trace of a placement: Student, Applications, Approved Placement, Progress, … | Not started |  |
-| FR-65 | SHOULD-02 | Should | I4 | D | K-01 | The Coordinator shall see an overview of pending postings, pending applications, placements without a Lecturer, open … | Not started | Should. DEC-07: delivered panel by panel on K-01 from I1 to I4; complete in I4. |
+| FR-65 | SHOULD-02 | Should | I4 | D | K-01 | The Coordinator shall see an overview of pending postings, pending applications, placements without a Lecturer, open … | Partial | M06 (Should, DEC-07): K-01 shows the Pending-postings count and the oldest Pending postings; counts equal the list totals (`PostingApiTest.homeCountsEqualTheTotalsOfTheListsTheyLinkTo`, `e2e/home.spec.js`). Pending applications and Lecturer-needed (M09), open cancellation requests (M14) and needs-attention (M17) complete it. |
 | FR-66 | MUST-11 | Must | I1 | T | — (no screen) | The system shall validate all mandatory input on the server and show a meaningful Vietnamese message; invalid or … | Partial | M02: the validation and error contract (Vietnamese ProblemDetail, field errors; `invalidInputIsRejectedWithVietnameseFieldMessages`). Applies to login only so far. |
 | FR-67 | MUST-11 | Must | I1 | T | — (no screen) | The system shall store all records in the database so that they persist across sessions and server restarts. | Partial | M02: accounts persist in PostgreSQL via Flyway V1. The server-restart persistence test is M00 work, still open. |
-| FR-68 | SHOULD-03 | Should | I1 | D | S-01, C-01, L-01 | The system shall show status labels and confirmation messages after save, submit, approve and reject. | Not started | Should. DEC-07: the Must core of the home screens is the landing page plus navigation (FR-01, NFR-12); the summary panels are Should. |
+| FR-68 | SHOULD-03 | Should | I1 | D | S-01, C-01, L-01 | The system shall show status labels and confirmation messages after save, submit, approve and reject. | Partial | M02–M06 (Should): status pills and confirmation notices after save, submit, publish and reject (`Notice`, `StatusPill`; S-02, C-03, K-02); C-01 postings-by-status panel (DEC-07). Evidence: `frontend/src/features/home/RoleHome.test.jsx`, `frontend/e2e/home.spec.js`. Panels for applications, placements and evaluations join with their modules. |
 | FR-69 | MUST-11 | Must | I2 | T | — (no screen) | The system shall record the acting user and time for approvals, rejections, overrides, reopenings and submissions. | Partial | M00: audit infrastructure ready (`AuditServiceTest`); the decision, override and submission actions are recorded by M05, M08, M09, M14, M16 and M17. |
 | FR-70 | MUST-13 | Must | I1 | D | — (no screen) | A seed script shall create repeatable demo and test data: one Open term and one Closed term, users of the four roles, a … | Partial | M03: `SeedRunner` and `SeedData` load one Open and one Closed term (relative to the seed day), 3 fictional companies, 22 accounts of all four roles (2 users at one company, PA-28; 1 inactive), the milestone template and the Appendix A criteria. Repeatable: `SeedRunnerTest.runningTheSeedTwiceGivesTheSameData`; also verified against the local database. Postings, applications and placements are added by M05, M07, M08 and later. |
 | FR-71 | COULD-01 | Could | I4 | D | — (no screen) | The system shall send simulated email notifications for key events (A13). | Not planned (Could) | Could. No notification screen (inventory §4). Not scheduled. |
@@ -218,7 +218,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | NFR-09 | Security basics | Salted hash; 0 secrets found by scan; 30-min idle expiry | Done | M02 and M00: BCrypt-12 salted hashes, 30-minute idle timeout, HttpOnly cookie, session-ID rotation (`AuthApiTest`, `AuthHttpFlowTest`); the gitleaks scan finds 0 secrets in history (CI job `secrets`; two reviewed test-fixture false positives in `.gitleaksignore`). |
 | NFR-10 | Auditability | 100% of listed actions carry user and timestamp | Partial | M00: append-only `audit_log` and `AuditService` (`AuditServiceTest`: actor, time, reason, snapshots; rolls back with its change; the DB refuses UPDATE, DELETE and TRUNCATE). Each audited action is added by its module. |
 | NFR-11 | Runnability | Clean checkout → running and seeded in ≤ 30 min (checked by a non-author) | Not started | Locally there is no Maven or mvnw (OQ-23). |
-| NFR-12 | Navigation | Each Must function reachable within 3 clicks from role home | Not started | Team target. |
+| NFR-12 | Navigation | Each Must function reachable within 3 clicks from role home | Partial | M06: every built Must function is within 3 clicks of its role home (counted in `e2e/home.spec.js`: C-03 in 1, C-03 edit in 2, K-02 decision in 2, S-02 in 1). Re-checked as screens are added; full audit in M19. |
 
 ## 5. Acceptance criteria (13) → FRs (SRS §9.1)
 
@@ -264,6 +264,7 @@ These come from inventory §4 and SRS §2.3: notification screen; CSV import scr
 
 | Date | Change | By |
 |---|---|---|
+| 2026-11-05 | M06 Role homes: C-01 and K-01 done for I1; S-01 and L-01 landing only; FR-65 and FR-68 Partial; NFR-12 checked for built screens. | Claude (M06) |
 | 2026-11-05 | M05 Postings: FR-09 to FR-14 Done; C-02, C-03 and K-02 Done (I1 scope). | Claude (M05) |
 | 2026-11-05 | M04 Student profile: FR-05, FR-06, FR-07 and S-02 Done. | Claude (M04) |
 | 2026-11-05 | M03 Seed and reference data: FR-34, FR-70 and FR-78 Partial with evidence. | Claude (M03) |
