@@ -1,0 +1,21 @@
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  font: 500 var(--fs-meta) / var(--lh-meta) var(--font);
+  white-space: nowrap;
+}
+.glyph { flex: none; }
+.flag { border: 1px solid currentColor; padding: 1px 7px; background: transparent; }
+
+.waiting { background: var(--tone-waiting-bg); color: var(--tone-waiting-ink); }
+.active { background: var(--tone-active-bg); color: var(--tone-active-ink); }
+.done { background: var(--tone-done-bg); color: var(--tone-done-ink); }
+.negative { background: var(--tone-negative-bg); color: var(--tone-negative-ink); }
+.ended { background: var(--tone-ended-bg); color: var(--tone-ended-ink); }
+
+.flag.waiting, .flag.active, .flag.done, .flag.negative, .flag.ended { background: var(--sheet); }

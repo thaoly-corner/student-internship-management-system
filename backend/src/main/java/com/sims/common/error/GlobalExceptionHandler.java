@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -35,6 +36,12 @@ public class GlobalExceptionHandler {
                 .map(error -> problems.fieldError(error.getField(), error.getDefaultMessage()))
                 .toList();
         return problems.problem(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION", fieldErrors);
+    }
+
+    /** Someone else changed the record first (ARCHITECTURE.md 3.4). The user reloads and decides again. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail handleStale(OptimisticLockingFailureException ex) {
+        return problems.problem(HttpStatus.CONFLICT, "STALE_STATE");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

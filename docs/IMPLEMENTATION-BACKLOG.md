@@ -12,6 +12,15 @@
 ## Increment I1 — foundation, access, postings, homes core
 
 ### M00 · Backend foundation
+
+> **Status: DONE (2026-11-05).** Beyond what M02 delivered:
+> - `audit_log` (V2), append-only through a DB trigger that refuses UPDATE, DELETE and TRUNCATE (A7);
+> - `AuditService` with MANDATORY transaction propagation;
+> - the 409 `STALE_STATE` mapping;
+> - the restart-persistence test (`PersistenceAcrossRestartTest`);
+> - a gitleaks secret scan in CI, with two reviewed test-fixture false positives in `.gitleaksignore`.
+>
+> **Deviation:** A7 is enforced with a trigger rather than DB role privileges, so it also holds on a single-user local or demo database.
 - **Scope:**
   - **Dependencies and build:** add Spring Security, Flyway and Testcontainers (A2) and the Maven wrapper (PA-23).
   - **Configuration:** profiles `dev` and `seed`; `Clock` bean for Asia/Ho_Chi_Minh; CSRF.
@@ -28,6 +37,14 @@
 - **Depends on:** —
 
 ### M01 · Frontend foundation and design system base
+
+> **Status: DONE (2026-11-05).**
+> - **Helpers:** `lib/format.js` (dates, decimal comma, counts, week labels).
+> - **Components:** `Field` frame, `Select`, `TextArea`, `DateField`, `StatusPill`/`FlagChip`, `Skeleton`, `EmptyState`, `BlockError`, `ReadOnlyBanner`, `ConfirmDialog`, `Tabs` (query-aware), `FilterBar`, `DataTable`.
+> - **Gallery:** a dev-only gallery at `/_thu-vien`, excluded from production builds.
+> - **Tests:** component state tests; a Playwright and axe gallery check in Chrome and Edge.
+>
+> **Deferred:** the `DateField` calendar button, a typed field ships first (it accepts `3/8/2026`, `03-08-2026` and ISO).
 - **Scope:**
   - **Dependencies and tooling:** add the libraries (A2); configure ESLint and Vitest; add the Vite `/api` proxy.
   - **Base files:** `index.html` with `lang="vi"`; self-hosted Be Vietnam Pro; `tokens.css` from the DESIGN.md frontmatter; `strings/vi.js` glossary; `lib/format.js`; the `api/http.js` wrapper (CSRF, `ApiError`, 401 handling).

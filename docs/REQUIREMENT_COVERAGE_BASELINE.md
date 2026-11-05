@@ -20,12 +20,12 @@ Per CLAUDE.md's completion standard, a screen that renders is not "Done". Its wo
 
 | | Total | Not started | Partial | Done (mock) | Done | Excluded / Not planned |
 |---|---|---|---|---|---|---|
-| FR — Must | 57 | 50 | 5 | 0 | 2 | 0 |
+| FR — Must | 57 | 49 | 6 | 0 | 2 | 0 |
 | FR — Should | 19 | 19 | 0 | 0 | 0 | 0 |
 | FR — Could | 4 | 1 (FR-49) | 0 | 0 | 0 | 3 (FR-71, FR-72, FR-73) |
 | Screens — Must | 27 | 21 | 4 | 0 | 2 | 0 |
 | Screens — Should | 4 | 4 | 0 | 0 | 0 | 0 |
-| NFR | 12 | 8 | 4 (NFR-01, NFR-07, NFR-08, NFR-09) | 0 | 0 | 0 |
+| NFR | 12 | 6 | 5 (NFR-01, NFR-03, NFR-07, NFR-08, NFR-10) | 0 | 1 (NFR-09) | 0 |
 
 The repository contains only a React placeholder page and an empty Spring Boot application (see audit §1). FR-71 is Could with no planned screen, and FR-72 and FR-73 are listed as "not built" in inventory §4. Their status was taken from the source, not decided here.
 
@@ -190,7 +190,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-66 | MUST-11 | Must | I1 | T | — (no screen) | The system shall validate all mandatory input on the server and show a meaningful Vietnamese message; invalid or … | Partial | M02: the validation and error contract (Vietnamese ProblemDetail, field errors; `invalidInputIsRejectedWithVietnameseFieldMessages`). Applies to login only so far. |
 | FR-67 | MUST-11 | Must | I1 | T | — (no screen) | The system shall store all records in the database so that they persist across sessions and server restarts. | Partial | M02: accounts persist in PostgreSQL via Flyway V1. The server-restart persistence test is M00 work, still open. |
 | FR-68 | SHOULD-03 | Should | I1 | D | S-01, C-01, L-01 | The system shall show status labels and confirmation messages after save, submit, approve and reject. | Not started | Should. DEC-07: the Must core of the home screens is the landing page plus navigation (FR-01, NFR-12); the summary panels are Should. |
-| FR-69 | MUST-11 | Must | I2 | T | — (no screen) | The system shall record the acting user and time for approvals, rejections, overrides, reopenings and submissions. | Not started | No audit entity in the data model (OQ-14). |
+| FR-69 | MUST-11 | Must | I2 | T | — (no screen) | The system shall record the acting user and time for approvals, rejections, overrides, reopenings and submissions. | Partial | M00: audit infrastructure ready (`AuditServiceTest`); the decision, override and submission actions are recorded by M05, M08, M09, M14, M16 and M17. |
 | FR-70 | MUST-13 | Must | I1 | D | — (no screen) | A seed script shall create repeatable demo and test data: one Open term and one Closed term, users of the four roles, a … | Partial | M02: `SeedRunner` (profile `seed`) loads 10 accounts of all four roles, including one inactive, repeatably (run twice and verified). M03 adds terms, companies and the rest. |
 | FR-71 | COULD-01 | Could | I4 | D | — (no screen) | The system shall send simulated email notifications for key events (A13). | Not planned (Could) | Could. No notification screen (inventory §4). Not scheduled. |
 | FR-72 | COULD-02 | Could | I4 | D | — (no screen) | The Coordinator shall import users or students from a CSV file through a screen. | Excluded (screen not built) | Could. CSV import screen is listed as not built (inventory §4); seed script instead. |
@@ -209,14 +209,14 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 |---|---|---|---|---|
 | NFR-01 | Access control | 100% of access-control tests pass; 0 successful unauthorized access | Partial | M02: default deny and CSRF required (`mutatingRequestsWithoutACsrfTokenAreRefused`); 0 unauthorized successes in M02 tests. The full matrix grows per module. |
 | NFR-02 | Validation | 100% of validation cases rejected with a Vietnamese message; nothing saved | Not started | Server-side. |
-| NFR-03 | Persistence | 100% of persistence tests pass (logout/login, server restart) | Not started | Backend-only. |
+| NFR-03 | Persistence | 100% of persistence tests pass (logout/login, server restart) | Partial | M00: `backend/src/test/java/com/sims/common/PersistenceAcrossRestartTest.java` proves a record survives a full application restart. Re-checked as each module adds its records. |
 | NFR-04 | Integrity | Two simultaneous approvals for one student and term: exactly one succeeds | Not started | Needs a DB constraint; a mock cannot meet it. |
 | NFR-05 | Upload limits | Exactly 10 MB accepted; 10 MB + 1 byte and other types rejected | Not started | BA-03 assumption. |
 | NFR-06 | Response time | 95% of loads and calls ≤ 2 s on the demo machine | Not started | Team target. |
 | NFR-07 | Compatibility | All Must scenarios pass in Chrome and Edge at 1366×768 | Partial | M02: 9 auth scenarios pass in Chrome and Edge at 1366×768 (`frontend/e2e/auth.spec.js` (Chrome + Edge, 1366×768)). |
 | NFR-08 | Language | 100% of UI labels and messages in Vietnamese; no language switch | Partial | M02: `lang="vi"`, string catalogue `frontend/src/strings/vi.js`, Vietnamese server messages (`messages.properties`). Automated string scan is planned in M19. |
-| NFR-09 | Security basics | Salted hash; 0 secrets found by scan; 30-min idle expiry | Partial | M02: BCrypt-12 salted hashes (`passwordsAreStoredAsSaltedBcryptHashes`), 30-minute idle timeout and HttpOnly cookie (`sessionExpiresAfterThirtyMinutesIdle`, `AuthHttpFlowTest`), session ID changed on login (`sessionIdChangesOnLogin`), no secrets committed (seed password from env). The automated secret scan in CI (gitleaks) is still open. |
-| NFR-10 | Auditability | 100% of listed actions carry user and timestamp | Not started | No audit storage in the data model (OQ-14). |
+| NFR-09 | Security basics | Salted hash; 0 secrets found by scan; 30-min idle expiry | Done | M02 and M00: BCrypt-12 salted hashes, 30-minute idle timeout, HttpOnly cookie, session-ID rotation (`AuthApiTest`, `AuthHttpFlowTest`); the gitleaks scan finds 0 secrets in history (CI job `secrets`; two reviewed test-fixture false positives in `.gitleaksignore`). |
+| NFR-10 | Auditability | 100% of listed actions carry user and timestamp | Partial | M00: append-only `audit_log` and `AuditService` (`AuditServiceTest`: actor, time, reason, snapshots; rolls back with its change; the DB refuses UPDATE, DELETE and TRUNCATE). Each audited action is added by its module. |
 | NFR-11 | Runnability | Clean checkout → running and seeded in ≤ 30 min (checked by a non-author) | Not started | Locally there is no Maven or mvnw (OQ-23). |
 | NFR-12 | Navigation | Each Must function reachable within 3 clicks from role home | Not started | Team target. |
 
@@ -264,6 +264,7 @@ These come from inventory §4 and SRS §2.3: notification screen; CSV import scr
 
 | Date | Change | By |
 |---|---|---|
+| 2026-11-05 | M00 and M01 completed: NFR-09 Done; NFR-03, NFR-10 and FR-69 Partial (infrastructure). | Claude (M00/M01) |
 | 2026-11-05 | M02 Authentication implemented: FR-01, FR-02 and X-01, X-02 Done; FR-03, FR-04, FR-66, FR-67, FR-70 and four NFRs Partial; four home screens Partial (landing header only). | Claude (M02) |
 | 2026-11-03 | Baseline created from SRS v0.3 and Inventory v0.3; nothing implemented. | Claude (Prompt 1 audit) |
 | 2026-11-03 | Added §2a increment schedule (DEC-06, DEC-07); FR notes updated for DEC-04 and DEC-07. Delivery is full stack (DEC-01), so the "Done (mock)" status is not used. | Claude (post-review) |
