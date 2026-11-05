@@ -1,4 +1,4 @@
-import { ClipboardCheck, FileText, House, UserRound } from 'lucide-react'
+import { ClipboardCheck, FileText, House, Inbox, Search, Send, UserRound } from 'lucide-react'
 import { vi } from '../strings/vi.js'
 
 // Role sections and their sidebar destinations (PAGE-LAYOUTS §2). Only screens that are built are listed
@@ -13,6 +13,8 @@ export const ROLE_HOME = {
 export const ROLE_NAV = {
   STUDENT: [
     { to: '/sv', label: vi.nav.home, icon: House, end: true },
+    { to: '/sv/tin', label: vi.nav.browsePostings, icon: Search, end: false },
+    { to: '/sv/don', label: vi.nav.myApplications, icon: Send, end: true },
     { to: '/sv/ho-so', label: vi.nav.profile, icon: UserRound, end: true },
   ],
   COMPANY: [
@@ -24,6 +26,7 @@ export const ROLE_NAV = {
     { to: '/dpv', label: vi.nav.overview, icon: House, end: true },
     // count: a queue that needs action shows its size (DESIGN.md Navigation); computed by the server.
     { to: '/dpv/tin', label: vi.nav.reviewPostings, icon: ClipboardCheck, end: false, count: 'pendingPostings', countNoun: 'tin chờ duyệt' },
+    { to: '/dpv/don', label: vi.nav.applications, icon: Inbox, end: false, count: 'pendingApplications', countNoun: 'đơn chờ xét duyệt' },
   ],
 }
 

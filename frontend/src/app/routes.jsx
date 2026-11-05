@@ -8,6 +8,12 @@ import { CompanyPostingPage } from '../features/postings/CompanyPostingPage.jsx'
 import { PostingFormPage } from '../features/postings/PostingFormPage.jsx'
 import { ReviewListPage } from '../features/postings/ReviewListPage.jsx'
 import { ReviewPage } from '../features/postings/ReviewPage.jsx'
+import { BrowsePostingsPage } from '../features/applications/BrowsePostingsPage.jsx'
+import { StudentPostingPage } from '../features/applications/StudentPostingPage.jsx'
+import { MyApplicationsPage } from '../features/applications/MyApplicationsPage.jsx'
+import { ApplicationsListPage } from '../features/applications/ApplicationsListPage.jsx'
+import { DecisionPage } from '../features/applications/DecisionPage.jsx'
+import { StudentProfilePage } from '../features/students/StudentProfilePage.jsx'
 
 /** Route map (ARCHITECTURE.md 7.2). Later modules add their screens under each role section. */
 export const routes = [
@@ -26,6 +32,9 @@ export const routes = [
         children: [
           { index: true, element: <RoleHome /> },
           { path: 'ho-so', element: <ProfilePage /> },
+          { path: 'tin', element: <BrowsePostingsPage /> },
+          { path: 'tin/:id', element: <StudentPostingPage /> },
+          { path: 'don', element: <MyApplicationsPage /> },
         ],
       },
       {
@@ -47,7 +56,15 @@ export const routes = [
           { index: true, element: <RoleHome /> },
           { path: 'tin', element: <ReviewListPage /> },
           { path: 'tin/:id', element: <ReviewPage /> },
+          { path: 'don', element: <ApplicationsListPage /> },
+          { path: 'don/:id', element: <DecisionPage /> },
         ],
+      },
+      // X-04 is shared by two roles; the server further limits a Lecturer to their own students (FR-08).
+      {
+        path: '/sinh-vien/:id',
+        element: <RequireRole roles={['LECTURER', 'COORDINATOR']} />,
+        children: [{ index: true, element: <StudentProfilePage /> }],
       },
     ],
   },

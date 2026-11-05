@@ -3,20 +3,27 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { postingHandlers, seedPostings } from './postingsFixture.js'
+import { applicationHandlers, seedApplications } from './applicationsFixture.js'
 
 export const PASSWORD = 'Thu-nghiem-2026'
 export const ACCOUNTS = {
   'dn.test@sims.example.edu': { id: 3, email: 'dn.test@sims.example.edu', fullName: 'Nguyễn Văn Tài', role: 'COMPANY', companyId: 1, companyName: 'Công ty TNHH Công nghệ Lá Me' },
   'sv.test@sims.example.edu': { id: 1, email: 'sv.test@sims.example.edu', fullName: 'Trần Thị Bảo Ngọc', role: 'STUDENT' },
   'dpv.test@sims.example.edu': { id: 2, email: 'dpv.test@sims.example.edu', fullName: 'ThS. Phạm Thu Hà', role: 'COORDINATOR' },
+  'gv.test@sims.example.edu': { id: 21, email: 'gv.test@sims.example.edu', fullName: 'TS. Lê Hoàng Phúc', role: 'LECTURER' },
 }
+
+export const LECTURERS = [{ id: 21, fullName: 'TS. Lê Hoàng Phúc' }, { id: 22, fullName: 'TS. Nguyễn Thị Mai' }]
 
 export const PROFILE = {
   studentCode: '2212345', fullName: 'Trần Thị Bảo Ngọc', email: 'sv.test@sims.example.edu', className: 'MT22KH03',
   major: 'Khoa học Máy tính', phone: null, skills: 'Java', version: 0,
 }
 
-export const state = { session: null, failLogout: false, profile: { ...PROFILE }, profileSaves: 0, postings: seedPostings() }
+export const state = {
+  session: null, failLogout: false, profile: { ...PROFILE }, profileSaves: 0, postings: seedPostings(),
+  applications: seedApplications(), lecturers: LECTURERS, supervised: [1], lastDecision: null,
+}
 
 const problem = (status, code, title, detail, fieldErrors) =>
   HttpResponse.json({ status, code, title, detail, ...(fieldErrors ? { fieldErrors } : {}) },
@@ -70,6 +77,6 @@ handlers.push(
   }),
 )
 
-handlers.push(...postingHandlers(state))
+handlers.push(...applicationHandlers(state), ...postingHandlers(state))
 
 export const server = setupServer(...handlers)

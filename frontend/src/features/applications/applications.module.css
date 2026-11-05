@@ -1,0 +1,36 @@
+/* M07/M08 screens: S-03, S-04, S-05, K-03, K-04, X-04. Layout tokens follow PAGE-LAYOUTS §1 (T2 list, T3/T5 split). */
+.page { display: flex; flex-direction: column; gap: var(--space-xl); }
+
+/* T5 Decision / T3 variant: 738px main column, 316px rail. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: var(--space-xl); align-items: start; }
+.main { display: flex; flex-direction: column; gap: var(--space-xl); min-width: 0; }
+.rail { display: flex; flex-direction: column; gap: var(--space-lg); }
+.panel { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); border: 1px solid var(--edge); border-radius: var(--radius-panel); }
+.panelTitle { font: 600 var(--fs-body) / var(--lh-body) var(--font); }
+.sectionTitle { font: 600 var(--fs-section) / var(--lh-section) var(--font); }
+.meta { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-muted); }
+.actions { display: flex; flex-direction: column; gap: var(--space-sm); }
+.noteBox { padding: var(--space-md); border-radius: var(--radius-control); background: var(--raised); white-space: pre-line; }
+
+/* RefusalMessage (COMPONENT-INVENTORY §7): a glyph plus the sentence naming the rule. */
+.refusal { display: flex; gap: var(--space-sm); align-items: flex-start; color: var(--tone-negative-ink); }
+.refusalIcon { flex: none; margin-top: 3px; }
+
+/* "Kiểm tra điều kiện" rows: state in words and a glyph, never colour alone. */
+.checks { list-style: none; display: flex; flex-direction: column; gap: var(--space-sm); }
+.check { display: flex; gap: var(--space-sm); align-items: flex-start; }
+.checkIcon { flex: none; margin-top: 3px; }
+.checkOk .checkIcon { color: var(--tone-done-ink); }
+.checkFail .checkIcon { color: var(--tone-negative-ink); }
+.checkText { display: flex; flex-direction: column; }
+
+.titleCell { display: flex; flex-direction: column; }
+.titleCell a { font-weight: 500; text-decoration: none; }
+.titleCell a:hover { text-decoration: underline; }
+.sub { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-muted); }
+.noteCell { max-width: 260px; color: var(--ink-muted); white-space: pre-line; }
+.filterSelect { min-width: 200px; }
+
+@media (max-width: 1279px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+}

@@ -39,6 +39,24 @@ public class StudentProfileService {
                 .orElseGet(() -> ProfileView.empty(user));
     }
 
+    /**
+     * X-04 and the K-04 embed (FR-08): any Student's profile, read-only. The CALLER decides scope (Coordinator: all;
+     * Lecturer: own students). Empty when the id is not a Student account.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<ProfileView> readOnly(Long userId) {
+        return users.findById(userId).filter(u -> u.getRole() == Role.STUDENT)
+                .map(user -> profiles.findById(userId).map(p -> ProfileView.of(user, p)).orElseGet(() -> ProfileView.empty(user)));
+    }
+
+    /** Student IDs (MSSV) and classes for list rows, keyed by user id. */
+    @Transactional(readOnly = true)
+    public java.util.Map<Long, StudentProfile> profilesOf(java.util.Collection<Long> userIds) {
+        java.util.Map<Long, StudentProfile> byId = new java.util.HashMap<>();
+        profiles.findAllById(userIds).forEach(p -> byId.put(p.getUserId(), p));
+        return byId;
+    }
+
     @Transactional
     public Updated update(Long userId, ProfileChange change) {
         AppUser user = studentAccount(userId);

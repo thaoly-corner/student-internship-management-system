@@ -147,6 +147,37 @@ final class SeedData {
                     "C, vi điều khiển.", 2, "TP. Thử Nghiệm",
                     com.sims.posting.WorkMode.ONSITE, -230, -225, -100, SeedDecision.PUBLISHED, null));
 
+    enum SeedOutcome { PENDING, APPROVED, REJECTED, WITHDRAWN }
+
+    /**
+     * M07/M08 applications, created through ApplicationService in list order (so the K-04 queue is oldest first).
+     * They cover every status plus the two refusal cases of the backlog (ARCHITECTURE.md 3.7):
+     * - BR2: Bảo Ngọc is approved at Lá Me and still has a Pending application at Sông Xanh;
+     * - slots full: both places of the Sông Xanh posting are taken while Hoàng Nam is still Pending;
+     * - one approved placement has no Lecturer yet (FR-75, "Cần phân công giảng viên").
+     * Students 2212353 to 2212357 have no application, for hands-on demos and the end-to-end runs.
+     */
+    record SeedApplication(String studentEmail, String postingTitle, SeedOutcome outcome, String lecturerEmail,
+            String note) {
+    }
+
+    static final String JAVA_POSTING = "Thực tập sinh Phát triển Backend (Java)";
+    static final String REACT_POSTING = "Thực tập sinh Phát triển Web (React)";
+
+    static final List<SeedApplication> APPLICATIONS = List.of(
+            new SeedApplication("sv.2212345@sims.example.edu", JAVA_POSTING, SeedOutcome.APPROVED,
+                    "gv.le.hoangphuc@sims.example.edu", "Phù hợp yêu cầu vị trí; đã trao đổi với doanh nghiệp."),
+            new SeedApplication("sv.2212346@sims.example.edu", REACT_POSTING, SeedOutcome.APPROVED, null, null),
+            new SeedApplication("sv.2212347@sims.example.edu", REACT_POSTING, SeedOutcome.APPROVED,
+                    "gv.nguyen.thimai@sims.example.edu", null),
+            new SeedApplication("sv.2212349@sims.example.edu", JAVA_POSTING, SeedOutcome.REJECTED, null,
+                    "Hồ sơ chưa thể hiện kinh nghiệm với Spring Boot theo yêu cầu của tin."),
+            new SeedApplication("sv.2212350@sims.example.edu", JAVA_POSTING, SeedOutcome.WITHDRAWN, null, null),
+            new SeedApplication("sv.2212345@sims.example.edu", REACT_POSTING, SeedOutcome.PENDING, null, null),
+            new SeedApplication("sv.2212348@sims.example.edu", REACT_POSTING, SeedOutcome.PENDING, null, null),
+            new SeedApplication("sv.2212351@sims.example.edu", JAVA_POSTING, SeedOutcome.PENDING, null, null),
+            new SeedApplication("sv.2212352@sims.example.edu", JAVA_POSTING, SeedOutcome.PENDING, null, null));
+
     /** The standard template (FR-34). Offsets are days after the placement start; values are sample data. */
     static final List<SeedTemplateItem> TEMPLATE = List.of(
             new SeedTemplateItem("Nộp kế hoạch thực tập", "Kế hoạch công việc đã thống nhất với doanh nghiệp.", 7),
