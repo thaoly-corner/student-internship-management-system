@@ -59,8 +59,9 @@ public class PostingController {
     PageResponse<PostingSummary> list(@AuthenticationPrincipal SimsUserDetails user,
             @RequestParam(required = false) PostingStatus status, @RequestParam(required = false) String q,
             @RequestParam(required = false) Long companyId, @RequestParam(required = false) WorkMode workMode,
+            @RequestParam(required = false) Long termId,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
-        Page<Posting> result = service.list(user, status, q, companyId, workMode, page, size);
+        Page<Posting> result = service.list(user, status, q, companyId, workMode, termId, page, size);
         Map<Long, Application> mine = user.role() == Role.STUDENT
                 ? applications.ownForPostings(user.id(), result.map(Posting::getId).getContent()) : Map.of();
         return new PageResponse<>(result.map(p -> PostingSummary.of(p, user.role(), studentView(p, mine.get(p.getId()), user)))
@@ -82,8 +83,8 @@ public class PostingController {
     }
 
     @GetMapping("/counts")
-    Map<PostingStatus, Long> counts(@AuthenticationPrincipal SimsUserDetails user) {
-        return service.counts(user);
+    Map<PostingStatus, Long> counts(@AuthenticationPrincipal SimsUserDetails user, @RequestParam(required = false) Long termId) {
+        return service.counts(user, termId);
     }
 
     @GetMapping("/{id}")
@@ -107,6 +108,13 @@ public class PostingController {
     PostingDetail publish(@AuthenticationPrincipal SimsUserDetails user, @PathVariable Long id,
             @RequestBody(required = false) DecisionRequest body) {
         return detail(service.publish(user, id, body == null ? null : body.version()), user);
+    }
+
+    @PostMapping("/{id}/close")
+    PostingDetail close(@AuthenticationPrincipal SimsUserDetails user, @PathVariable Long id,
+            @RequestBody DecisionRequest body) {
+        service.close(user, id, body.version());
+        return detail(service.get(user, id), user);
     }
 
     @PostMapping("/{id}/reject")

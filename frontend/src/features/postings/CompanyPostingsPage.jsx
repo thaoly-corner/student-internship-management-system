@@ -1,4 +1,5 @@
 import { Link, useLocation, useSearchParams } from 'react-router'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listPostings, postingCounts } from '../../api/postings.js'
 import { ButtonLink } from '../../components/Button.jsx'
@@ -9,6 +10,7 @@ import { StatusPill } from '../../components/StatusPill.jsx'
 import { Tabs } from '../../components/Tabs.jsx'
 import { formatDate } from '../../lib/format.js'
 import { POSTING_STATUS, statusFromSlug } from './postingLabels.js'
+import { ClosePostingAction } from './ClosePostingAction.jsx'
 import styles from './postings.module.css'
 
 const TAB_ORDER = ['PENDING', 'PUBLISHED', 'REJECTED', 'CLOSED']
@@ -17,6 +19,7 @@ const TAB_ORDER = ['PENDING', 'PUBLISHED', 'REJECTED', 'CLOSED']
 export function CompanyPostingsPage() {
   const [params] = useSearchParams()
   const location = useLocation()
+  const [notice, setNotice] = useState('')
   const status = statusFromSlug(params.get('trang-thai'))
   const counts = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts })
   const list = useQuery({ queryKey: ['postings', 'list', status], queryFn: () => listPostings({ status }) })
@@ -39,7 +42,7 @@ export function CompanyPostingsPage() {
     {
       key: 'action', header: 'Thao tác', align: 'end', render: (p) => (p.status === 'PENDING' || p.status === 'REJECTED')
         ? <Link to={`/dn/tin/${p.id}/sua`} aria-label={`Sửa tin ${p.title}`}>Sửa</Link>
-        : <span className={styles.sub}>—</span>,
+        : p.status === 'PUBLISHED' ? <ClosePostingAction posting={p} onClosed={setNotice} /> : <span className={styles.sub}>—</span>,
     },
   ]
 
@@ -51,6 +54,7 @@ export function CompanyPostingsPage() {
         actions={<ButtonLink variant="primary" to="/dn/tin/moi">Tạo tin thực tập</ButtonLink>}
       />
       {location.state?.notice && <Notice tone="success">{location.state.notice}</Notice>}
+      {notice && <Notice tone="success">{notice}</Notice>}
       <Tabs label="Lọc theo trạng thái" items={[
         { to: '/dn/tin', label: 'Tất cả', count: total },
         ...TAB_ORDER.map((s) => ({ to: `/dn/tin?trang-thai=${POSTING_STATUS[s].slug}`, label: POSTING_STATUS[s].label, count: counts.data?.[s] })),

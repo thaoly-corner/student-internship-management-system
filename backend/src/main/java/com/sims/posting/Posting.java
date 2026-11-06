@@ -158,6 +158,12 @@ public class Posting {
         }
     }
 
+    /** FR-15: closing stops new applications; it does not change existing applications. */
+    public void close() {
+        if (status != PostingStatus.PUBLISHED) throw new IllegalPostingTransition("NOT_PUBLISHED");
+        status = PostingStatus.CLOSED;
+    }
+
     private void apply(Term newTerm, PostingContent content) {
         term = newTerm;
         title = content.title();

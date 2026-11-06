@@ -70,6 +70,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/auth/me").authenticated()
                 // M03: every role may list terms; TermService applies each role's scope (SRS 5.2).
                 .requestMatchers(HttpMethod.GET, API + "/terms").hasAnyRole("STUDENT", "COMPANY", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/terms/*").authenticated()
+                .requestMatchers(HttpMethod.POST, API + "/terms", API + "/terms/*/open", API + "/terms/*/close").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.PUT, API + "/terms/*").hasRole("COORDINATOR")
                 // M04 S-02: a Student reads and edits only their own profile (SRS 5.2 "Own profile").
                 .requestMatchers(HttpMethod.GET, API + "/me/student-profile").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.PUT, API + "/me/student-profile").hasRole("STUDENT")
@@ -80,6 +83,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, API + "/postings").hasRole("COMPANY")
                 .requestMatchers(HttpMethod.PUT, API + "/postings/*").hasRole("COMPANY")
                 .requestMatchers(HttpMethod.POST, API + "/postings/*/publish", API + "/postings/*/reject").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/postings/*/close").hasAnyRole("COMPANY", "COORDINATOR")
                 // M07/M08 applications (SRS 5.2 "Applications"): Student W (own: apply, withdraw Pending);
                 // Coordinator R/W (decide). Company and Lecturer have no access. Scope is applied in ApplicationService.
                 .requestMatchers(HttpMethod.POST, API + "/postings/*/applications").hasRole("STUDENT")

@@ -35,6 +35,7 @@ import com.sims.posting.PostingStatus;
 import com.sims.security.SimsUserDetails;
 import com.sims.term.Term;
 import com.sims.term.TermStatus;
+import com.sims.term.TermService;
 import com.sims.user.AppUser;
 import com.sims.user.AppUserRepository;
 import com.sims.user.Role;
@@ -56,15 +57,17 @@ public class ApplicationService {
     private final AppUserRepository users;
     private final AuditService audit;
     private final Clock clock;
+    private final TermService terms;
 
     public ApplicationService(ApplicationRepository applications, PostingService postings, PlacementService placements,
-            AppUserRepository users, AuditService audit, Clock clock) {
+            AppUserRepository users, AuditService audit, Clock clock, TermService terms) {
         this.applications = applications;
         this.postings = postings;
         this.placements = placements;
         this.users = users;
         this.audit = audit;
         this.clock = clock;
+        this.terms = terms;
     }
 
     // ---- Student: apply, list own, withdraw ---------------------------------------------------------------------
@@ -78,6 +81,7 @@ public class ApplicationService {
         Posting posting = postings.findForApplication(postingId)
                 .filter(p -> p.getStatus() == PostingStatus.PUBLISHED || p.getStatus() == PostingStatus.CLOSED)
                 .orElseThrow(ApplicationService::notFound);
+        terms.lockForIntake(posting.getTerm().getId());
         boolean alreadyApplied = applications.existsByStudentIdAndPostingId(student.id(), postingId);
         Optional<Refusal> refusal = applyRefusal(posting, alreadyApplied);
         if (refusal.isPresent()) {
@@ -234,6 +238,7 @@ public class ApplicationService {
             throw new ApiException(HttpStatus.CONFLICT, "APPLICATION_NOT_PENDING");
         }
         Posting posting = postings.lockForDecision(application.getPosting().getId());
+        terms.lockForIntake(posting.getTerm().getId());
         if (lecturerId != null) {
             users.findById(lecturerId)
                     .filter(u -> u.getRole() == Role.LECTURER && u.getStatus() == UserStatus.ACTIVE)

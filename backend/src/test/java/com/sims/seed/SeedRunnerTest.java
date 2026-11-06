@@ -98,7 +98,7 @@ class SeedRunnerTest {
     @Test
     void seedsPostingsInEveryReviewStatusThroughTheRealService() {
         assertThat(jdbc.queryForList("select status || ':' || count(*) from posting group by status order by 1", String.class))
-                .containsExactly("PENDING:2", "PUBLISHED:4", "REJECTED:1");
+                .containsExactly("CLOSED:1", "PENDING:2", "PUBLISHED:3", "REJECTED:1");
         assertThat(jdbc.queryForObject("select count(*) from posting p join term t on t.id = p.term_id where t.status = 'CLOSED'", Long.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from posting p join term t on t.id = p.term_id where t.status = 'OPEN' and p.status = 'PUBLISHED' and p.application_deadline < ?", Long.class, ANCHOR)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from audit_log where action in ('POSTING_PUBLISHED', 'POSTING_REJECTED')", Long.class)).isGreaterThanOrEqualTo(5);

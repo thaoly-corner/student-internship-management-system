@@ -14,6 +14,7 @@ import { ErrorPage } from '../errors/ErrorPage.jsx'
 import { formatDateTime } from '../../lib/format.js'
 import { PostingFacts } from './PostingFacts.jsx'
 import { POSTING_STATUS } from './postingLabels.js'
+import { ClosePostingAction } from './ClosePostingAction.jsx'
 import styles from './postings.module.css'
 
 /**
@@ -88,6 +89,7 @@ function Review({ id }) {
               <div className={styles.panel}>
                 <h2 className={styles.panelTitle}>Quyết định</h2>
                 <StatusPill tone={POSTING_STATUS[posting.status].tone}>{POSTING_STATUS[posting.status].label}</StatusPill>
+                <ClosePostingAction posting={posting} />
                 {pending ? (
                   <>
                     <p className={styles.meta}>Duyệt để tin hiển thị cho sinh viên trong kỳ {posting.term.name}, hoặc từ chối kèm lý do để doanh nghiệp sửa.</p>

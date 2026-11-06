@@ -119,4 +119,10 @@ public class Term {
     public boolean isOpen() {
         return status == TermStatus.OPEN;
     }
+
+    public void edit(String name, LocalDate start, LocalDate end, LocalDate applicationOpen, LocalDate applicationClose) {
+        this.name = name.strip(); this.startDate = start; this.endDate = end;
+        this.applicationOpenDate = applicationOpen; this.applicationCloseDate = applicationClose;
+    }
+    public long getVersion() { return version; }
 }

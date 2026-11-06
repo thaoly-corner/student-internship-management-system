@@ -17,7 +17,7 @@ const REASON_REQUIRED = 'Vui lòng nhập lý do.'
  */
 export function ConfirmDialog({
   open, title, children, confirmLabel, busyLabel, cancelLabel = 'Hủy bỏ', danger = false,
-  reasonLabel, reasonRequired = false, onConfirm, onClose,
+  reasonLabel, reasonRequired = false, reasonMaxLength = 2000, onConfirm, onClose,
 }) {
   const dialogRef = useRef(null)
   const returnFocusRef = useRef(null)
@@ -55,7 +55,8 @@ export function ConfirmDialog({
     try {
       await onConfirm(reason.trim())
     } catch (error) {
-      setServerError(error instanceof ApiError ? error.message : vi.errors.network)
+      const reasonFailure = error instanceof ApiError ? error.fieldErrors.find((field) => field.field === 'reason') : null
+      setServerError(reasonFailure?.message ?? (error instanceof ApiError ? error.message : vi.errors.network))
     } finally {
       setBusy(false)
     }
@@ -77,6 +78,8 @@ export function ConfirmDialog({
           label={reasonLabel}
           required={reasonRequired}
           value={reason}
+          maxLength={reasonMaxLength}
+          help={`Tối đa ${reasonMaxLength.toLocaleString('vi-VN')} ký tự.`}
           error={reasonError}
           onChange={(event) => { setReason(event.target.value); if (reasonError) setReasonError('') }}
         />

@@ -245,6 +245,13 @@
 - **Depends on:** M08
 
 ### M10 · Close postings and manage terms (FR-15, K-08)
+
+> **Status: DONE (2026-11-06).** `TermManagementApiTest` verifies CRUD/status, field validation, stale versions, role scope, historical filters, and concurrent closing/intake. `terms.test.jsx` and `e2e/terms.spec.js` cover K-08, closing Published postings and the K-02 term filter.
+> - Company/Coordinator close Published postings with confirmation; Pending applications remain decidable (PA-19).
+> - K-08 creates/edits terms and opens/closes them. Closing is independent of the date window and preserves child records/statuses.
+> - Intake holds shared term locks; term edits/closing take exclusive locks. Closing a posting shares the posting lock used by intake/approval, so checks and writes remain atomic.
+> - Postings list/count endpoints accept `termId`; K-02 retains it across tabs and pagination. Student visibility stays limited to Open terms.
+> - The earlier-term seed posting is Closed through the real service. Full I2 handoff: `docs/I2-IMPLEMENTATION.md`.
 - **Scope:** Company or Coordinator close a Published posting, after which it accepts no applications; K-08 create, edit, open and close terms, where a closed term stays readable and blocks new postings and applications (PA-19); FR-80 term filter on K-02.
 - **FR:** FR-15 (S), FR-79 (S), FR-80 (S, postings)
 - **Done when:**

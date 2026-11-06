@@ -23,16 +23,17 @@ export function BrowsePostingsPage() {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const companyId = params.get('dn') ?? ''
+  const termId = params.get('ky') ?? ''
   const workMode = workModeFromSlug(params.get('hinh-thuc'))
   const [search, setSearch] = useState(q)
-  const filtered = Boolean(q || companyId || workMode)
+  const filtered = Boolean(q || companyId || workMode || termId)
 
   const terms = useQuery({ queryKey: ['terms', 'open'], queryFn: () => listTerms() })
   // The unfiltered list gives the company choices (and is the same request as the page without filters).
   const all = useQuery({ queryKey: ['postings', 'student', 'all'], queryFn: () => listPostings({ size: 100 }) })
   const list = useQuery({
-    queryKey: ['postings', 'student', q, companyId, workMode],
-    queryFn: () => listPostings({ q, companyId, workMode, size: 100 }),
+    queryKey: ['postings', 'student', q, companyId, workMode, termId],
+    queryFn: () => listPostings({ q, companyId, workMode, termId, size: 100 }),
     enabled: filtered,
   })
   const shown = filtered ? list : all
@@ -77,6 +78,8 @@ export function BrowsePostingsPage() {
         subline={all.data ? <span>{termNames ? `Kỳ ${termNames} · ` : ''}<span className="num">{all.data.total}</span> tin đang đăng</span> : undefined} />
       <form onSubmit={(event) => { event.preventDefault(); setParam('q', search.trim()) }}>
         <FilterBar countLabel={shown.data ? `${shown.data.total} tin` : undefined} canReset={filtered} onReset={reset}>
+          <Select label="Kỳ thực tập" placeholder="Tất cả kỳ đang mở" value={termId}
+            options={(terms.data ?? []).map((t) => ({ value: String(t.id), label: t.name }))} onChange={(e) => setParam('ky', e.target.value)} />
           <TextField label="Tìm theo vị trí, doanh nghiệp hoặc kỹ năng" type="search" value={search}
             onChange={(event) => setSearch(event.target.value)} />
           <Select label="Doanh nghiệp" className={styles.filterSelect} value={companyId} placeholder="Tất cả doanh nghiệp"

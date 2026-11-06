@@ -13,7 +13,7 @@ SIMS manages a university internship from posting to completion for four roles: 
 
 ## Current Status
 
-Increment I1 is done (M00 to M06). Increment I2 is in progress: M07 (browse and apply) and M08 (application decision) are done. The coverage checklist is `docs/REQUIREMENT_COVERAGE_BASELINE.md`.
+Increments I1 and I2 are implemented (M00–M10). I2 covers browsing/applying, application decisions, role-scoped placement lists, Lecturer assignment, cancellation with audit, closing postings, and term management. See the [I2 handoff](docs/I2-IMPLEMENTATION.md), [backlog](docs/IMPLEMENTATION-BACKLOG.md) and [coverage checklist](docs/REQUIREMENT_COVERAGE_BASELINE.md). I3 starts at M11; later-increment features inside shared screens follow DEC-06.
 
 ## Technology Stack
 
@@ -39,7 +39,7 @@ Increment I1 is done (M00 to M06). Increment I2 is in progress: M07 (browse and 
 ## Prerequisites
 
 - JDK 21 or later (CI uses 21). Maven is not needed: use `./mvnw`.
-- Node.js 20.19+, 22.12+ or 24
+- Node.js 24 (matches CI and dependency engine requirements)
 - PostgreSQL 16 or later: a local service, or Docker for `docker compose up -d db`
 - Docker, also needed for the backend integration tests (Testcontainers)
 
@@ -54,6 +54,20 @@ Fill in `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `SIMS_SEED_PASSWORD`. `SIMS_S
 ```bash
 set -a; . ./.env; set +a
 ```
+
+PowerShell, from the repository root (also accepts the supplied `.env` in the parent workspace):
+
+```powershell
+$taskEnvFile = if (Test-Path -LiteralPath '.env') { '.env' } else { '..\.env' }
+Get-Content -LiteralPath $taskEnvFile | ForEach-Object {
+    if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$') {
+        $taskValue = $matches[2].Trim().Trim('"').Trim("'")
+        Set-Item -LiteralPath ('Env:' + $matches[1]) -Value $taskValue
+    }
+}
+```
+
+From `backend`, run `.\mvnw.cmd spring-boot:run`. Use `npm.cmd` when PowerShell blocks the `npm.ps1` shim. Load the environment separately in each terminal that needs it.
 
 ## Run Locally (two processes)
 
@@ -70,7 +84,7 @@ npm ci
 npm run dev                                                 # http://localhost:5173, proxies /api to :8080
 ```
 
-- **Reseeding:** the seed always resets the schema, so run it again after pulling new migrations.
+- **Database updates:** normal startup applies Flyway migrations and preserves records. The seed resets the schema; use it only on a disposable demo database when fresh sample data is wanted.
 - **Port 8080 already taken:** run the backend with `SERVER_PORT=8081` and the frontend with `SIMS_API_TARGET=http://localhost:8081`.
 - **Demo accounts:** every account uses the `SIMS_SEED_PASSWORD` value. The full list is in `backend/src/main/java/com/sims/seed/SeedData.java`, for example:
   - `dpv.pham.thuha@sims.example.edu` (Coordinator)
@@ -78,6 +92,7 @@ npm run dev                                                 # http://localhost:5
   - `dn.nguyen.vantai@sims.example.edu` (Company)
   - `sv.2212345@sims.example.edu` (Student)
 - **Sample data:** all people, companies and addresses in it are fictional.
+- **I2 demo:** `sv.2212346@sims.example.edu` has a placement awaiting Lecturer assignment; `sv.2212357@sims.example.edu` has a cancelled placement with its reason/history. The seed also covers BR2, full slots, a withdrawn application, an expired posting and an earlier Closed term/posting. All sample accounts use `SIMS_SEED_PASSWORD`.
 
 ## Testing and Verification
 

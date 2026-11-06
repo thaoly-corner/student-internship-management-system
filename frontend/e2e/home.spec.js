@@ -56,7 +56,9 @@ test('C-01 · each status count equals the rows of the list it opens; NFR-12 pat
 test('K-01 · the Pending count equals the K-02 queue; a decision is 2 clicks away (NFR-12)', async ({ page }, info) => {
   await signIn(page, 'dpv.pham.thuha@sims.example.edu', '/dpv')
   await expect(page.getByRole('heading', { level: 1, name: 'Tổng quan' })).toBeVisible()
-  await expect(page.getByText(/^Kỳ đang mở: HK[12] \d{4}–\d{4}$/)).toBeVisible()
+  const openTerms = await (await page.request.get('/api/v1/terms?status=OPEN')).json()
+  const termSummary = page.getByText(/^Kỳ đang mở:/)
+  for (const term of openTerms) await expect(termSummary).toContainText(term.name)
   await noSeriousA11y(page)
   await page.screenshot({ path: `test-results/k01-${info.project.name}.png`, fullPage: true })
 
