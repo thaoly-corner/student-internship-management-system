@@ -22,6 +22,7 @@ export const vi = {
     companyInterns: 'Sinh viên thực tập',
     myStudents: 'Sinh viên hướng dẫn',
     placements: 'Danh sách thực tập',
+    terms: 'Kỳ thực tập',
     reviewPostings: 'Duyệt tin thực tập',
     browsePostings: 'Tin thực tập',
     myApplications: 'Đơn ứng tuyển của tôi',

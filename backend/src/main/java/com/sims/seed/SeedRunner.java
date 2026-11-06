@@ -150,6 +150,8 @@ public class SeedRunner implements CommandLineRunner {
                 case REJECTED -> postingService.reject(coordinator, created.getId(), p.rejectionReason(), null);
                 case PENDING -> { }
             }
+            if (!p.openTerm() && p.decision() == SeedData.SeedDecision.PUBLISHED)
+                postingService.close(author, created.getId(), created.getVersion());
         }
         return ids;
     }

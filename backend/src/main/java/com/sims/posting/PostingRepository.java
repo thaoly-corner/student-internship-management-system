@@ -25,18 +25,20 @@ public interface PostingRepository extends JpaRepository<Posting, Long> {
     @Query("""
             select p from Posting p
             where (:companyId is null or p.company.id = :companyId)
+              and (:termId is null or p.term.id = :termId)
               and (:status is null or p.status = :status)
               and (:q is null or lower(p.title) like lower(concat('%', cast(:q as string), '%'))
                    or lower(p.company.name) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Posting> search(@Param("companyId") Long companyId, @Param("status") PostingStatus status,
-            @Param("q") String q, Pageable pageable);
+            @Param("q") String q, @Param("termId") Long termId, Pageable pageable);
 
     /** FR-13 / FR-16: what a Student may see, with the FR-17 (S) filters: keyword, company, work mode. */
     @EntityGraph(attributePaths = {"company", "term"})
     @Query("""
             select p from Posting p
             where p.status = com.sims.posting.PostingStatus.PUBLISHED and p.term.status = :open
+              and (:termId is null or p.term.id = :termId)
               and (:companyId is null or p.company.id = :companyId)
               and (:workMode is null or p.workMode = :workMode)
               and (:q is null or lower(p.title) like lower(concat('%', cast(:q as string), '%'))
@@ -44,7 +46,7 @@ public interface PostingRepository extends JpaRepository<Posting, Long> {
                    or lower(p.requirements) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Posting> visibleToStudents(@Param("open") TermStatus open, @Param("q") String q,
-            @Param("companyId") Long companyId, @Param("workMode") WorkMode workMode, Pageable pageable);
+            @Param("companyId") Long companyId, @Param("workMode") WorkMode workMode, @Param("termId") Long termId, Pageable pageable);
 
     /** FR-28: the approval holds this row lock while it counts the posting's placements, so slots cannot be overrun. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -58,9 +60,10 @@ public interface PostingRepository extends JpaRepository<Posting, Long> {
     @Query("""
             select p.status as status, count(p) as total from Posting p
             where (:companyId is null or p.company.id = :companyId)
+              and (:termId is null or p.term.id = :termId)
             group by p.status
             """)
-    List<StatusCount> countByStatus(@Param("companyId") Long companyId);
+    List<StatusCount> countByStatus(@Param("companyId") Long companyId, @Param("termId") Long termId);
 
     /** The Coordinator's review queue (K-02): oldest submission first. */
     @Query("select p.id from Posting p where p.status = com.sims.posting.PostingStatus.PENDING order by p.submittedAt asc, p.id asc")

@@ -39,24 +39,27 @@ export function postingHandlers(state) {
   const find = (id) => state.postings.find((p) => p.id === Number(id))
 
   return [
-    http.get('/api/v1/postings/counts', () => {
+    http.get('/api/v1/postings/counts', ({ request }) => {
       const counts = { PENDING: 0, PUBLISHED: 0, REJECTED: 0, CLOSED: 0 }
-      state.postings.forEach((p) => { counts[p.status] += 1 })
+      const termId = new URL(request.url).searchParams.get('termId')
+      state.postings.filter((p) => !termId || p.term.id === Number(termId)).forEach((p) => { counts[p.status] += 1 })
       return HttpResponse.json(counts)
     }),
     http.get('/api/v1/postings', ({ request }) => {
       const url = new URL(request.url)
       const status = url.searchParams.get('status')
+      const termId = url.searchParams.get('termId')
       if (state.session?.role === 'STUDENT') { // FR-13 plus the FR-17 filters, as the server applies them
         const q = url.searchParams.get('q')?.toLowerCase()
         const workMode = url.searchParams.get('workMode')
-        const items = state.postings.filter((p) => p.status === 'PUBLISHED')
+        const items = state.postings.filter((p) => p.status === 'PUBLISHED' && p.term.status === 'OPEN')
+          .filter((p) => !termId || p.term.id === Number(termId))
           .filter((p) => !q || p.title.toLowerCase().includes(q))
           .filter((p) => !workMode || p.workMode === workMode)
           .map(withMeta)
         return HttpResponse.json({ items, page: 0, size: 50, total: items.length })
       }
-      const items = state.postings.filter((p) => !status || p.status === status)
+      const items = state.postings.filter((p) => (!status || p.status === status) && (!termId || p.term.id === Number(termId)))
       return HttpResponse.json({ items, page: 0, size: 50, total: items.length })
     }),
     http.get('/api/v1/postings/:id', ({ params }) => {
@@ -90,6 +93,12 @@ export function postingHandlers(state) {
       Object.assign(p, { status: 'REJECTED', rejectionReason: reason, decidedAt: '2026-11-05T03:00:00Z', version: p.version + 1 })
       return HttpResponse.json(withMeta(p))
     }),
-    http.get('/api/v1/terms', () => HttpResponse.json([{ id: 10, name: 'HK1 2026–2027', status: 'OPEN' }, { id: 99, name: 'Kỳ vừa đóng (thử)', status: 'OPEN' }])),
+    http.post('/api/v1/postings/:id/close', async ({ params, request }) => {
+      const p = find(params.id), body = await request.json()
+      if (body.version !== p.version) return problem(409, 'STALE_STATE', 'Dữ liệu đã thay đổi. Vui lòng tải lại.')
+      if (p.status !== 'PUBLISHED') return problem(409, 'POSTING_NOT_PUBLISHED_FOR_CLOSE', 'Chỉ đóng được tin đang ở trạng thái Đã đăng.')
+      p.status = 'CLOSED'; p.version++
+      return HttpResponse.json(withMeta(p))
+    }),
   ]
 }

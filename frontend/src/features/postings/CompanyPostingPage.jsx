@@ -12,6 +12,7 @@ import { ErrorPage } from '../errors/ErrorPage.jsx'
 import { formatDateTime } from '../../lib/format.js'
 import { PostingFacts } from './PostingFacts.jsx'
 import { POSTING_STATUS } from './postingLabels.js'
+import { ClosePostingAction } from './ClosePostingAction.jsx'
 import styles from './postings.module.css'
 
 /** A Company's own posting, read-only, with its review outcome (C-02 row → detail; FR-11, FR-12). */
@@ -42,6 +43,7 @@ export function CompanyPostingPage() {
               <div className={styles.panel}>
                 <h2 className={styles.panelTitle}>Trạng thái</h2>
                 <StatusPill tone={POSTING_STATUS[posting.status].tone}>{POSTING_STATUS[posting.status].label}</StatusPill>
+                <ClosePostingAction posting={posting} />
                 {posting.status === 'PENDING' && <p className={styles.meta}>Đang chờ điều phối viên duyệt. Tin chưa hiển thị cho sinh viên.</p>}
                 {posting.status === 'PUBLISHED' && (
                   <p className={styles.meta}>Đã đăng <span className="num">{formatDateTime(posting.decidedAt)}</span>. Sinh viên trong kỳ đang mở xem được tin này.</p>

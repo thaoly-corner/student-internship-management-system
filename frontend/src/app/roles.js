@@ -30,6 +30,7 @@ export const ROLE_NAV = {
     { to: '/dpv/tin', label: vi.nav.reviewPostings, icon: ClipboardCheck, end: false, count: 'pendingPostings', countNoun: 'tin chờ duyệt' },
     { to: '/dpv/don', label: vi.nav.applications, icon: Inbox, end: false, count: 'pendingApplications', countNoun: 'đơn chờ xét duyệt' },
     { to: '/dpv/thuc-tap', label: vi.nav.placements, icon: FileText, end: false },
+    { to: '/dpv/ky', label: vi.nav.terms, icon: ClipboardCheck, end: false },
   ],
 }
 

@@ -108,9 +108,9 @@ class TermApiTest {
 
     @Tag("FR-03")
     @Test
-    void writingTermsIsNotOpenYet() throws Exception {
-        // Creating and editing terms is K-08 (M10); until then the endpoint is denied by default.
-        mvc.perform(post("/api/v1/terms").with(csrf()).session(login("dpv.ky@sims.example.edu"))
+    void studentsCannotWriteTerms() throws Exception {
+        // M10 opens K-08 writes to Coordinators only; TermManagementApiTest covers the complete write matrix.
+        mvc.perform(post("/api/v1/terms").with(csrf()).session(login("sv.ky@sims.example.edu"))
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isForbidden());
     }

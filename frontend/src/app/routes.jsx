@@ -16,6 +16,8 @@ import { DecisionPage } from '../features/applications/DecisionPage.jsx'
 import { StudentProfilePage } from '../features/students/StudentProfilePage.jsx'
 import { PlacementsListPage } from '../features/placements/PlacementsListPage.jsx'
 import { PlacementPage } from '../features/placements/PlacementPage.jsx'
+import { TermsPage } from '../features/terms/TermsPage.jsx'
+import { TermFormPage } from '../features/terms/TermFormPage.jsx'
 
 /** Route map (ARCHITECTURE.md 7.2). Later modules add their screens under each role section. */
 export const routes = [
@@ -65,6 +67,9 @@ export const routes = [
           { path: 'don/:id', element: <DecisionPage /> },
           { path: 'thuc-tap', element: <PlacementsListPage /> },
           { path: 'thuc-tap/:id', element: <PlacementPage /> },
+          { path: 'ky', element: <TermsPage /> },
+          { path: 'ky/moi', element: <TermFormPage /> },
+          { path: 'ky/:id/sua', element: <TermFormPage /> },
         ],
       },
       // X-04 is shared by two roles; the server further limits a Lecturer to their own students (FR-08).

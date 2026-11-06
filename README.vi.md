@@ -13,7 +13,7 @@ SIMS quản lý một kỳ thực tập của trường đại học từ khi đ
 
 ## Trạng thái Hiện tại
 
-Giai đoạn I1 đã xong (M00 đến M06). Đang thực hiện giai đoạn I2: đã xong M07 (xem tin và ứng tuyển) và M08 (xét duyệt đơn ứng tuyển). Danh mục theo dõi độ bao phủ yêu cầu là `docs/REQUIREMENT_COVERAGE_BASELINE.md`.
+Đã triển khai I1 và I2 (M00–M10). I2 gồm xem tin/ứng tuyển, xét duyệt đơn, danh sách thực tập theo quyền, phân công giảng viên, hủy thực tập có lịch sử, đóng tin và quản lý kỳ. Xem [bàn giao I2](docs/I2-IMPLEMENTATION.md), [backlog](docs/IMPLEMENTATION-BACKLOG.md) và [độ bao phủ yêu cầu](docs/REQUIREMENT_COVERAGE_BASELINE.md). I3 bắt đầu từ M11; các phần của màn hình dùng chung được triển khai theo từng increment (DEC-06).
 
 ## Ngăn xếp Công nghệ
 
@@ -39,7 +39,7 @@ Giai đoạn I1 đã xong (M00 đến M06). Đang thực hiện giai đoạn I2:
 ## Điều kiện Tiên quyết
 
 - JDK 21 trở lên (CI dùng 21). Không cần cài Maven: dùng `./mvnw`.
-- Node.js 20.19+, 22.12+ hoặc 24
+- Node.js 24 (khớp CI và yêu cầu của các thư viện)
 - PostgreSQL 16 trở lên: dịch vụ cục bộ, hoặc Docker để chạy `docker compose up -d db`
 - Docker, cũng cần cho kiểm thử tích hợp backend (Testcontainers)
 
@@ -54,6 +54,20 @@ cp .env.example .env
 ```bash
 set -a; . ./.env; set +a
 ```
+
+Với PowerShell, chạy từ thư mục repository (cũng dùng được file `.env` đặt ở thư mục cha của workspace):
+
+```powershell
+$taskEnvFile = if (Test-Path -LiteralPath '.env') { '.env' } else { '..\.env' }
+Get-Content -LiteralPath $taskEnvFile | ForEach-Object {
+    if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$') {
+        $taskValue = $matches[2].Trim().Trim('"').Trim("'")
+        Set-Item -LiteralPath ('Env:' + $matches[1]) -Value $taskValue
+    }
+}
+```
+
+Trong thư mục `backend`, dùng `.\mvnw.cmd spring-boot:run`. Dùng `npm.cmd` nếu PowerShell chặn `npm.ps1`. Mỗi terminal cần cấu hình phải nạp lại các biến môi trường.
 
 ## Chạy Cục bộ (hai tiến trình)
 
@@ -70,7 +84,7 @@ npm ci
 npm run dev                                                 # http://localhost:5173, chuyển tiếp /api tới :8080
 ```
 
-- **Nạp lại dữ liệu mẫu:** lệnh nạp luôn đặt lại lược đồ, nên hãy chạy lại sau khi kéo migration mới về.
+- **Cập nhật cơ sở dữ liệu:** khởi động bình thường sẽ chạy migration Flyway và giữ dữ liệu. Lệnh seed đặt lại toàn bộ lược đồ; chỉ chạy trên database demo có thể xóa khi cần dữ liệu mẫu mới.
 - **Cổng 8080 đã bị chiếm:** chạy backend với `SERVER_PORT=8081` và frontend với `SIMS_API_TARGET=http://localhost:8081`.
 - **Tài khoản mẫu:** mọi tài khoản dùng giá trị `SIMS_SEED_PASSWORD`. Danh sách đầy đủ nằm trong `backend/src/main/java/com/sims/seed/SeedData.java`, ví dụ:
   - `dpv.pham.thuha@sims.example.edu` (Điều phối viên)
@@ -78,6 +92,7 @@ npm run dev                                                 # http://localhost:5
   - `dn.nguyen.vantai@sims.example.edu` (Doanh nghiệp)
   - `sv.2212345@sims.example.edu` (Sinh viên)
 - **Dữ liệu mẫu:** toàn bộ người, doanh nghiệp và địa chỉ trong đó đều là giả lập.
+- **Demo I2:** `sv.2212346@sims.example.edu` có thực tập chờ phân công giảng viên; `sv.2212357@sims.example.edu` có thực tập đã hủy kèm lý do/lịch sử. Seed cũng có trường hợp BR2, tin đủ chỗ, đơn đã rút, tin hết hạn và kỳ/tin cũ đã đóng. Mọi tài khoản mẫu dùng `SIMS_SEED_PASSWORD`.
 
 ## Kiểm thử và Xác minh
 

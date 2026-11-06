@@ -3,6 +3,7 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { placementHandlers, seedPlacements } from './placementsFixture.js'
+import { termHandlers, seedTerms } from './termsFixture.js'
 import { postingHandlers, seedPostings } from './postingsFixture.js'
 import { applicationHandlers, seedApplications } from './applicationsFixture.js'
 
@@ -25,6 +26,7 @@ export const state = {
   session: null, failLogout: false, profile: { ...PROFILE }, profileSaves: 0, postings: seedPostings(),
   applications: seedApplications(), lecturers: LECTURERS, supervised: [1], lastDecision: null,
   placements: seedPlacements(), placementHistory: {},
+  terms: seedTerms(),
 }
 
 const problem = (status, code, title, detail, fieldErrors) =>
@@ -82,4 +84,5 @@ handlers.push(
 handlers.push(...applicationHandlers(state), ...postingHandlers(state))
 
 handlers.push(...placementHandlers(state))
+handlers.push(...termHandlers(state))
 export const server = setupServer(...handlers)
