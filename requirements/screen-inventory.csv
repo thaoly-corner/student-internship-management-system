@@ -1,0 +1,32 @@
+﻿ID,Screen,Vietnamese title,Roles,Purpose,Requirements,Increment,Priority
+X-01,Login,Đăng nhập,All,Email and password form; Vietnamese error message for wrong credentials; logout is a menu action.,"FR-01, FR-02",I1,Must
+X-02,Access Denied / Error,Không có quyền truy cập / Lỗi,All,"Message page for forbidden access, expired session and unknown pages.",FR-04,I1,Must
+X-03,Internship Trace,Truy vết quá trình thực tập,"Student, Lecturer, Coordinator (Company: limited)","Lifecycle chain of a placement, the four completion conditions, result summary (Appendix A).","FR-64, FR-62, FR-63",I4,Must
+X-04,Student Profile (read-only),Hồ sơ sinh viên,"Lecturer, Coordinator",Read-only view of a Student's profile; embedded in the application decision.,FR-08,I2,Must
+X-05,Progress Update Detail and Comments,Chi tiết báo cáo tiến độ và nhận xét,"Student, Lecturer, Coordinator","Update fields, attachments, Lecturer comment thread; Lecturer adds comments.","FR-42, FR-43, FR-46",I3,Must
+S-01,Student Home,Trang chủ sinh viên,Student,"Summary: applications and their status, placement status, next milestone, shortcuts.","FR-22, FR-68",I1,Must
+S-02,My Profile,Hồ sơ của tôi,Student,View and edit the own profile (fields of Section 3).,FR-05,I1,Must
+S-03,Browse Postings,Danh sách tin thực tập,Student,List of Published postings; keyword/company/work-mode filter (Should).,"FR-16, FR-17",I2,Must
+S-04,Posting Detail and Apply,Chi tiết tin và ứng tuyển,Student,Posting detail; Apply button with confirmation and validation messages.,"FR-18, FR-16",I2,Must
+S-05,My Applications,Đơn ứng tuyển của tôi,Student,"Applications with status (Pending, Approved, Rejected, Withdrawn), decision date and note; withdraw a Pending application (Should).","FR-22, FR-23",I2,Must
+S-06,My Internship,Kỳ thực tập của tôi,Student,"Placement overview (company, Lecturer, dates, status), milestone list with mark-complete and evidence; request cancellation (Should); message when no Lecturer is assigned yet.","FR-38, FR-39, FR-77",I3,Must
+S-07,Progress Updates,Báo cáo tiến độ,Student,List of own updates and the new/edit update form with attachments.,"FR-40, FR-41, FR-42",I3,Must
+S-08,Documents and Final Report,Tài liệu và báo cáo cuối kỳ,Student,Upload related documents; submit or resubmit the final report; version list.,"FR-45, FR-47, FR-48, FR-49",I3,Must
+S-09,My Result,Kết quả thực tập,Student,Both evaluations and the result summary after completion.,FR-57,I4,Should
+C-01,Company Home,Trang chủ doanh nghiệp,Company,"Summary: postings by status, interns, evaluations still to submit.",FR-68,I1,Must
+C-02,My Postings,Tin thực tập của tôi,Company,List of the company's postings with status and rejection reason; close a posting (Should).,"FR-11, FR-15",I1,Must
+C-03,Posting Form,Tạo/sửa tin thực tập,Company,Create or edit a posting (fields of Section 3).,"FR-09, FR-14",I1,Must
+C-04,Interns at My Company,Sinh viên thực tập tại công ty,Company,Placements approved at the company's postings; link to the evaluation form.,FR-52,I2,Must
+C-05,Company Evaluation Form,Đánh giá của doanh nghiệp,Company,"Score per criterion, comments; Save draft and Submit; read-only after submission.","FR-50, FR-51",I4,Must
+L-01,Lecturer Home,Trang chủ giảng viên,Lecturer,"Summary of assigned students, updates awaiting comments, evaluations still to submit.",FR-68,I1,Must
+L-02,My Students,Sinh viên hướng dẫn,Lecturer,Assigned placements with status and completion conditions; links to trace and updates.,"FR-54, FR-74",I2,Must
+L-03,Milestone Management,Quản lý mốc công việc,Lecturer,"Add, edit, remove milestones of an assigned placement.",FR-37,I3,Should
+L-04,Lecturer Evaluation Form,Đánh giá của giảng viên,Lecturer,"Score per criterion, comments; Save draft and Submit; read-only after submission.",FR-53,I4,Must
+K-01,Coordinator Home / Overview,Trang chủ điều phối viên,Coordinator,Counts of pending postings and applications; placements needing attention (Should).,FR-65,I1,Must
+K-02,Postings Review,Duyệt tin thực tập,Coordinator,Postings by status and term; confirm or reject with reason; close a posting.,FR-12,I1,Must
+K-03,Applications List,Danh sách đơn ứng tuyển,Coordinator,"Applications filtered by status, posting, student and term.","FR-24, FR-80",I2,Must
+K-04,Application Decision,Xét duyệt đơn ứng tuyển,Coordinator,Student profile and posting; approve (choose a Lecturer now or later) or reject (note); shows BR2 refusal message.,"FR-25, FR-26",I2,Must
+K-05,Placements List,Danh sách thực tập,Coordinator,"Placements with status, period-ended flag, missing completion conditions, ""Lecturer needed"" flag; filter by term and for attention.","FR-62, FR-80",I2,Must
+K-06,Placement Management,Quản lý thực tập,Coordinator,Assign or change the Lecturer; change planned end date; confirm/adjust period-ended status; cancel a placement (with reason) and handle cancellation requests; reopen an evaluation (Should items marked).,"FR-59, FR-32, FR-75, FR-33, FR-56",I2,Must
+K-07,Milestone Template,Mẫu mốc công việc,Coordinator,Edit the standard milestone template.,FR-36,I3,Should
+K-08,Term Management,Quản lý kỳ thực tập,Coordinator,"Create and edit terms, set the application window, open or close a term.",FR-79,I2,Should

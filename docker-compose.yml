@@ -1,0 +1,15 @@
+# Optional local PostgreSQL 16 for development and the demo (DEC-14). The app itself runs as two processes.
+# Usage: docker compose up -d db   (credentials come from .env; nothing is committed)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sims}
+      POSTGRES_USER: ${DB_USERNAME:?set DB_USERNAME in .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - sims-db:/var/lib/postgresql/data
+volumes:
+  sims-db:

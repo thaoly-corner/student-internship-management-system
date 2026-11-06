@@ -2,12 +2,11 @@ package com.sims;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 
-@SpringBootTest(properties = {
-        "spring.autoconfigure.exclude="
-                + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
-                + "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration"
-})
+/** The application starts and Flyway migrates a real PostgreSQL schema that JPA validates. */
+@SpringBootTest
+@Import(TestcontainersConfiguration.class)
 class SimsApplicationTests {
 
     @Test

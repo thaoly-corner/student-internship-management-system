@@ -1,0 +1,71 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-11-03T14:56:45.263Z",
+        "reason": "Claude: canon card is the category-standard exit by design (Impeccable new-work standing exit, played straight)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-11-03T14:57:03.069Z",
+        "reason": "Claude: list rows separated by a 1px top rule with 9px vertical padding, the app-screen row-rule pattern; sketch only"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-ticket-wallet.html"
+        ],
+        "createdAt": "2026-11-03T14:57:03.413Z",
+        "reason": "Claude: coupon heads bleed to the coupon-book edge by design (signature move); sketch only"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html"
+        ],
+        "createdAt": "2026-11-03T15:28:51.342Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-11-03T15:28:51.580Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-ticket-wallet.html"
+        ],
+        "createdAt": "2026-11-03T15:28:51.851Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/canon.html"
+        ],
+        "createdAt": "2026-11-03T15:28:52.143Z",
+        "reason": "Claude: archived Prompt 2 direction sketches, kept as the record of options; assigned.html already uses Be Vietnam Pro (shorthand parse)"
+      }
+    ]
+  }
+}

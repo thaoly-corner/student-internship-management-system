@@ -1,0 +1,38 @@
+/* A wide table scrolls inside its own frame; the page never scrolls sideways (DESIGN.md Layout). */
+.frame { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+
+th {
+  height: 36px;
+  padding: 0 var(--space-md) 0 0;
+  font: 400 var(--fs-meta) / var(--lh-meta) var(--font);
+  color: var(--ink-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+td {
+  height: 48px;
+  padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+  border-top: 1px solid var(--rule);
+  vertical-align: middle;
+}
+th:last-child, td:last-child { padding-right: 0; }
+.end { text-align: right; }
+
+.row:hover td { background: var(--raised); }
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.sort:hover { color: var(--ink); }
+
+.message { padding: var(--space-md) 0; }
+.empty { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); color: var(--ink-muted); }

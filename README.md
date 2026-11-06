@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-Student Internship Management System is a university software project developed as a monorepo. This repository currently provides only a runnable backend and frontend foundation; business requirements, the domain model, database schema, API endpoints, authentication, and detailed architecture remain undecided.
+SIMS manages a university internship from posting to completion for four roles: Student, Company, Lecturer and Internship Coordinator. The user interface is Vietnamese only. Requirements come from SIMS-SRS v0.3 and SIMS-UI-Screen-Inventory v0.3 (drafts, in `source/`), indexed in `requirements/`. Design and architecture are in `DESIGN.md`, `docs/ARCHITECTURE.md` and `docs/IMPLEMENTATION-BACKLOG.md`.
 
 ## Course Information
 
@@ -13,104 +13,104 @@ Student Internship Management System is a university software project developed 
 
 ## Current Status
 
-Initial Monorepo and Infrastructure Setup
+Increments I1 and I2 are implemented (M00–M10). I2 covers browsing/applying, application decisions, role-scoped placement lists, Lecturer assignment, cancellation with audit, closing postings, and term management. See the [I2 handoff](docs/I2-IMPLEMENTATION.md), [backlog](docs/IMPLEMENTATION-BACKLOG.md) and [coverage checklist](docs/REQUIREMENT_COVERAGE_BASELINE.md). I3 starts at M11; later-increment features inside shared screens follow DEC-06.
 
 ## Technology Stack
 
-- Backend: Java 21, Spring Boot 3.x, and Maven
-- Frontend: React with Vite
-- Database: PostgreSQL
-- Backend testing: JUnit 5
-- API testing: Postman
+- Backend: Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, Flyway, Maven (wrapper included)
+- Frontend: React 19 with Vite, React Router, TanStack Query
+- Database: PostgreSQL 16 or later
+- Testing: JUnit 5 with Testcontainers (backend), Vitest and Testing Library (frontend), Playwright with axe (end-to-end, Chrome and Edge)
 - Version control: Git and GitHub
 
 ## Repository Structure
 
 ```text
 .
-├── backend/                 Spring Boot application and tests
-├── frontend/                React and Vite application
-├── postman/collections/     Future Postman collections
-├── docs/                    Contribution and project standards
-└── .github/                 GitHub Actions CI and PR template
+├── backend/             Spring Boot application, Flyway migrations, tests
+├── frontend/            React and Vite application, unit tests, e2e/ Playwright specs
+├── requirements/        Derived requirement index (drafts)
+├── source/              Original SRS and screen inventory (drafts)
+├── docs/                Audit, decisions, design specs, architecture, backlog, standards
+├── docker-compose.yml   Optional local PostgreSQL 16
+└── .github/             GitHub Actions CI and PR template
 ```
-
-No business modules or API collections are included yet.
 
 ## Prerequisites
 
-- Java 21
-- Maven 3.6.3 or later
-- Node.js 20.19+ or 22.12+
-- npm
-- Access to a PostgreSQL database configured by the team
-- Postman, when API definitions become available
+- JDK 21 or later (CI uses 21). Maven is not needed: use `./mvnw`.
+- Node.js 24 (matches CI and dependency engine requirements)
+- PostgreSQL 16 or later: a local service, or Docker for `docker compose up -d db`
+- Docker, also needed for the backend integration tests (Testcontainers)
 
 ## Environment Configuration
-
-Create a local environment file and add values for your PostgreSQL instance:
 
 ```bash
 cp .env.example .env
 ```
 
-```dotenv
-DB_URL=
-DB_USERNAME=
-DB_PASSWORD=
-```
-
-Do not commit `.env` or real credentials. The application does not automatically read `.env`; export its values in the shell before starting the backend.
-
-## Backend Setup and Run
-
-From the repository root, load the configured environment and start Spring Boot:
+Fill in `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `SIMS_SEED_PASSWORD`. `SIMS_SEED_PASSWORD` is the plain password given to every demo account and must be at least 8 characters. Never commit `.env`. The application does not read `.env` itself, so export it in the shell first:
 
 ```bash
-set -a
-. ./.env
-set +a
-cd backend
-mvn spring-boot:run
+set -a; . ./.env; set +a
 ```
 
-The backend starts on `http://localhost:8080` by default. No application endpoints are defined yet.
+PowerShell, from the repository root (also accepts the supplied `.env` in the parent workspace):
 
-## Frontend Setup and Run
+```powershell
+$taskEnvFile = if (Test-Path -LiteralPath '.env') { '.env' } else { '..\.env' }
+Get-Content -LiteralPath $taskEnvFile | ForEach-Object {
+    if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$') {
+        $taskValue = $matches[2].Trim().Trim('"').Trim("'")
+        Set-Item -LiteralPath ('Env:' + $matches[1]) -Value $taskValue
+    }
+}
+```
+
+From `backend`, run `.\mvnw.cmd spring-boot:run`. Use `npm.cmd` when PowerShell blocks the `npm.ps1` shim. Load the environment separately in each terminal that needs it.
+
+## Run Locally (two processes)
+
+```bash
+docker compose up -d db                                     # optional: PostgreSQL 16 on POSTGRES_PORT (default 5433)
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=seed      # reset the database and load the demo data, then exit
+./mvnw spring-boot:run                                      # API on http://localhost:8080
+```
 
 ```bash
 cd frontend
 npm ci
-npm run dev
+npm run dev                                                 # http://localhost:5173, proxies /api to :8080
 ```
 
-Vite reports the local development URL, normally `http://localhost:5173`.
+- **Database updates:** normal startup applies Flyway migrations and preserves records. The seed resets the schema; use it only on a disposable demo database when fresh sample data is wanted.
+- **Port 8080 already taken:** run the backend with `SERVER_PORT=8081` and the frontend with `SIMS_API_TARGET=http://localhost:8081`.
+- **Demo accounts:** every account uses the `SIMS_SEED_PASSWORD` value. The full list is in `backend/src/main/java/com/sims/seed/SeedData.java`, for example:
+  - `dpv.pham.thuha@sims.example.edu` (Coordinator)
+  - `gv.le.hoangphuc@sims.example.edu` (Lecturer)
+  - `dn.nguyen.vantai@sims.example.edu` (Company)
+  - `sv.2212345@sims.example.edu` (Student)
+- **Sample data:** all people, companies and addresses in it are fictional.
+- **I2 demo:** `sv.2212346@sims.example.edu` has a placement awaiting Lecturer assignment; `sv.2212357@sims.example.edu` has a cancelled placement with its reason/history. The seed also covers BR2, full slots, a withdrawn application, an expired posting and an earlier Closed term/posting. All sample accounts use `SIMS_SEED_PASSWORD`.
 
 ## Testing and Verification
 
-Run backend tests and verify packaging:
-
 ```bash
-cd backend
-mvn --batch-mode --no-transfer-progress verify
-```
-
-No frontend test framework has been selected. Verify the current frontend skeleton with a production build:
-
-```bash
-cd frontend
-npm ci
-npm run build
+cd backend && ./mvnw verify                      # unit and integration tests (needs Docker)
+cd frontend && npm run lint && npm test && npm run build
+cd frontend && npm run test:e2e                  # needs both processes running and a fresh seed; reads SIMS_SEED_PASSWORD
 ```
 
 ## Continuous Integration
 
-GitHub Actions runs [CI](.github/workflows/ci.yml) on every pull request, pushes to `main`, `dev`, `release/*`, and `hotfix/*`, and manual runs from the Actions tab. Two jobs run in parallel:
+GitHub Actions runs [CI](.github/workflows/ci.yml) on every pull request, on pushes to `main`, `dev`, `release/*` and `hotfix/*`, and on manual runs. Three jobs run:
 
-- **Backend test and build:** Java 21, cached Maven dependencies, and `mvn --batch-mode --no-transfer-progress verify` to run tests and package the application.
-- **Frontend build:** Node.js 24, cached npm dependencies, `npm ci --no-audit --no-fund`, and `npm run build`.
+- **Backend test and build:** JDK 21 and `./mvnw verify`, including the Testcontainers PostgreSQL tests.
+- **Frontend lint, test and build:** Node.js 24, `npm ci`, `npm run lint`, `npm test`, `npm run build`.
+- **Secret scan:** gitleaks over the full history. Reviewed false positives are listed in `.gitleaksignore`.
 
-The current backend context-load test excludes database auto-configuration, so CI does not require PostgreSQL or repository secrets. The frontend currently has no test or lint scripts. New runs cancel older runs for the same pull request or branch.
+The end-to-end suite needs a running backend, a database and browsers, so it is run locally.
 
 ## Repository Workflow
 

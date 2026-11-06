@@ -1,0 +1,36 @@
+package com.sims.security;
+
+import java.util.function.Supplier;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
+import org.springframework.util.StringUtils;
+
+/**
+ * CSRF for a same-origin SPA (Spring Security reference, "Single-Page Applications"): the token is read from the
+ * XSRF-TOKEN cookie and sent back raw in the X-XSRF-TOKEN header; server-rendered values keep BREACH protection.
+ */
+final class SpaCsrfTokenRequestHandler implements CsrfTokenRequestHandler {
+
+    private final CsrfTokenRequestHandler plain = new CsrfTokenRequestAttributeHandler();
+    private final CsrfTokenRequestHandler xor = new XorCsrfTokenRequestAttributeHandler();
+
+    @Override
+    public void handle(HttpServletRequest request, HttpServletResponse response, Supplier<CsrfToken> csrfToken) {
+        xor.handle(request, response, csrfToken);
+        csrfToken.get();
+    }
+
+    @Override
+    public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken csrfToken) {
+        String header = request.getHeader(csrfToken.getHeaderName());
+        return StringUtils.hasText(header)
+                ? plain.resolveCsrfTokenValue(request, csrfToken)
+                : xor.resolveCsrfTokenValue(request, csrfToken);
+    }
+}

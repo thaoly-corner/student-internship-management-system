@@ -4,7 +4,7 @@
 
 ## Tổng quan Dự án
 
-Hệ thống Quản lý Thực tập Sinh viên là một dự án phần mềm đại học được phát triển theo mô hình monorepo. Kho mã nguồn hiện chỉ cung cấp nền tảng backend và frontend có thể chạy được; yêu cầu nghiệp vụ, mô hình miền, lược đồ cơ sở dữ liệu, API endpoint, cơ chế xác thực và kiến trúc chi tiết vẫn chưa được quyết định.
+SIMS quản lý một kỳ thực tập của trường đại học từ khi đăng tin đến khi hoàn thành, cho bốn vai trò: Sinh viên, Doanh nghiệp, Giảng viên và Điều phối viên thực tập. Giao diện chỉ dùng tiếng Việt. Yêu cầu lấy từ SIMS-SRS v0.3 và SIMS-UI-Screen-Inventory v0.3 (bản nháp, trong `source/`), được lập chỉ mục trong `requirements/`. Thiết kế và kiến trúc nằm trong `DESIGN.md`, `docs/ARCHITECTURE.md` và `docs/IMPLEMENTATION-BACKLOG.md`.
 
 ## Thông tin Môn học
 
@@ -13,104 +13,104 @@ Hệ thống Quản lý Thực tập Sinh viên là một dự án phần mềm 
 
 ## Trạng thái Hiện tại
 
-Thiết lập Ban đầu cho Monorepo và Hạ tầng
+Đã triển khai I1 và I2 (M00–M10). I2 gồm xem tin/ứng tuyển, xét duyệt đơn, danh sách thực tập theo quyền, phân công giảng viên, hủy thực tập có lịch sử, đóng tin và quản lý kỳ. Xem [bàn giao I2](docs/I2-IMPLEMENTATION.md), [backlog](docs/IMPLEMENTATION-BACKLOG.md) và [độ bao phủ yêu cầu](docs/REQUIREMENT_COVERAGE_BASELINE.md). I3 bắt đầu từ M11; các phần của màn hình dùng chung được triển khai theo từng increment (DEC-06).
 
 ## Ngăn xếp Công nghệ
 
-- Backend: Java 21, Spring Boot 3.x và Maven
-- Frontend: React với Vite
-- Cơ sở dữ liệu: PostgreSQL
-- Kiểm thử backend: JUnit 5
-- Kiểm thử API: Postman
+- Backend: Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, Flyway, Maven (đi kèm wrapper)
+- Frontend: React 19 với Vite, React Router, TanStack Query
+- Cơ sở dữ liệu: PostgreSQL 16 trở lên
+- Kiểm thử: JUnit 5 với Testcontainers (backend), Vitest và Testing Library (frontend), Playwright với axe (đầu cuối, Chrome và Edge)
 - Quản lý phiên bản: Git và GitHub
 
 ## Cấu trúc Kho mã nguồn
 
 ```text
 .
-├── backend/                 Ứng dụng Spring Boot và kiểm thử
-├── frontend/                Ứng dụng React và Vite
-├── postman/collections/     Bộ sưu tập Postman trong tương lai
-├── docs/                    Hướng dẫn đóng góp và tiêu chuẩn dự án
-└── .github/                 GitHub Actions CI và mẫu PR
+├── backend/             Ứng dụng Spring Boot, migration Flyway, kiểm thử
+├── frontend/            Ứng dụng React và Vite, kiểm thử đơn vị, kịch bản Playwright trong e2e/
+├── requirements/        Chỉ mục yêu cầu dẫn xuất (bản nháp)
+├── source/              SRS và danh mục màn hình gốc (bản nháp)
+├── docs/                Đánh giá, quyết định, đặc tả thiết kế, kiến trúc, backlog, tiêu chuẩn
+├── docker-compose.yml   PostgreSQL 16 cục bộ (tùy chọn)
+└── .github/             GitHub Actions CI và mẫu PR
 ```
-
-Chưa có mô-đun nghiệp vụ hoặc bộ sưu tập API nào.
 
 ## Điều kiện Tiên quyết
 
-- Java 21
-- Maven 3.6.3 trở lên
-- Node.js 20.19+ hoặc 22.12+
-- npm
-- Quyền truy cập vào cơ sở dữ liệu PostgreSQL do nhóm cấu hình
-- Postman, khi có định nghĩa API
+- JDK 21 trở lên (CI dùng 21). Không cần cài Maven: dùng `./mvnw`.
+- Node.js 24 (khớp CI và yêu cầu của các thư viện)
+- PostgreSQL 16 trở lên: dịch vụ cục bộ, hoặc Docker để chạy `docker compose up -d db`
+- Docker, cũng cần cho kiểm thử tích hợp backend (Testcontainers)
 
 ## Cấu hình Môi trường
-
-Tạo tệp môi trường cục bộ và thêm các giá trị cho PostgreSQL instance của bạn:
 
 ```bash
 cp .env.example .env
 ```
 
-```dotenv
-DB_URL=
-DB_USERNAME=
-DB_PASSWORD=
-```
-
-Không commit `.env` hoặc thông tin xác thực thật. Ứng dụng không tự động đọc `.env`; hãy xuất các giá trị của tệp trong shell trước khi khởi động backend.
-
-## Thiết lập và Chạy Backend
-
-Từ thư mục gốc của kho mã nguồn, nạp môi trường đã cấu hình và khởi động Spring Boot:
+Điền `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` và `SIMS_SEED_PASSWORD`. `SIMS_SEED_PASSWORD` là mật khẩu dạng thường gán cho mọi tài khoản mẫu, dài ít nhất 8 ký tự. Không bao giờ commit `.env`. Ứng dụng không tự đọc `.env`, nên hãy xuất các giá trị trong shell trước:
 
 ```bash
-set -a
-. ./.env
-set +a
-cd backend
-mvn spring-boot:run
+set -a; . ./.env; set +a
 ```
 
-Backend mặc định khởi động tại `http://localhost:8080`. Chưa có endpoint ứng dụng nào được định nghĩa.
+Với PowerShell, chạy từ thư mục repository (cũng dùng được file `.env` đặt ở thư mục cha của workspace):
 
-## Thiết lập và Chạy Frontend
+```powershell
+$taskEnvFile = if (Test-Path -LiteralPath '.env') { '.env' } else { '..\.env' }
+Get-Content -LiteralPath $taskEnvFile | ForEach-Object {
+    if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$') {
+        $taskValue = $matches[2].Trim().Trim('"').Trim("'")
+        Set-Item -LiteralPath ('Env:' + $matches[1]) -Value $taskValue
+    }
+}
+```
+
+Trong thư mục `backend`, dùng `.\mvnw.cmd spring-boot:run`. Dùng `npm.cmd` nếu PowerShell chặn `npm.ps1`. Mỗi terminal cần cấu hình phải nạp lại các biến môi trường.
+
+## Chạy Cục bộ (hai tiến trình)
+
+```bash
+docker compose up -d db                                     # tùy chọn: PostgreSQL 16 trên POSTGRES_PORT (mặc định 5433)
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=seed      # đặt lại cơ sở dữ liệu, nạp dữ liệu mẫu rồi thoát
+./mvnw spring-boot:run                                      # API tại http://localhost:8080
+```
 
 ```bash
 cd frontend
 npm ci
-npm run dev
+npm run dev                                                 # http://localhost:5173, chuyển tiếp /api tới :8080
 ```
 
-Vite sẽ hiển thị URL phát triển cục bộ, thông thường là `http://localhost:5173`.
+- **Cập nhật cơ sở dữ liệu:** khởi động bình thường sẽ chạy migration Flyway và giữ dữ liệu. Lệnh seed đặt lại toàn bộ lược đồ; chỉ chạy trên database demo có thể xóa khi cần dữ liệu mẫu mới.
+- **Cổng 8080 đã bị chiếm:** chạy backend với `SERVER_PORT=8081` và frontend với `SIMS_API_TARGET=http://localhost:8081`.
+- **Tài khoản mẫu:** mọi tài khoản dùng giá trị `SIMS_SEED_PASSWORD`. Danh sách đầy đủ nằm trong `backend/src/main/java/com/sims/seed/SeedData.java`, ví dụ:
+  - `dpv.pham.thuha@sims.example.edu` (Điều phối viên)
+  - `gv.le.hoangphuc@sims.example.edu` (Giảng viên)
+  - `dn.nguyen.vantai@sims.example.edu` (Doanh nghiệp)
+  - `sv.2212345@sims.example.edu` (Sinh viên)
+- **Dữ liệu mẫu:** toàn bộ người, doanh nghiệp và địa chỉ trong đó đều là giả lập.
+- **Demo I2:** `sv.2212346@sims.example.edu` có thực tập chờ phân công giảng viên; `sv.2212357@sims.example.edu` có thực tập đã hủy kèm lý do/lịch sử. Seed cũng có trường hợp BR2, tin đủ chỗ, đơn đã rút, tin hết hạn và kỳ/tin cũ đã đóng. Mọi tài khoản mẫu dùng `SIMS_SEED_PASSWORD`.
 
 ## Kiểm thử và Xác minh
 
-Chạy kiểm thử backend và xác minh đóng gói:
-
 ```bash
-cd backend
-mvn --batch-mode --no-transfer-progress verify
-```
-
-Chưa lựa chọn framework kiểm thử frontend. Xác minh bộ khung frontend hiện tại bằng bản dựng production:
-
-```bash
-cd frontend
-npm ci
-npm run build
+cd backend && ./mvnw verify                      # kiểm thử đơn vị và tích hợp (cần Docker)
+cd frontend && npm run lint && npm test && npm run build
+cd frontend && npm run test:e2e                  # cần cả hai tiến trình đang chạy và dữ liệu mẫu mới; đọc SIMS_SEED_PASSWORD
 ```
 
 ## Tích hợp Liên tục (CI)
 
-GitHub Actions chạy [CI](.github/workflows/ci.yml) khi mở hoặc cập nhật pull request, push lên `main`, `dev`, `release/*`, `hotfix/*`, và khi chạy thủ công từ tab Actions. Hai job chạy song song:
+GitHub Actions chạy [CI](.github/workflows/ci.yml) khi mở hoặc cập nhật pull request, khi push lên `main`, `dev`, `release/*` và `hotfix/*`, và khi chạy thủ công. Có ba job:
 
-- **Backend test and build:** Java 21, cache thư viện Maven, và `mvn --batch-mode --no-transfer-progress verify` để chạy kiểm thử và đóng gói ứng dụng.
-- **Frontend build:** Node.js 24, cache thư viện npm, `npm ci --no-audit --no-fund`, và `npm run build`.
+- **Backend test and build:** JDK 21 và `./mvnw verify`, gồm cả kiểm thử PostgreSQL bằng Testcontainers.
+- **Frontend lint, test and build:** Node.js 24, `npm ci`, `npm run lint`, `npm test`, `npm run build`.
+- **Quét bí mật:** gitleaks trên toàn bộ lịch sử. Các cảnh báo nhầm đã được rà soát nằm trong `.gitleaksignore`.
 
-Kiểm thử tải ngữ cảnh backend hiện tắt cấu hình tự động cho cơ sở dữ liệu nên CI không cần PostgreSQL hoặc secrets của kho mã nguồn. Frontend hiện chưa có script test hoặc lint. Lần chạy mới sẽ hủy lần chạy cũ trên cùng pull request hoặc nhánh.
+Bộ kiểm thử đầu cuối cần backend, cơ sở dữ liệu và trình duyệt đang chạy, nên được chạy cục bộ.
 
 ## Quy trình Kho mã nguồn
 

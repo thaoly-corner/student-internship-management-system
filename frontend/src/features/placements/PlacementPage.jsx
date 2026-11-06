@@ -1,0 +1,112 @@
+import { useState } from 'react'
+import { useParams } from 'react-router'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ApiError } from '../../api/http.js'
+import { getPlacement, placementHistory, assignLecturer, cancelPlacement } from '../../api/placements.js'
+import { listLecturers } from '../../api/people.js'
+import { Breadcrumb } from '../../components/Breadcrumb.jsx'
+import { Button } from '../../components/Button.jsx'
+import { ConfirmDialog } from '../../components/ConfirmDialog.jsx'
+import { Notice } from '../../components/Notice.jsx'
+import { PageHeader } from '../../components/PageHeader.jsx'
+import { Select } from '../../components/Select.jsx'
+import { BlockError, ReadOnlyBanner, Skeleton } from '../../components/States.jsx'
+import { Tabs } from '../../components/Tabs.jsx'
+import { ErrorPage } from '../errors/ErrorPage.jsx'
+import { formatDateTime } from '../../lib/format.js'
+import { DossierCover } from './DossierCover.jsx'
+import { AuditList } from './AuditList.jsx'
+import styles from './placements.module.css'
+
+/** K-06 I2: dossier, initial Lecturer assignment, cancellation and audited history. */
+export function PlacementPage() {
+  const { id } = useParams()
+  return <Placement key={id} id={id} />
+}
+function Placement({ id }) {
+  const client = useQueryClient()
+  const query = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id) })
+  const history = useQuery({ queryKey: ['placements', 'history', id], queryFn: () => placementHistory(id) })
+  const lecturers = useQuery({ queryKey: ['lecturers'], queryFn: listLecturers })
+  const [assigning, setAssigning] = useState(false)
+  const [lecturerId, setLecturerId] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [cancelling, setCancelling] = useState(false)
+  const p = query.data
+  const mutable = p && ['APPROVED', 'IN_PROGRESS'].includes(p.status)
+  if (query.isError && query.error instanceof ApiError && query.error.status === 404) return <ErrorPage code="404" />
+  async function refresh() {
+    await Promise.all(['placements', 'applications'].map((key) => client.invalidateQueries({ queryKey: [key] })))
+  }
+  async function assign(event) {
+    event.preventDefault(); setError('')
+    if (!lecturerId) { setError('Vui lòng chọn giảng viên hướng dẫn.'); return }
+    setBusy(true)
+    try {
+      await assignLecturer(id, lecturerId, p.version)
+      setAssigning(false); setNotice('Đã phân công giảng viên hướng dẫn.'); await refresh()
+    } catch (failure) {
+      setError(failure instanceof ApiError ? failure.message : 'Không kết nối được máy chủ. Vui lòng thử lại.')
+      await query.refetch()
+    } finally { setBusy(false) }
+  }
+  async function cancel(reason) {
+    try {
+      await cancelPlacement(id, reason, p.version)
+      setCancelling(false); setNotice('Đã hủy thực tập và giải phóng chỗ của tin.'); await refresh()
+    } catch (failure) { await query.refetch(); throw failure }
+  }
+  return <div className={styles.page}>
+    <Breadcrumb items={[{ to: '/dpv/thuc-tap', label: 'Danh sách thực tập' }]} current={p?.code ?? 'Quản lý thực tập'} />
+    {query.isPending && <div aria-busy="true"><Skeleton height={32} width="50%" /></div>}
+    {query.isError && <BlockError message="Không tải được hồ sơ thực tập." onRetry={() => query.refetch()} />}
+    {p && <>
+      <PageHeader title="Quản lý thực tập" subline={p.code} />
+      {notice && <Notice tone="success">{notice}</Notice>}
+      {p.cancellation && <Notice tone="info"><p>Thực tập đã hủy · {p.cancellation.by} · {formatDateTime(p.cancellation.at)}.</p><p className={styles.reason}>Lý do: {p.cancellation.reason}</p></Notice>}
+      <div className={styles.split}>
+        <div className={styles.main}>
+          <DossierCover placement={p} />
+          <Tabs label="Nội dung hồ sơ" items={[{ to: `/dpv/thuc-tap/${id}`, label: 'Lịch sử thao tác' }]} />
+          <section aria-labelledby="lich-su-thuc-tap">
+            <h2 id="lich-su-thuc-tap" className={styles.panelTitle}>Lịch sử thao tác</h2>
+            {history.isPending && <Skeleton width="80%" />}
+            {history.isError && <BlockError message="Không tải được lịch sử thao tác." onRetry={() => history.refetch()} />}
+            {history.data && <AuditList items={history.data} />}
+          </section>
+        </div>
+        <aside className={styles.rail}>
+          <section className={styles.panel} aria-labelledby="thao-tac-dpv">
+            <h2 id="thao-tac-dpv" className={styles.panelTitle}>Thao tác của điều phối viên</h2>
+            {!mutable ? <ReadOnlyBanner>Thực tập đã hoàn thành hoặc đã hủy · chỉ xem.</ReadOnlyBanner> : <>
+              <p><strong>Giảng viên hướng dẫn</strong></p>
+              <p>{p.lecturer?.name ?? 'Chưa phân công'}</p>
+              {p.lecturerNeeded && <>
+                <p className={styles.meta}>Sinh viên chưa thể gửi báo cáo tiến độ hoặc hoàn thành mốc công việc khi chưa có giảng viên.</p>
+                <Button aria-expanded={assigning} aria-controls="phan-cong-form" onClick={() => setAssigning(!assigning)}>Phân công</Button>
+                {assigning && <form id="phan-cong-form" onSubmit={assign} className={styles.rail}>
+                  <Select label="Giảng viên hướng dẫn" value={lecturerId} required placeholder="Chọn giảng viên"
+                    options={(lecturers.data ?? []).map((l) => ({ value: String(l.id), label: l.fullName }))}
+                    onChange={(e) => { setLecturerId(e.target.value); setError('') }} disabled={lecturers.isPending || lecturers.isError || busy} />
+                  {lecturers.isError && <BlockError message="Không tải được danh sách giảng viên." onRetry={() => lecturers.refetch()} />}
+                  {error && <p role="alert">{error}</p>}
+                  <div className={styles.inlineActions}>
+                    <Button type="submit" variant="primary" busy={busy} busyLabel="Đang lưu…" disabled={lecturers.isPending || lecturers.isError}>Lưu phân công</Button>
+                    <Button disabled={busy} onClick={() => setAssigning(false)}>Hủy bỏ</Button>
+                  </div>
+                </form>}
+              </>}
+              <Button variant="danger" onClick={() => setCancelling(true)}>Hủy thực tập…</Button>
+            </>}
+          </section>
+        </aside>
+      </div>
+      <ConfirmDialog open={cancelling} title={`Hủy thực tập của ${p.student.fullName}?`} danger reasonLabel="Lý do hủy" reasonRequired
+        confirmLabel="Hủy thực tập" busyLabel="Đang hủy…" onConfirm={cancel} onClose={() => setCancelling(false)}>
+        <p>Thực tập sẽ chuyển sang Đã hủy và không tính vào giới hạn một thực tập mỗi kỳ hay số chỗ của tin.</p>
+      </ConfirmDialog>
+    </>}
+  </div>
+}

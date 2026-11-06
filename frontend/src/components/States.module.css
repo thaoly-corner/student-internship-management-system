@@ -1,0 +1,28 @@
+.skeleton { display: inline-block; border-radius: var(--radius-chip); background: var(--rule); vertical-align: middle; }
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 40px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px dashed var(--control-edge);
+  border-radius: var(--radius-control);
+  color: var(--ink-muted);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  color: var(--ink);
+}
+.errorIcon { flex: none; color: var(--danger); }
+.errorText { flex: 1; }
+.errorMeta { color: var(--ink-muted); }
+
+.readOnly { color: var(--ink-muted); font-size: var(--fs-meta); line-height: var(--lh-meta); }

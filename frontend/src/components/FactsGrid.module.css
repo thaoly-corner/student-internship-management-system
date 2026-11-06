@@ -1,0 +1,4 @@
+.grid { display: grid; gap: var(--space-md) var(--space-xl); }
+.wide { grid-column: 1 / -1; }
+.label { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-muted); }
+.value { font-weight: 500; overflow-wrap: anywhere; }
