@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.sims.application.ApplicationService;
+import com.sims.placement.PlacementService;
 import com.sims.company.Company;
 import com.sims.company.CompanyRepository;
 import com.sims.evaluation.EvaluationCriterion;
@@ -57,12 +58,13 @@ public class SeedRunner implements CommandLineRunner {
     private final StudentProfileRepository profiles;
     private final PostingService postingService;
     private final ApplicationService applicationService;
+    private final PlacementService placementService;
     private final String seedPassword;
 
     public SeedRunner(Flyway flyway, TransactionTemplate tx, Clock clock, PasswordEncoder encoder,
             AppUserRepository users, CompanyRepository companies, TermRepository terms,
             MilestoneTemplateItemRepository template, EvaluationCriterionRepository criteria,
-            StudentProfileRepository profiles, PostingService postingService, ApplicationService applicationService,
+            StudentProfileRepository profiles, PostingService postingService, ApplicationService applicationService, PlacementService placementService,
             @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
         this.flyway = flyway;
         this.tx = tx;
@@ -76,6 +78,7 @@ public class SeedRunner implements CommandLineRunner {
         this.profiles = profiles;
         this.postingService = postingService;
         this.applicationService = applicationService;
+        this.placementService = placementService;
         this.seedPassword = seedPassword;
     }
 
@@ -158,9 +161,13 @@ public class SeedRunner implements CommandLineRunner {
             SimsUserDetails student = principal(a.studentEmail());
             Long applicationId = applicationService.apply(student, postingIds.get(a.postingTitle())).getId();
             switch (a.outcome()) {
-                case APPROVED -> applicationService.approve(coordinator, applicationId,
+                case APPROVED -> {
+                    var decided = applicationService.approve(coordinator, applicationId,
                         a.lecturerEmail() == null ? null : users.findByEmailIgnoreCase(a.lecturerEmail()).orElseThrow().getId(),
                         a.note(), null);
+                    if (a.cancelPlacement()) placementService.cancel(coordinator, decided.placement().getId(),
+                            "Sinh viên thay đổi kế hoạch thực tập (dữ liệu mẫu).", decided.placement().getVersion());
+                }
                 case REJECTED -> applicationService.reject(coordinator, applicationId, a.note(), null);
                 case WITHDRAWN -> applicationService.withdraw(student, applicationId, null);
                 case PENDING -> { }

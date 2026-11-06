@@ -2,6 +2,7 @@
 // isolation. It is never shipped and proves nothing about server-side security; the backend tests do that.
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
+import { placementHandlers, seedPlacements } from './placementsFixture.js'
 import { postingHandlers, seedPostings } from './postingsFixture.js'
 import { applicationHandlers, seedApplications } from './applicationsFixture.js'
 
@@ -23,6 +24,7 @@ export const PROFILE = {
 export const state = {
   session: null, failLogout: false, profile: { ...PROFILE }, profileSaves: 0, postings: seedPostings(),
   applications: seedApplications(), lecturers: LECTURERS, supervised: [1], lastDecision: null,
+  placements: seedPlacements(), placementHistory: {},
 }
 
 const problem = (status, code, title, detail, fieldErrors) =>
@@ -79,4 +81,5 @@ handlers.push(
 
 handlers.push(...applicationHandlers(state), ...postingHandlers(state))
 
+handlers.push(...placementHandlers(state))
 export const server = setupServer(...handlers)

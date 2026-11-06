@@ -14,6 +14,8 @@ import { MyApplicationsPage } from '../features/applications/MyApplicationsPage.
 import { ApplicationsListPage } from '../features/applications/ApplicationsListPage.jsx'
 import { DecisionPage } from '../features/applications/DecisionPage.jsx'
 import { StudentProfilePage } from '../features/students/StudentProfilePage.jsx'
+import { PlacementsListPage } from '../features/placements/PlacementsListPage.jsx'
+import { PlacementPage } from '../features/placements/PlacementPage.jsx'
 
 /** Route map (ARCHITECTURE.md 7.2). Later modules add their screens under each role section. */
 export const routes = [
@@ -46,9 +48,12 @@ export const routes = [
           { path: 'tin/moi', element: <PostingFormPage /> },
           { path: 'tin/:id', element: <CompanyPostingPage /> },
           { path: 'tin/:id/sua', element: <PostingFormPage /> },
+          { path: 'sinh-vien', element: <PlacementsListPage /> },
         ],
       },
-      { path: '/gv', element: <RequireRole role="LECTURER" />, children: [{ index: true, element: <RoleHome /> }] },
+      { path: '/gv', element: <RequireRole role="LECTURER" />, children: [
+        { index: true, element: <RoleHome /> }, { path: 'sinh-vien', element: <PlacementsListPage /> },
+      ] },
       {
         path: '/dpv',
         element: <RequireRole role="COORDINATOR" />,
@@ -58,6 +63,8 @@ export const routes = [
           { path: 'tin/:id', element: <ReviewPage /> },
           { path: 'don', element: <ApplicationsListPage /> },
           { path: 'don/:id', element: <DecisionPage /> },
+          { path: 'thuc-tap', element: <PlacementsListPage /> },
+          { path: 'thuc-tap/:id', element: <PlacementPage /> },
         ],
       },
       // X-04 is shared by two roles; the server further limits a Lecturer to their own students (FR-08).

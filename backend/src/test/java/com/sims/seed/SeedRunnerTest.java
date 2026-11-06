@@ -145,7 +145,7 @@ class SeedRunnerTest {
     @Test
     void seedsApplicationsInEveryStatusWithTheBr2AndSlotsFullCases() {
         assertThat(jdbc.queryForList("select status || ':' || count(*) from application group by status order by 1", String.class))
-                .containsExactly("APPROVED:3", "PENDING:4", "REJECTED:1", "WITHDRAWN:1");
+                .containsExactly("APPROVED:4", "PENDING:4", "REJECTED:1", "WITHDRAWN:1");
         // BR2 (FR-27): a Pending application of a student who already holds a valid placement in the same term.
         assertThat(jdbc.queryForObject("""
                 select count(*) from application a join posting p on p.id = a.posting_id
@@ -156,13 +156,14 @@ class SeedRunnerTest {
                 select count(*) from application a join posting p on p.id = a.posting_id
                 where a.status = 'PENDING' and p.slots <= (select count(*) from placement pl
                       where pl.posting_id = p.id and pl.status <> 'CANCELLED')""", Long.class)).isEqualTo(2);
-        assertThat(jdbc.queryForObject("select count(*) from audit_log where action in ('APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPLICATION_WITHDRAWN')", Long.class)).isEqualTo(5);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where action in ('APPLICATION_APPROVED', 'APPLICATION_REJECTED', 'APPLICATION_WITHDRAWN')", Long.class)).isEqualTo(6);
     }
 
     @Tag("FR-35")
     @Test
     void everySeededPlacementHasItsTemplateMilestonesAndOneStillNeedsALecturer() {
-        assertThat(jdbc.queryForObject("select count(*) from placement", Long.class)).isEqualTo(3);
+        assertThat(jdbc.queryForObject("select count(*) from placement", Long.class)).isEqualTo(4);
+        assertThat(jdbc.queryForObject("select count(*) from placement where status = 'CANCELLED' and cancellation_reason is not null and cancelled_by is not null and cancelled_at is not null", Long.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from placement where lecturer_id is null", Long.class)).isEqualTo(1);
         assertThat(jdbc.queryForList("select count(m.id) from placement pl left join milestone m on m.placement_id = pl.id group by pl.id", Long.class))
                 .containsOnly(5L);
