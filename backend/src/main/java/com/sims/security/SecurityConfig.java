@@ -90,6 +90,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/lecturers").hasRole("COORDINATOR")
                 // X-04 (FR-08): Coordinator all students; Lecturer own students only (checked in the controller).
                 .requestMatchers(HttpMethod.GET, API + "/students/*/profile").hasAnyRole("LECTURER", "COORDINATOR")
+                // M09: scope is also enforced in PlacementQueryService/PlacementService.
+                .requestMatchers(HttpMethod.GET, API + "/placements/companies", API + "/placements/*/audit").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/placements", API + "/placements/*").authenticated()
+                .requestMatchers(HttpMethod.PUT, API + "/placements/*/lecturer").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/cancel").hasRole("COORDINATOR")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

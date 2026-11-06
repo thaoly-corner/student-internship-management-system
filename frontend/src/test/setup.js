@@ -4,6 +4,7 @@ import { cleanup } from '@testing-library/react'
 import { LECTURERS, PROFILE, server, state } from './server.js'
 import { seedPostings } from './postingsFixture.js'
 import { seedApplications } from './applicationsFixture.js'
+import { seedPlacements } from './placementsFixture.js'
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
@@ -18,6 +19,8 @@ afterEach(() => {
   state.lecturers = LECTURERS
   state.supervised = [1]
   state.lastDecision = null
+  state.placements = seedPlacements()
+  state.placementHistory = {}
   document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
 })
 afterAll(() => server.close())

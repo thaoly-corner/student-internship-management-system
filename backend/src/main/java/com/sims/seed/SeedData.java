@@ -155,10 +155,13 @@ final class SeedData {
      * - BR2: Bảo Ngọc is approved at Lá Me and still has a Pending application at Sông Xanh;
      * - slots full: both places of the Sông Xanh posting are taken while Hoàng Nam is still Pending;
      * - one approved placement has no Lecturer yet (FR-75, "Cần phân công giảng viên").
-     * Students 2212353 to 2212357 have no application, for hands-on demos and the end-to-end runs.
+     * Students 2212353 to 2212356 have no application, for hands-on demos and the end-to-end runs.
      */
     record SeedApplication(String studentEmail, String postingTitle, SeedOutcome outcome, String lecturerEmail,
-            String note) {
+            String note, boolean cancelPlacement) {
+        SeedApplication(String studentEmail, String postingTitle, SeedOutcome outcome, String lecturerEmail, String note) {
+            this(studentEmail, postingTitle, outcome, lecturerEmail, note, false);
+        }
     }
 
     static final String JAVA_POSTING = "Thực tập sinh Phát triển Backend (Java)";
@@ -176,7 +179,9 @@ final class SeedData {
             new SeedApplication("sv.2212345@sims.example.edu", REACT_POSTING, SeedOutcome.PENDING, null, null),
             new SeedApplication("sv.2212348@sims.example.edu", REACT_POSTING, SeedOutcome.PENDING, null, null),
             new SeedApplication("sv.2212351@sims.example.edu", JAVA_POSTING, SeedOutcome.PENDING, null, null),
-            new SeedApplication("sv.2212352@sims.example.edu", JAVA_POSTING, SeedOutcome.PENDING, null, null));
+            new SeedApplication("sv.2212352@sims.example.edu", JAVA_POSTING, SeedOutcome.PENDING, null, null),
+            new SeedApplication("sv.2212357@sims.example.edu", JAVA_POSTING, SeedOutcome.APPROVED,
+                    "gv.tran.quocbao@sims.example.edu", "Hồ sơ mẫu để xem lịch sử hủy thực tập.", true));
 
     /** The standard template (FR-34). Offsets are days after the placement start; values are sample data. */
     static final List<SeedTemplateItem> TEMPLATE = List.of(

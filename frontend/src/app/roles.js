@@ -20,13 +20,16 @@ export const ROLE_NAV = {
   COMPANY: [
     { to: '/dn', label: vi.nav.home, icon: House, end: true },
     { to: '/dn/tin', label: vi.nav.companyPostings, icon: FileText, end: false },
+    { to: '/dn/sinh-vien', label: vi.nav.companyInterns, icon: UserRound, end: true },
   ],
-  LECTURER: [{ to: '/gv', label: vi.nav.home, icon: House, end: true }],
+  LECTURER: [{ to: '/gv', label: vi.nav.home, icon: House, end: true },
+    { to: '/gv/sinh-vien', label: vi.nav.myStudents, icon: UserRound, end: true }],
   COORDINATOR: [
     { to: '/dpv', label: vi.nav.overview, icon: House, end: true },
     // count: a queue that needs action shows its size (DESIGN.md Navigation); computed by the server.
     { to: '/dpv/tin', label: vi.nav.reviewPostings, icon: ClipboardCheck, end: false, count: 'pendingPostings', countNoun: 'tin chờ duyệt' },
     { to: '/dpv/don', label: vi.nav.applications, icon: Inbox, end: false, count: 'pendingApplications', countNoun: 'đơn chờ xét duyệt' },
+    { to: '/dpv/thuc-tap', label: vi.nav.placements, icon: FileText, end: false },
   ],
 }
 

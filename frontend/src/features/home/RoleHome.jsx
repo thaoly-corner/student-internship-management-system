@@ -13,6 +13,7 @@ import { vi } from '../../strings/vi.js'
 import { POSTING_STATUS } from '../postings/postingLabels.js'
 import { APPLICATION_STATUS } from '../applications/applicationLabels.js'
 import { StatusPill } from '../../components/StatusPill.jsx'
+import { PlacementHomePanel } from '../placements/PlacementHomePanel.jsx'
 import styles from './home.module.css'
 
 /**
@@ -25,7 +26,7 @@ export function RoleHome() {
   switch (user.role) {
     case 'COMPANY': return <CompanyHome user={user} />
     case 'COORDINATOR': return <CoordinatorHome user={user} />
-    case 'LECTURER': return <BasicHome user={user} shortcuts={[]} />
+    case 'LECTURER': return <BasicHome user={user} shortcuts={[{ to: '/gv/sinh-vien', label: vi.nav.myStudents }]} />
     default: return <StudentHome user={user} />
   }
 }
@@ -52,6 +53,7 @@ function BasicHome({ user, shortcuts }) {
   return (
     <div className={styles.page}>
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`} />
+      <PlacementHomePanel role={user.role} />
       <Shortcuts items={shortcuts} />
     </div>
   )
@@ -67,6 +69,7 @@ function StudentHome({ user }) {
     <div className={styles.page}>
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`}
         actions={<ButtonLink variant="primary" to="/sv/tin">Tìm tin thực tập</ButtonLink>} />
+      <PlacementHomePanel role="STUDENT" />
       <section className={styles.panel} aria-labelledby="don-ung-tuyen">
         <div className={styles.panelHead}>
           <h2 id="don-ung-tuyen" className={styles.panelTitle}>Đơn ứng tuyển</h2>
@@ -119,6 +122,7 @@ function CompanyHome({ user }) {
     <div className={styles.page}>
       <PageHeader title={vi.nav.home} subline={user.companyName ?? vi.roles.COMPANY}
         actions={<ButtonLink variant="primary" to="/dn/tin/moi">Tạo tin thực tập</ButtonLink>} />
+      <PlacementHomePanel role="COMPANY" />
       <CountGroup title="Tin thực tập theo trạng thái" cells={cells} loading={counts.isPending}
         error={counts.isError ? 'Không tải được số lượng tin.' : undefined} onRetry={() => counts.refetch()} />
       <section className={styles.panel} aria-labelledby="tin-can-sua">
@@ -159,6 +163,7 @@ function CoordinatorHome() {
   return (
     <div className={styles.page}>
       <PageHeader title={vi.nav.overview} subline={openTerms ? `Kỳ đang mở: ${openTerms}` : undefined} />
+      <PlacementHomePanel role="COORDINATOR" />
       <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending}
         error={counts.isError || appCounts.isError ? 'Không tải được số lượng.' : undefined}
         onRetry={() => { counts.refetch(); appCounts.refetch() }}

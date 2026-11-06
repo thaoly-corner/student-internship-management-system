@@ -52,8 +52,8 @@ public class GlobalExceptionHandler {
         return problems.problem(HttpStatus.CONFLICT, "STALE_STATE");
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    ProblemDetail handleUnreadable(HttpMessageNotReadableException ex) {
+    @ExceptionHandler({HttpMessageNotReadableException.class, org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    ProblemDetail handleUnreadable(Exception ex) {
         return problems.problem(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST");
     }
 

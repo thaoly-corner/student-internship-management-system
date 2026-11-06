@@ -225,6 +225,11 @@
 - **Depends on:** M07
 
 ### M09 · Placements core (K-05, K-06 base, C-04, L-02 base)
+
+> **Status: DONE (2026-11-06).** `PlacementApiTest` verifies role-scoped SQL lists/details, initial Lecturer assignment, stale/concurrent writes, cancellation with reason/actor/time, terminal read-only states, and BR2/slot release. `placements.test.jsx` and `e2e/placements.spec.js` cover the real screens and Chrome/Edge journeys with axe checks.
+> - K-05 filters and pagination; K-06 dossier, assignment, cancellation and audit; C-04/L-02 scoped lists; placement panels/counts on all role homes.
+> - Seed includes a cancelled placement with its approved application and copied milestones retained.
+> - Later-increment tabs, completion strips, evaluation actions and X-03 links remain scheduled in their owning modules (DEC-06).
 - **Scope:**
   - **Placement API:** list and detail, scoped per role (FR-31); assign a Lecturer (FR-75), with the "Lecturer needed" flag and filter; cancel a placement (reason required; it no longer counts for BR2 or slots; FR-32).
   - **K-05:** tabs and filters (term, FR-80, S).

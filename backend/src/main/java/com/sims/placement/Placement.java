@@ -70,6 +70,15 @@ public class Placement {
     @Column(name = "approved_by", nullable = false, updatable = false)
     private Long approvedBy;
 
+    @Column(name = "cancelled_at")
+    private Instant cancelledAt;
+
+    @Column(name = "cancelled_by")
+    private Long cancelledBy;
+
+    @Column(name = "cancellation_reason")
+    private String cancellationReason;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -104,6 +113,33 @@ public class Placement {
     public boolean isLecturerNeeded() {
         return lecturerId == null;
     }
+
+    /** M09/FR-75: initial assignment only. Changing an existing Lecturer is a separate M14 workflow. */
+    public void assignLecturer(Long id) {
+        requireMutable();
+        if (lecturerId != null) throw new IllegalStateException("LECTURER_ALREADY_ASSIGNED");
+        lecturerId = java.util.Objects.requireNonNull(id);
+    }
+
+    /** FR-32: cancellation keeps the application and copied milestones as historical records. */
+    public void cancel(Long actor, String reason, Instant now) {
+        requireMutable();
+        if (reason == null || reason.isBlank()) throw new IllegalArgumentException("reason required");
+        status = PlacementStatus.CANCELLED;
+        cancelledAt = now;
+        cancelledBy = actor;
+        cancellationReason = reason.strip();
+    }
+
+    private void requireMutable() {
+        if (status != PlacementStatus.APPROVED && status != PlacementStatus.IN_PROGRESS)
+            throw new IllegalStateException("PLACEMENT_READ_ONLY");
+    }
+
+    public Long getApprovedBy() { return approvedBy; }
+    public Instant getCancelledAt() { return cancelledAt; }
+    public Long getCancelledBy() { return cancelledBy; }
+    public String getCancellationReason() { return cancellationReason; }
 
     @PrePersist
     void onCreate() {
