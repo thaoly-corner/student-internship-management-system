@@ -63,6 +63,26 @@ public class PlacementService {
         return p;
     }
 
+    /**
+     * FR-33 (Should): the Coordinator replaces the Lecturer. The previous Lecturer loses access at once (FR-31); their
+     * comments keep their author (PA-20). PA-20's voiding of a Draft evaluation applies once evaluations exist (M16).
+     */
+    @Transactional
+    public Placement changeLecturer(SimsUserDetails user, Long id, Long lecturerId, long version) {
+        requireCoordinator(user);
+        Placement p = placements.lockById(id).orElseThrow(PlacementService::notFound);
+        requireVersion(p, version);
+        users.findById(lecturerId).filter(u -> u.getRole() == Role.LECTURER && u.getStatus() == UserStatus.ACTIVE)
+                .orElseThrow(() -> FieldRuleException.of("lecturerId", "NOT_FOUND"));
+        Long previous;
+        try { previous = p.changeLecturer(lecturerId); }
+        catch (IllegalStateException ex) { throw new ApiException(HttpStatus.CONFLICT, ex.getMessage()); }
+        catch (IllegalArgumentException ex) { throw FieldRuleException.of("lecturerId", ex.getMessage()); }
+        placements.saveAndFlush(p);
+        audit.record(user.id(), "LECTURER_CHANGED", "placement", id, null, Map.of("lecturerId", previous), Map.of("lecturerId", lecturerId));
+        return p;
+    }
+
     @Transactional
     public Placement cancel(SimsUserDetails user, Long id, String reason, long version) {
         requireCoordinator(user);

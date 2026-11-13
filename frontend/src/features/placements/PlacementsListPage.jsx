@@ -1,7 +1,7 @@
 import { awaitingComment } from '../../api/progress.js'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { listPlacements, placementCompanies } from '../../api/placements.js'
+import { lecturerClasses, listPlacements, placementCompanies } from '../../api/placements.js'
 import { listLecturers } from '../../api/people.js'
 import { listTerms } from '../../api/terms.js'
 import { useSession } from '../../app/session.jsx'
@@ -29,13 +29,16 @@ export function PlacementsListPage() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('nhom') ?? ''
   const filters = { termId: params.get('ky') ?? '', companyId: params.get('dn') ?? '', lecturerId: params.get('gv') ?? '',
-    q: params.get('q') ?? '', status: tab === 'da-huy' ? 'CANCELLED' : undefined,
-    lecturerNeeded: tab === 'can-phan-cong', page: pageFromParams(params), size: 20 }
+    q: params.get('q') ?? '', status: tab === 'da-huy' ? 'CANCELLED' : (lecturer ? params.get('tt') ?? '' : undefined),
+    lecturerNeeded: tab === 'can-phan-cong', openRequest: tab === 'yeu-cau-huy',
+    className: lecturer ? params.get('lop') ?? '' : '', overdue: lecturer && params.get('qua-han') === '1',
+    sort: lecturer ? params.get('sx') ?? '' : '', page: pageFromParams(params), size: 20 }
+  const classes = useQuery({ queryKey: ['placements', 'classes'], queryFn: lecturerClasses, enabled: lecturer })
   const query = useQuery({ queryKey: ['placements', 'list', user.role, filters], queryFn: () => listPlacements(filters) })
   const terms = useQuery({ queryKey: ['terms', 'all'], queryFn: () => listTerms() })
   const companies = useQuery({ queryKey: ['placements', 'companies'], queryFn: placementCompanies, enabled: coordinator })
   const lecturers = useQuery({ queryKey: ['lecturers'], queryFn: listLecturers, enabled: coordinator })
-  const filtered = Boolean(filters.termId || filters.companyId || filters.lecturerId || filters.q)
+  const filtered = Boolean(filters.termId || filters.companyId || filters.lecturerId || filters.q || filters.className || filters.overdue || (lecturer && filters.status) || filters.sort)
   function change(key, value) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value); else next.delete(key)
@@ -59,7 +62,7 @@ export function PlacementsListPage() {
     { key: 'lecturer', header: 'Giảng viên hướng dẫn', render: (p) => p.lecturer?.name ?? (p.status === 'CANCELLED' ? '—' : <FlagChip tone="waiting">Cần phân công giảng viên</FlagChip>) },
     { key: 'date', header: coordinator ? 'Ngày kết thúc dự kiến' : 'Thời gian', numeric: true,
       render: (p) => coordinator ? formatDate(p.plannedEndDate) : formatDateRange(p.startDate, p.plannedEndDate) },
-    { key: 'status', header: 'Trạng thái', render: (p) => <StatusPill tone={PLACEMENT_STATUS[p.status].tone}>{PLACEMENT_STATUS[p.status].label}</StatusPill> },
+    { key: 'status', header: 'Trạng thái', render: (p) => <span className={styles.status}><StatusPill tone={PLACEMENT_STATUS[p.status].tone}>{PLACEMENT_STATUS[p.status].label}</StatusPill>{p.overdueMilestones && <FlagChip tone="negative">Quá hạn</FlagChip>}</span> },
     ...(lecturer ? [
       { key: 'awaiting', header: 'Báo cáo chờ nhận xét', numeric: true, render: (p) => {
         const waiting = awaiting.data?.filter((a) => a.placementId === p.id) ?? []
@@ -75,7 +78,7 @@ export function PlacementsListPage() {
   ]
   return <div className={styles.page}>
     <PageHeader title={coordinator ? 'Danh sách thực tập' : lecturer ? 'Sinh viên hướng dẫn' : 'Sinh viên thực tập tại công ty'} />
-    {coordinator && <Tabs label="Nhóm thực tập" items={[{ to: tabTo(''), label: 'Tất cả' }, { to: tabTo('can-phan-cong'), label: 'Cần phân công giảng viên' }, { to: tabTo('da-huy'), label: 'Đã hủy' }]} />}
+    {coordinator && <Tabs label="Nhóm thực tập" items={[{ to: tabTo(''), label: 'Tất cả' }, { to: tabTo('can-phan-cong'), label: 'Cần phân công giảng viên' }, { to: tabTo('yeu-cau-huy'), label: 'Yêu cầu hủy đang mở' }, { to: tabTo('da-huy'), label: 'Đã hủy' }]} />}
     <form onSubmit={(event) => { event.preventDefault(); change('q', new FormData(event.currentTarget).get('q').trim()) }}>
       <FilterBar countLabel={query.data ? `${query.data.total} thực tập` : undefined} canReset={filtered} onReset={reset}>
         <Select label="Kỳ thực tập" value={filters.termId} placeholder="Tất cả các kỳ" options={(terms.data ?? []).map((t) => ({ value: String(t.id), label: t.name }))}
@@ -85,6 +88,16 @@ export function PlacementsListPage() {
             options={(companies.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))} onChange={(e) => change('dn', e.target.value)} disabled={companies.isPending || companies.isError} />
           <Select label="Giảng viên" value={filters.lecturerId} placeholder="Tất cả giảng viên" className={styles.filterSelect}
             options={(lecturers.data ?? []).map((l) => ({ value: String(l.id), label: l.fullName }))} onChange={(e) => change('gv', e.target.value)} disabled={lecturers.isPending || lecturers.isError} />
+        </>}
+        {lecturer && <>
+          <Select label="Lớp" value={filters.className} placeholder="Tất cả các lớp" className={styles.filterSelect}
+            options={(classes.data ?? []).map((c) => ({ value: c, label: c }))} onChange={(e) => change('lop', e.target.value)} disabled={classes.isPending || classes.isError} />
+          <Select label="Trạng thái" value={filters.status} placeholder="Tất cả trạng thái"
+            options={Object.entries(PLACEMENT_STATUS).map(([value, s]) => ({ value, label: s.label }))} onChange={(e) => change('tt', e.target.value)} />
+          <Select label="Mốc công việc" value={filters.overdue ? '1' : ''} placeholder="Tất cả"
+            options={[{ value: '1', label: 'Có mốc quá hạn' }]} onChange={(e) => change('qua-han', e.target.value)} />
+          <Select label="Sắp xếp" value={filters.sort} placeholder="Mới duyệt trước"
+            options={[{ value: 'ten', label: 'Theo tên sinh viên' }, { value: 'lop', label: 'Theo lớp' }, { value: 'trang-thai', label: 'Theo trạng thái' }]} onChange={(e) => change('sx', e.target.value)} />
         </>}
         <TextField key={filters.q} label="Tìm thực tập" name="q" type="search" defaultValue={filters.q} maxLength={200} placeholder="Họ tên, MSSV, mã thực tập" />
         <Button type="submit">Tìm kiếm</Button>

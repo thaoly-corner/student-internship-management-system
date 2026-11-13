@@ -1,3 +1,4 @@
+import { openCancellationCount } from '../../api/cancellations.js'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { listPostings, postingCounts } from '../../api/postings.js'
@@ -160,6 +161,7 @@ function CompanyHome({ user }) {
 function CoordinatorHome() {
   const counts = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts })
   const appCounts = useQuery({ queryKey: ['applications', 'counts', ''], queryFn: () => applicationCounts() })
+  const requests = useQuery({ queryKey: ['cancellations', 'open-count'], queryFn: openCancellationCount })
   const queue = useQuery({ queryKey: ['postings', 'list', 'PENDING', 'home'], queryFn: () => listPostings({ status: 'PENDING', size: 5 }) })
   const terms = useQuery({ queryKey: ['terms', 'all'], queryFn: () => listTerms() })
   const openTerms = terms.data?.filter((t) => t.status === 'OPEN').map((t) => t.name).join(', ')
@@ -168,12 +170,13 @@ function CoordinatorHome() {
     <div className={styles.page}>
       <PageHeader title={vi.nav.overview} subline={openTerms ? `Kỳ đang mở: ${openTerms}` : undefined} />
       <PlacementHomePanel role="COORDINATOR" />
-      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending}
-        error={counts.isError || appCounts.isError ? 'Không tải được số lượng.' : undefined}
-        onRetry={() => { counts.refetch(); appCounts.refetch() }}
+      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending || requests.isPending}
+        error={counts.isError || appCounts.isError || requests.isError ? 'Không tải được số lượng.' : undefined}
+        onRetry={() => { counts.refetch(); appCounts.refetch(); requests.refetch() }}
         cells={[
           { label: 'Tin chờ duyệt', value: counts.data?.PENDING, to: '/dpv/tin', noun: 'tin chờ duyệt' },
           { label: 'Đơn chờ xét duyệt', value: appCounts.data?.PENDING, to: '/dpv/don', noun: 'đơn chờ xét duyệt' },
+          { label: 'Yêu cầu hủy đang mở', value: requests.data?.open, to: '/dpv/thuc-tap?nhom=yeu-cau-huy', noun: 'yêu cầu hủy đang mở' },
         ]} />
       <section className={styles.panel} aria-labelledby="tin-cho-duyet">
         <div className={styles.panelHead}>

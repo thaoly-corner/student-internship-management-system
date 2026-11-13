@@ -1,9 +1,9 @@
 import { ensureCsrf, request } from './http.js'
 
 /** FR-31: filters narrow the server's role scope; they cannot select another owner. */
-export function listPlacements({ termId, status, lecturerNeeded, companyId, lecturerId, q, page = 0, size = 20 } = {}) {
+export function listPlacements({ termId, status, lecturerNeeded, companyId, lecturerId, q, className, overdue, openRequest, sort, page = 0, size = 20 } = {}) {
   const params = new URLSearchParams({ page, size })
-  Object.entries({ termId, status, lecturerNeeded, companyId, lecturerId, q }).forEach(([key, value]) => {
+  Object.entries({ termId, status, lecturerNeeded, companyId, lecturerId, q, className, overdue, openRequest, sort }).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== '' && value !== false) params.set(key, value)
   })
   return request(`/placements?${params}`)
@@ -14,6 +14,12 @@ export const placementCompanies = () => request('/placements/companies')
 export async function assignLecturer(id, lecturerId, version) {
   await ensureCsrf()
   return request(`/placements/${id}/lecturer`, { method: 'PUT', body: { lecturerId: Number(lecturerId), version } })
+}
+export const lecturerClasses = () => request('/placements/classes')
+/** FR-33 (Should): replace the assigned Lecturer; the previous one loses access (PA-20). */
+export async function changeLecturer(id, lecturerId, version) {
+  await ensureCsrf()
+  return request(`/placements/${id}/lecturer/change`, { method: 'PUT', body: { lecturerId: Number(lecturerId), version } })
 }
 export async function cancelPlacement(id, reason, version) {
   await ensureCsrf()

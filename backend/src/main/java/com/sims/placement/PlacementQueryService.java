@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,25 +44,45 @@ public class PlacementQueryService {
     private final CompanyRepository companies;
     private final TermRepository terms;
     private final AuditService audit;
+    private final java.time.Clock clock;
 
     public PlacementQueryService(PlacementRepository placements, AppUserRepository users,
             StudentProfileRepository profiles, PostingRepository postings, CompanyRepository companies,
-            TermRepository terms, AuditService audit) {
+            TermRepository terms, AuditService audit, java.time.Clock clock) {
         this.placements = placements; this.users = users; this.profiles = profiles; this.postings = postings;
-        this.companies = companies; this.terms = terms; this.audit = audit;
+        this.companies = companies; this.terms = terms; this.audit = audit; this.clock = clock;
     }
 
     public Page<View> list(SimsUserDetails user, Long termId, Long companyId, Long lecturerId,
             PlacementStatus status, boolean lecturerNeeded, String q, int page, int size) {
+        return list(user, new Filter(termId, companyId, lecturerId, status, lecturerNeeded, q, null, false, false, null), page, size);
+    }
+
+    /** M14 adds the L-02 filters and sorts (FR-74: class, status, overdue) and the K-05 open-request filter (FR-77). */
+    public Page<View> list(SimsUserDetails user, Filter f, int page, int size) {
         requireUser(user);
+        Sort sort = switch (f.sort() == null ? "" : f.sort()) {
+            case "lop" -> JpaSort.unsafe(Sort.Direction.ASC, "sp.className").and(JpaSort.unsafe(Sort.Direction.ASC, "s.fullName"));
+            case "trang-thai" -> JpaSort.unsafe(Sort.Direction.ASC, "p.status").and(JpaSort.unsafe(Sort.Direction.ASC, "s.fullName"));
+            case "ten" -> JpaSort.unsafe(Sort.Direction.ASC, "s.fullName");
+            default -> Sort.by(Sort.Order.desc("approvedAt"), Sort.Order.desc("id"));
+        };
         Page<Placement> result = placements.search(user.role() == Role.STUDENT ? user.id() : null,
                 user.role() == Role.COMPANY ? user.companyId() : null,
                 user.role() == Role.LECTURER ? user.id() : null, user.role() == Role.STUDENT,
-                termId, companyId, lecturerId, status, lecturerNeeded, q == null || q.isBlank() ? null : q.strip(),
-                PageRequest.of(Math.max(0, page), Math.clamp(size, 1, 100),
-                        Sort.by(Sort.Order.desc("approvedAt"), Sort.Order.desc("id"))));
+                f.termId(), f.companyId(), f.lecturerId(), f.status(), f.lecturerNeeded(),
+                f.q() == null || f.q().isBlank() ? null : f.q().strip(),
+                f.className() == null || f.className().isBlank() ? null : f.className().strip(),
+                f.overdue(), LocalDate.now(clock), f.openRequest() && user.role() == Role.COORDINATOR,
+                PageRequest.of(Math.max(0, page), Math.clamp(size, 1, 100), sort));
         Map<Long, View> views = views(result.getContent());
         return result.map(p -> views.get(p.getId()));
+    }
+
+    /** L-02 class filter choices: the classes of the Lecturer's own assigned students only. */
+    public List<String> lecturerClasses(SimsUserDetails user) {
+        if (user == null || user.role() != Role.LECTURER) throw forbidden();
+        return placements.classesForLecturer(user.id()).stream().filter(Objects::nonNull).toList();
     }
 
     public View detail(SimsUserDetails user, Long id) {
@@ -117,6 +138,7 @@ public class PlacementQueryService {
         var postingMap = byId(postings.findAllById(items.stream().map(Placement::getPostingId).toList()), Posting::getId);
         var companyMap = byId(companies.findAllById(items.stream().map(Placement::getCompanyId).toList()), Company::getId);
         var termMap = byId(terms.findAllById(items.stream().map(Placement::getTermId).toList()), Term::getId);
+        var overdue = new HashSet<>(placements.withOverdueMilestones(items.stream().map(Placement::getId).toList(), LocalDate.now(clock)));
         return items.stream().collect(Collectors.toMap(Placement::getId, p -> {
             var profile = studentProfiles.get(p.getStudentId());
             var student = accounts.get(p.getStudentId());
@@ -131,7 +153,7 @@ public class PlacementQueryService {
                     lecturer == null ? null : new Ref(lecturer.getId(), lecturer.getFullName()),
                     p.isLecturerNeeded(), p.getStatus(), p.getStartDate(), p.getPlannedEndDate(), p.getApprovedAt(),
                     p.getCancelledAt() == null ? null : new Cancellation(p.getCancelledAt(), cancelledBy == null ? null : cancelledBy.getFullName(), p.getCancellationReason()),
-                    p.getVersion());
+                    overdue.contains(p.getId()), p.getVersion());
         }));
     }
 
@@ -149,5 +171,7 @@ public class PlacementQueryService {
     public record History(Long id, Instant at, String action, String actor, String reason) { }
     public record View(Long id, String code, StudentRef student, Ref company, Ref posting, TermRef term, Ref lecturer,
             boolean lecturerNeeded, PlacementStatus status, LocalDate startDate, LocalDate plannedEndDate,
-            Instant approvedAt, Cancellation cancellation, long version) { }
+            Instant approvedAt, Cancellation cancellation, boolean overdueMilestones, long version) { }
+    public record Filter(Long termId, Long companyId, Long lecturerId, PlacementStatus status, boolean lecturerNeeded, String q,
+            String className, boolean overdue, boolean openRequest, String sort) { }
 }

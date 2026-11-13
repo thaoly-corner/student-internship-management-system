@@ -96,6 +96,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/students/*/profile").hasAnyRole("LECTURER", "COORDINATOR")
                 // M09: scope is also enforced in PlacementQueryService/PlacementService.
                 .requestMatchers(HttpMethod.GET, API + "/placements/companies", API + "/placements/*/audit").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/placements/classes").hasRole("LECTURER")
                 .requestMatchers(HttpMethod.GET, API + "/placements", API + "/placements/*").authenticated()
                 .requestMatchers(HttpMethod.PUT, API + "/placements/*/lecturer").hasRole("COORDINATOR")
                 .requestMatchers(HttpMethod.POST, API + "/placements/*/cancel").hasRole("COORDINATOR")
@@ -117,6 +118,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, API + "/placements/*/progress-updates").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.PUT, API + "/progress-updates/*").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.POST, API + "/progress-updates/*/comments").hasRole("LECTURER")
+                // M14: change Lecturer, class choices, cancellation requests (ownership enforced in the services).
+                .requestMatchers(HttpMethod.PUT, API + "/placements/*/lecturer/change").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/cancellation-requests").hasAnyRole("STUDENT", "COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/cancellation-requests").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.GET, API + "/cancellation-requests/open-count").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/cancellation-requests/*/accept", API + "/cancellation-requests/*/decline").hasRole("COORDINATOR")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

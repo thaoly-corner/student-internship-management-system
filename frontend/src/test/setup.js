@@ -36,6 +36,7 @@ afterEach(() => {
   state.template = seedTemplate()
   state.completions = 0
   state.progress = seedProgress()
+  state.cancellations = []
   document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
 })
 afterAll(() => server.close())

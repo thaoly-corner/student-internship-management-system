@@ -13,6 +13,7 @@ import { formatDate, formatDateTime, weekLabel } from '../../lib/format.js'
 import { DossierCover } from '../placements/DossierCover.jsx'
 import { pickOwnPlacement } from '../documents/DocumentsPage.jsx'
 import { MilestoneList } from './MilestoneList.jsx'
+import { StudentRequest } from '../placements/CancellationRequests.jsx'
 import { nextMilestone } from './milestoneRules.js'
 import styles from './milestones.module.css'
 
@@ -91,6 +92,7 @@ function Dossier({ placement: p }) {
             </li>
           </ul>
         </section>
+        {(active || p.status === 'CANCELLED') && <StudentRequest placementId={p.id} />}
       </aside>
     </div>
   )
