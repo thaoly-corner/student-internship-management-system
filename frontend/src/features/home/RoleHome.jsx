@@ -14,6 +14,7 @@ import { POSTING_STATUS } from '../postings/postingLabels.js'
 import { APPLICATION_STATUS } from '../applications/applicationLabels.js'
 import { StatusPill } from '../../components/StatusPill.jsx'
 import { PlacementHomePanel } from '../placements/PlacementHomePanel.jsx'
+import { NextMilestonePanel } from '../milestones/MyInternshipPage.jsx'
 import styles from './home.module.css'
 
 /**
@@ -61,7 +62,7 @@ function BasicHome({ user, shortcuts }) {
 
 /**
  * S-01: the Student's applications in Open terms (FR-22, DEC-07 panel "Đơn ứng tuyển"), up to 5 rows with status
- * and decision date. The placement-status panel joins with M09, the next-milestone panel with M12 (DEC-06).
+ * and decision date. The placement-status panel joined with M09, the next-milestone panel with M12 (DEC-06).
  */
 function StudentHome({ user }) {
   const apps = useQuery({ queryKey: ['applications', 'own', 'home'], queryFn: () => listApplications({ size: 5 }) })
@@ -70,6 +71,7 @@ function StudentHome({ user }) {
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`}
         actions={<ButtonLink variant="primary" to="/sv/tin">Tìm tin thực tập</ButtonLink>} />
       <PlacementHomePanel role="STUDENT" />
+      <NextMilestonePanel />
       <section className={styles.panel} aria-labelledby="don-ung-tuyen">
         <div className={styles.panelHead}>
           <h2 id="don-ung-tuyen" className={styles.panelTitle}>Đơn ứng tuyển</h2>

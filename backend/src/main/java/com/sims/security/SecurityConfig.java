@@ -103,6 +103,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/placements/*/documents", API + "/files/*").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
                 .requestMatchers(HttpMethod.POST, API + "/placements/*/documents").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.DELETE, API + "/documents/*").hasRole("STUDENT")
+                // M12: milestones (scope and assignment enforced in MilestoneService).
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/milestones").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/milestones/*/complete").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/milestones").hasRole("LECTURER")
+                .requestMatchers(HttpMethod.PUT, API + "/milestones/*").hasRole("LECTURER")
+                .requestMatchers(HttpMethod.DELETE, API + "/milestones/*").hasRole("LECTURER")
+                .requestMatchers(API + "/milestone-template/items", API + "/milestone-template/items/*").hasRole("COORDINATOR")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

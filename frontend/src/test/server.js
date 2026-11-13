@@ -5,6 +5,7 @@ import { setupServer } from 'msw/node'
 import { placementHandlers, seedPlacements } from './placementsFixture.js'
 import { termHandlers, seedTerms } from './termsFixture.js'
 import { documentHandlers, seedDocuments } from './documentsFixture.js'
+import { milestoneHandlers, seedMilestones, seedTemplate } from './milestonesFixture.js'
 import { postingHandlers, seedPostings } from './postingsFixture.js'
 import { applicationHandlers, seedApplications } from './applicationsFixture.js'
 
@@ -29,6 +30,7 @@ export const state = {
   placements: seedPlacements(), placementHistory: {},
   terms: seedTerms(),
   documents: seedDocuments(), uploads: 0, serverRefusesType: false,
+  milestones: seedMilestones(), template: seedTemplate(), completions: 0,
 }
 
 const problem = (status, code, title, detail, fieldErrors) =>
@@ -88,4 +90,5 @@ handlers.push(...applicationHandlers(state), ...postingHandlers(state))
 handlers.push(...placementHandlers(state))
 handlers.push(...termHandlers(state))
 handlers.push(...documentHandlers(state))
+handlers.push(...milestoneHandlers(state))
 export const server = setupServer(...handlers)

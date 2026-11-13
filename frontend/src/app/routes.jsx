@@ -1,3 +1,6 @@
+import { MyInternshipPage } from '../features/milestones/MyInternshipPage.jsx'
+import { LecturerMilestonesPage } from '../features/milestones/LecturerMilestonesPage.jsx'
+import { TemplatePage } from '../features/milestones/TemplatePage.jsx'
 import { DocumentsPage } from '../features/documents/DocumentsPage.jsx'
 import { RequireRole, RequireSession, RootRedirect, SharedShell } from './guards.jsx'
 import { LoginPage } from '../features/auth/LoginPage.jsx'
@@ -40,6 +43,7 @@ export const routes = [
           { path: 'tin', element: <BrowsePostingsPage /> },
           { path: 'tin/:id', element: <StudentPostingPage /> },
           { path: 'don', element: <MyApplicationsPage /> },
+          { path: 'thuc-tap', element: <MyInternshipPage /> },
           { path: 'tai-lieu', element: <DocumentsPage /> },
         ],
       },
@@ -57,6 +61,7 @@ export const routes = [
       },
       { path: '/gv', element: <RequireRole role="LECTURER" />, children: [
         { index: true, element: <RoleHome /> }, { path: 'sinh-vien', element: <PlacementsListPage /> },
+        { path: 'thuc-tap/:id/moc', element: <LecturerMilestonesPage /> },
       ] },
       {
         path: '/dpv',
@@ -70,6 +75,7 @@ export const routes = [
           { path: 'thuc-tap', element: <PlacementsListPage /> },
           { path: 'thuc-tap/:id', element: <PlacementPage /> },
           { path: 'ky', element: <TermsPage /> },
+          { path: 'mau-moc', element: <TemplatePage /> },
           { path: 'ky/moi', element: <TermFormPage /> },
           { path: 'ky/:id/sua', element: <TermFormPage /> },
         ],

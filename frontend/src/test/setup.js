@@ -7,6 +7,7 @@ import { seedApplications } from './applicationsFixture.js'
 import { seedPlacements } from './placementsFixture.js'
 import { seedTerms } from './termsFixture.js'
 import { seedDocuments } from './documentsFixture.js'
+import { seedMilestones, seedTemplate } from './milestonesFixture.js'
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterEach(() => {
@@ -27,6 +28,9 @@ afterEach(() => {
   state.documents = seedDocuments()
   state.uploads = 0
   state.serverRefusesType = false
+  state.milestones = seedMilestones()
+  state.template = seedTemplate()
+  state.completions = 0
   document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
 })
 afterAll(() => server.close())

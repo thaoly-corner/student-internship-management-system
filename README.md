@@ -92,6 +92,7 @@ npm run dev                                                 # http://localhost:5
   - `dn.nguyen.vantai@sims.example.edu` (Company)
   - `sv.2212345@sims.example.edu` (Student)
 - **Sample data:** all people, companies and addresses in it are fictional.
+- **I3 demo (M12):** `sv.2212345@sims.example.edu` (Lecturer `gv.le.hoangphuc@sims.example.edu`) completes milestones with evidence in *Kỳ thực tập của tôi*; `sv.2212346@sims.example.edu` shows the no-Lecturer block (BR8). The Lecturer tailors milestones from *Sinh viên hướng dẫn* → *Mốc công việc*; the Coordinator edits *Mẫu mốc công việc*.
 - **I3 demo (M11):** sign in as `sv.2212346@sims.example.edu` and open *Tài liệu và báo cáo* to upload, download and delete related documents. Uploaded files are stored under `SIMS_STORAGE_ROOT` (default `backend/data/files`, git-ignored); the seed does not create files.
 - **I2 demo:** `sv.2212346@sims.example.edu` has a placement awaiting Lecturer assignment; `sv.2212357@sims.example.edu` has a cancelled placement with its reason/history. The seed also covers BR2, full slots, a withdrawn application, an expired posting and an earlier Closed term/posting. All sample accounts use `SIMS_SEED_PASSWORD`.
 

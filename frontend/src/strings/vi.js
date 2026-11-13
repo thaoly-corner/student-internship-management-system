@@ -27,6 +27,8 @@ export const vi = {
     browsePostings: 'Tin thực tập',
     myApplications: 'Đơn ứng tuyển của tôi',
     documents: 'Tài liệu và báo cáo',
+    myInternship: 'Kỳ thực tập của tôi',
+    milestoneTemplate: 'Mẫu mốc công việc',
     applications: 'Đơn ứng tuyển',
     skipToContent: 'Bỏ qua đến nội dung chính',
     logout: 'Đăng xuất',

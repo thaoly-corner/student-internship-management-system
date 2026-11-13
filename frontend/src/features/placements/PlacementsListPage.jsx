@@ -58,6 +58,8 @@ export function PlacementsListPage() {
     { key: 'date', header: coordinator ? 'Ngày kết thúc dự kiến' : 'Thời gian', numeric: true,
       render: (p) => coordinator ? formatDate(p.plannedEndDate) : formatDateRange(p.startDate, p.plannedEndDate) },
     { key: 'status', header: 'Trạng thái', render: (p) => <StatusPill tone={PLACEMENT_STATUS[p.status].tone}>{PLACEMENT_STATUS[p.status].label}</StatusPill> },
+    ...(lecturer ? [{ key: 'links', header: 'Thao tác', align: 'end', render: (p) => (
+      <Link to={`/gv/thuc-tap/${p.id}/moc`} aria-label={`Mốc công việc của ${p.student.fullName}`}>Mốc công việc</Link>) }] : []),
   ]
   return <div className={styles.page}>
     <PageHeader title={coordinator ? 'Danh sách thực tập' : lecturer ? 'Sinh viên hướng dẫn' : 'Sinh viên thực tập tại công ty'} />

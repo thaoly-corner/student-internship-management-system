@@ -54,6 +54,17 @@ public class MilestoneTemplateItem {
         this.sortOrder = sortOrder;
     }
 
+    /** FR-36 (K-07): changes reach only placements approved afterwards (PA-33). */
+    void edit(String newTitle, String newDescription, int newOffset) {
+        title = newTitle;
+        description = newDescription;
+        dueOffsetDays = newOffset;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
     @PrePersist
     void onCreate() {
         createdAt = Instant.now();
