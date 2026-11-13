@@ -3,12 +3,13 @@ import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { listPlacements } from '../../api/placements.js'
 import { listMilestones } from '../../api/milestones.js'
+import { reportingWeeks } from '../../api/progress.js'
 import { Notice } from '../../components/Notice.jsx'
 import { PageHeader } from '../../components/PageHeader.jsx'
 import { BlockError, EmptyState, ReadOnlyBanner, Skeleton } from '../../components/States.jsx'
 import { Tabs } from '../../components/Tabs.jsx'
 import { FlagChip } from '../../components/StatusPill.jsx'
-import { formatDate, formatDateTime } from '../../lib/format.js'
+import { formatDate, formatDateTime, weekLabel } from '../../lib/format.js'
 import { DossierCover } from '../placements/DossierCover.jsx'
 import { pickOwnPlacement } from '../documents/DocumentsPage.jsx'
 import { MilestoneList } from './MilestoneList.jsx'
@@ -62,7 +63,7 @@ function Dossier({ placement: p }) {
             Đã hủy ngày {formatDateTime(p.cancellation.at)} · chỉ xem. <span className={styles.cancelNote}>Lý do: {p.cancellation.reason}</span>
           </ReadOnlyBanner>
         )}
-        <Tabs label="Nội dung thực tập" items={[{ to: '/sv/thuc-tap', label: 'Mốc công việc' }, { to: '/sv/tai-lieu', label: 'Tài liệu' }]} />
+        <Tabs label="Nội dung thực tập" items={[{ to: '/sv/thuc-tap', label: 'Mốc công việc' }, { to: '/sv/bao-cao', label: 'Báo cáo tiến độ' }, { to: '/sv/tai-lieu', label: 'Tài liệu' }]} />
         <section className={styles.section} aria-labelledby="moc-cong-viec">
           <h2 id="moc-cong-viec" className={styles.sectionTitle}>Mốc công việc</h2>
           {milestones.isPending && <div aria-busy="true"><Skeleton height={64} /></div>}
@@ -83,6 +84,7 @@ function Dossier({ placement: p }) {
                 : next ? <span>{next.title} · hạn <span className="num">{formatDate(next.dueDate)}</span> {next.overdue && <FlagChip tone="negative">Quá hạn</FlagChip>}</span>
                   : <span>{milestones.data?.items.length ? 'Đã hoàn thành tất cả mốc công việc.' : 'Chưa có mốc công việc.'}</span>}
             </li>
+            {active && <ThisWeekReport placementId={p.id} />}
             <li>
               <span className={styles.meta}>Tài liệu liên quan</span>
               <Link to="/sv/tai-lieu">Xem và tải lên tài liệu</Link>
@@ -112,5 +114,22 @@ export function NextMilestonePanel() {
         : <p className={styles.meta}>{milestones.data.items.length ? 'Đã hoàn thành tất cả mốc công việc.' : 'Chưa có mốc công việc.'}</p>)}
       <Link to="/sv/thuc-tap">Xem kỳ thực tập của tôi</Link>
     </section>
+  )
+}
+
+/** S-06 rail "Việc cần làm": this week's progress report status (PA-17), from the server's reporting weeks. */
+function ThisWeekReport({ placementId }) {
+  const weeks = useQuery({ queryKey: ['progress', 'weeks', placementId], queryFn: () => reportingWeeks(placementId) })
+  const current = weeks.data?.[0]
+  return (
+    <li>
+      <span className={styles.meta}>Báo cáo tuần này</span>
+      {weeks.isPending ? <Skeleton width="60%" />
+        : weeks.isError ? <span>Không tải được.</span>
+          : !current ? <span>Chưa đến tuần báo cáo đầu tiên.</span>
+            : current.updateId
+              ? <span>{weekLabel(current.weekNumber, current.weekStart)} · đã nộp</span>
+              : <span>{weekLabel(current.weekNumber, current.weekStart)} · chưa nộp · <Link to="/sv/bao-cao/moi">Viết báo cáo</Link></span>}
+    </li>
   )
 }

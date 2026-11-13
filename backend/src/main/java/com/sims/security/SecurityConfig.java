@@ -110,6 +110,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, API + "/milestones/*").hasRole("LECTURER")
                 .requestMatchers(HttpMethod.DELETE, API + "/milestones/*").hasRole("LECTURER")
                 .requestMatchers(API + "/milestone-template/items", API + "/milestone-template/items/*").hasRole("COORDINATOR")
+                // M13: progress updates and comments (scope, ownership and assignment enforced in ProgressService).
+                .requestMatchers(HttpMethod.GET, API + "/progress-updates/awaiting-comment").hasRole("LECTURER")
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/progress-updates", API + "/progress-updates/*").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/reporting-weeks").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/progress-updates").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.PUT, API + "/progress-updates/*").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, API + "/progress-updates/*/comments").hasRole("LECTURER")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

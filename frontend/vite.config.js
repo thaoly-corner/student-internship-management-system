@@ -19,5 +19,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.js'],
     include: ['src/**/*.test.{js,jsx}'],
     css: true,
+    // Typing-heavy form tests exceed the 5 s default on slower Windows machines under a full parallel run.
+    testTimeout: 15000,
   },
 })

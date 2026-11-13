@@ -75,4 +75,8 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
 
     @Query(value = "select nextval('placement_code_seq')", nativeQuery = true)
     long nextCodeNumber();
+
+    /** L-01 / L-02 (M13): the placements this Lecturer is assigned to now (FR-31). */
+    @Query("select p.id from Placement p where p.lecturerId = :lecturerId")
+    List<Long> idsForLecturer(@Param("lecturerId") Long lecturerId);
 }

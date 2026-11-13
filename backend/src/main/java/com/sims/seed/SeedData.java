@@ -83,6 +83,7 @@ final class SeedData {
             new SeedAccount("sv.2212355@sims.example.edu", "Ngô Thanh Tùng", Role.STUDENT, UserStatus.ACTIVE, null),
             new SeedAccount("sv.2212356@sims.example.edu", "Lâm Thảo Vy", Role.STUDENT, UserStatus.ACTIVE, null),
             new SeedAccount("sv.2212357@sims.example.edu", "Dương Minh Trí", Role.STUDENT, UserStatus.ACTIVE, null),
+            new SeedAccount("sv.2212358@sims.example.edu", "Phan Minh Châu", Role.STUDENT, UserStatus.ACTIVE, null),
             new SeedAccount("sv.2112001@sims.example.edu", "Hồ Văn Lộc", Role.STUDENT, UserStatus.INACTIVE, null));
 
     record SeedProfile(String email, String studentCode, String className, String major, String phone, String skills) {
@@ -103,6 +104,7 @@ final class SeedData {
             new SeedProfile("sv.2212355@sims.example.edu", "2212355", "MT22HT02", "Hệ thống Thông tin", null, "Thiết kế giao diện"),
             new SeedProfile("sv.2212356@sims.example.edu", "2212356", "MT22KH03", "Khoa học Máy tính", null, null),
             new SeedProfile("sv.2212357@sims.example.edu", "2212357", "MT22KH01", "Khoa học Máy tính", null, "Go, Docker"),
+            new SeedProfile("sv.2212358@sims.example.edu", "2212358", "MT22HT02", "Hệ thống Thông tin", null, "SQL, PostgreSQL"),
             new SeedProfile("sv.2112001@sims.example.edu", "2112001", "MT21KH02", "Khoa học Máy tính", null, null));
 
     enum SeedDecision { PENDING, PUBLISHED, REJECTED }
@@ -142,6 +144,11 @@ final class SeedData {
                     "Thiết kế giao diện cho sản phẩm học trực tuyến; kiểm thử khả dụng với người dùng.",
                     "Figma, nguyên tắc thiết kế giao diện.", 1, "TP. Thử Nghiệm",
                     com.sims.posting.WorkMode.ONSITE, -5, 20, 104, SeedDecision.PUBLISHED, null),
+            // M13 demo: the posting of the running placement (SeedRunner.simulateRunningPlacement back-dates it).
+            new SeedPosting("may-trang", true, SeedData.RUNNING_POSTING,
+                    "Theo dõi hiệu năng và sao lưu cơ sở dữ liệu PostgreSQL của hệ thống học trực tuyến.",
+                    "SQL, PostgreSQL cơ bản.", 1, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.ONSITE, 3, 8, 92, SeedDecision.PUBLISHED, null),
             new SeedPosting("la-me", false, "Thực tập sinh Hệ thống nhúng",
                     "Phát triển phần mềm điều khiển thiết bị đo trong kỳ trước.",
                     "C, vi điều khiển.", 2, "TP. Thử Nghiệm",
@@ -166,6 +173,11 @@ final class SeedData {
 
     static final String JAVA_POSTING = "Thực tập sinh Phát triển Backend (Java)";
     static final String REACT_POSTING = "Thực tập sinh Phát triển Web (React)";
+    static final String RUNNING_POSTING = "Thực tập sinh Quản trị cơ sở dữ liệu";
+    /** Days the running placement is moved back so it has past reporting weeks (start = anchor - 30). */
+    static final int RUNNING_SHIFT_DAYS = 38;
+    static final String RUNNING_STUDENT = "sv.2212358@sims.example.edu"; // M13 only; 2212353–2212356 stay application-free
+    static final String RUNNING_LECTURER = "gv.tran.quocbao@sims.example.edu";
 
     static final List<SeedApplication> APPLICATIONS = List.of(
             new SeedApplication("sv.2212345@sims.example.edu", JAVA_POSTING, SeedOutcome.APPROVED,
@@ -180,6 +192,8 @@ final class SeedData {
             new SeedApplication("sv.2212348@sims.example.edu", REACT_POSTING, SeedOutcome.PENDING, null, null),
             new SeedApplication("sv.2212351@sims.example.edu", JAVA_POSTING, SeedOutcome.PENDING, null, null),
             new SeedApplication("sv.2212352@sims.example.edu", JAVA_POSTING, SeedOutcome.PENDING, null, null),
+            new SeedApplication(RUNNING_STUDENT, RUNNING_POSTING, SeedOutcome.APPROVED, RUNNING_LECTURER,
+                    "Phù hợp vị trí quản trị cơ sở dữ liệu."),
             new SeedApplication("sv.2212357@sims.example.edu", JAVA_POSTING, SeedOutcome.APPROVED,
                     "gv.tran.quocbao@sims.example.edu", "Hồ sơ mẫu để xem lịch sử hủy thực tập.", true));
 

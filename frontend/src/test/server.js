@@ -6,6 +6,7 @@ import { placementHandlers, seedPlacements } from './placementsFixture.js'
 import { termHandlers, seedTerms } from './termsFixture.js'
 import { documentHandlers, seedDocuments } from './documentsFixture.js'
 import { milestoneHandlers, seedMilestones, seedTemplate } from './milestonesFixture.js'
+import { progressHandlers, seedProgress } from './progressFixture.js'
 import { postingHandlers, seedPostings } from './postingsFixture.js'
 import { applicationHandlers, seedApplications } from './applicationsFixture.js'
 
@@ -31,6 +32,7 @@ export const state = {
   terms: seedTerms(),
   documents: seedDocuments(), uploads: 0, serverRefusesType: false,
   milestones: seedMilestones(), template: seedTemplate(), completions: 0,
+  progress: seedProgress(),
 }
 
 const problem = (status, code, title, detail, fieldErrors) =>
@@ -91,4 +93,5 @@ handlers.push(...placementHandlers(state))
 handlers.push(...termHandlers(state))
 handlers.push(...documentHandlers(state))
 handlers.push(...milestoneHandlers(state))
+handlers.push(...progressHandlers(state))
 export const server = setupServer(...handlers)

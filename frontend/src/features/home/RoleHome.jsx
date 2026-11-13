@@ -15,6 +15,7 @@ import { APPLICATION_STATUS } from '../applications/applicationLabels.js'
 import { StatusPill } from '../../components/StatusPill.jsx'
 import { PlacementHomePanel } from '../placements/PlacementHomePanel.jsx'
 import { NextMilestonePanel } from '../milestones/MyInternshipPage.jsx'
+import { AwaitingCommentPanel } from '../progress/ProgressPages.jsx'
 import styles from './home.module.css'
 
 /**
@@ -55,6 +56,7 @@ function BasicHome({ user, shortcuts }) {
     <div className={styles.page}>
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`} />
       <PlacementHomePanel role={user.role} />
+      {user.role === 'LECTURER' && <AwaitingCommentPanel />}
       <Shortcuts items={shortcuts} />
     </div>
   )

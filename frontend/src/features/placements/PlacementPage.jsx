@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router'
+import { DocumentsTab, MilestonesTab, ProgressTab } from './DossierTabs.jsx'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -25,6 +27,8 @@ export function PlacementPage() {
 }
 function Placement({ id }) {
   const client = useQueryClient()
+  const [params] = useSearchParams()
+  const tab = params.get('muc')
   const query = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id) })
   const history = useQuery({ queryKey: ['placements', 'history', id], queryFn: () => placementHistory(id) })
   const lecturers = useQuery({ queryKey: ['lecturers'], queryFn: listLecturers })
@@ -69,13 +73,20 @@ function Placement({ id }) {
       <div className={styles.split}>
         <div className={styles.main}>
           <DossierCover placement={p} />
-          <Tabs label="Nội dung hồ sơ" items={[{ to: `/dpv/thuc-tap/${id}`, label: 'Lịch sử thao tác' }]} />
-          <section aria-labelledby="lich-su-thuc-tap">
+          <Tabs label="Nội dung hồ sơ" items={[
+            { to: `/dpv/thuc-tap/${id}?muc=tien-do`, label: 'Tiến độ' },
+            { to: `/dpv/thuc-tap/${id}?muc=moc`, label: 'Mốc công việc' },
+            { to: `/dpv/thuc-tap/${id}?muc=tai-lieu`, label: 'Tài liệu và báo cáo' },
+            { to: `/dpv/thuc-tap/${id}`, label: 'Lịch sử thao tác' }]} />
+          {tab === 'tien-do' && <ProgressTab placementId={id} />}
+          {tab === 'moc' && <MilestonesTab placementId={id} />}
+          {tab === 'tai-lieu' && <DocumentsTab placementId={id} />}
+          {!['tien-do', 'moc', 'tai-lieu'].includes(tab) && <section aria-labelledby="lich-su-thuc-tap">
             <h2 id="lich-su-thuc-tap" className={styles.panelTitle}>Lịch sử thao tác</h2>
             {history.isPending && <Skeleton width="80%" />}
             {history.isError && <BlockError message="Không tải được lịch sử thao tác." onRetry={() => history.refetch()} />}
             {history.data && <AuditList items={history.data} />}
-          </section>
+          </section>}
         </div>
         <aside className={styles.rail}>
           <section className={styles.panel} aria-labelledby="thao-tac-dpv">

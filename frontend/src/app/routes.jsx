@@ -1,3 +1,4 @@
+import { LecturerProgressPage, ProgressDetailPage, ProgressFormPage, ProgressListPage } from '../features/progress/ProgressPages.jsx'
 import { MyInternshipPage } from '../features/milestones/MyInternshipPage.jsx'
 import { LecturerMilestonesPage } from '../features/milestones/LecturerMilestonesPage.jsx'
 import { TemplatePage } from '../features/milestones/TemplatePage.jsx'
@@ -44,6 +45,9 @@ export const routes = [
           { path: 'tin/:id', element: <StudentPostingPage /> },
           { path: 'don', element: <MyApplicationsPage /> },
           { path: 'thuc-tap', element: <MyInternshipPage /> },
+          { path: 'bao-cao', element: <ProgressListPage /> },
+          { path: 'bao-cao/moi', element: <ProgressFormPage /> },
+          { path: 'bao-cao/:updateId/sua', element: <ProgressFormPage /> },
           { path: 'tai-lieu', element: <DocumentsPage /> },
         ],
       },
@@ -62,6 +66,7 @@ export const routes = [
       { path: '/gv', element: <RequireRole role="LECTURER" />, children: [
         { index: true, element: <RoleHome /> }, { path: 'sinh-vien', element: <PlacementsListPage /> },
         { path: 'thuc-tap/:id/moc', element: <LecturerMilestonesPage /> },
+        { path: 'thuc-tap/:id/bao-cao', element: <LecturerProgressPage /> },
       ] },
       {
         path: '/dpv',
@@ -81,6 +86,12 @@ export const routes = [
         ],
       },
       // X-04 is shared by two roles; the server further limits a Lecturer to their own students (FR-08).
+      // X-05 is shared by three roles; the server limits it to the own / assigned / any placement (FR-42).
+      {
+        path: '/thuc-tap/:id/bao-cao/:tuan',
+        element: <RequireRole roles={['STUDENT', 'LECTURER', 'COORDINATOR']} />,
+        children: [{ index: true, element: <ProgressDetailPage /> }],
+      },
       {
         path: '/sinh-vien/:id',
         element: <RequireRole roles={['LECTURER', 'COORDINATOR']} />,

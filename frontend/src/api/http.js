@@ -97,10 +97,10 @@ export async function request(path, { method = 'GET', body, authRequired = true,
  * @param {FormData} formData
  * @param {{ onProgress?: (fraction: number) => void }} [options]
  */
-export function upload(path, formData, { onProgress } = {}) {
+export function upload(path, formData, { onProgress, method = 'POST' } = {}) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('POST', API_BASE + path)
+    xhr.open(method, API_BASE + path)
     xhr.withCredentials = true
     xhr.setRequestHeader('Accept', 'application/json, application/problem+json')
     const token = readCookie(CSRF_COOKIE)
