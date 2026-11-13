@@ -132,8 +132,12 @@ public class Placement {
     }
 
     private void requireMutable() {
-        if (status != PlacementStatus.APPROVED && status != PlacementStatus.IN_PROGRESS)
-            throw new IllegalStateException("PLACEMENT_READ_ONLY");
+        if (!isActive()) throw new IllegalStateException("PLACEMENT_READ_ONLY");
+    }
+
+    /** Approved or In progress: neither Completed nor Cancelled, so the Student's work on it can still change. */
+    public boolean isActive() {
+        return status == PlacementStatus.APPROVED || status == PlacementStatus.IN_PROGRESS;
     }
 
     public Long getApprovedBy() { return approvedBy; }

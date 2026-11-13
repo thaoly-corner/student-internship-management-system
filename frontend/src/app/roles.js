@@ -1,4 +1,4 @@
-import { ClipboardCheck, FileText, House, Inbox, Search, Send, UserRound } from 'lucide-react'
+import { ClipboardCheck, FileText, FolderOpen, House, Inbox, Search, Send, UserRound } from 'lucide-react'
 import { vi } from '../strings/vi.js'
 
 // Role sections and their sidebar destinations (PAGE-LAYOUTS §2). Only screens that are built are listed
@@ -15,6 +15,7 @@ export const ROLE_NAV = {
     { to: '/sv', label: vi.nav.home, icon: House, end: true },
     { to: '/sv/tin', label: vi.nav.browsePostings, icon: Search, end: false },
     { to: '/sv/don', label: vi.nav.myApplications, icon: Send, end: true },
+    { to: '/sv/tai-lieu', label: vi.nav.documents, icon: FolderOpen, end: true },
     { to: '/sv/ho-so', label: vi.nav.profile, icon: UserRound, end: true },
   ],
   COMPANY: [

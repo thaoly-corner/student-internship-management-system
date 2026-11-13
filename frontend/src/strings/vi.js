@@ -26,6 +26,7 @@ export const vi = {
     reviewPostings: 'Duyệt tin thực tập',
     browsePostings: 'Tin thực tập',
     myApplications: 'Đơn ứng tuyển của tôi',
+    documents: 'Tài liệu và báo cáo',
     applications: 'Đơn ứng tuyển',
     skipToContent: 'Bỏ qua đến nội dung chính',
     logout: 'Đăng xuất',

@@ -1,3 +1,4 @@
+import { DocumentsPage } from '../features/documents/DocumentsPage.jsx'
 import { RequireRole, RequireSession, RootRedirect, SharedShell } from './guards.jsx'
 import { LoginPage } from '../features/auth/LoginPage.jsx'
 import { ErrorPage } from '../features/errors/ErrorPage.jsx'
@@ -39,6 +40,7 @@ export const routes = [
           { path: 'tin', element: <BrowsePostingsPage /> },
           { path: 'tin/:id', element: <StudentPostingPage /> },
           { path: 'don', element: <MyApplicationsPage /> },
+          { path: 'tai-lieu', element: <DocumentsPage /> },
         ],
       },
       {

@@ -1,0 +1,293 @@
+package com.sims.document;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sims.TestData;
+import com.sims.TestcontainersConfiguration;
+import com.sims.application.ApplicationService;
+import com.sims.company.Company;
+import com.sims.company.CompanyRepository;
+import com.sims.placement.Placement;
+import com.sims.placement.PlacementService;
+import com.sims.posting.Posting;
+import com.sims.posting.PostingRepository;
+import com.sims.posting.WorkMode;
+import com.sims.security.SimsUserDetails;
+import com.sims.term.Term;
+import com.sims.term.TermRepository;
+import com.sims.term.TermStatus;
+import com.sims.user.AppUser;
+import com.sims.user.AppUserRepository;
+import com.sims.user.Role;
+import com.sims.user.UserStatus;
+
+/** M11 (FR-44, FR-45, FR-46, NFR-05, PA-30): real PostgreSQL and real disk, role/scope matrix and refusals. */
+@SpringBootTest(properties = "sims.storage.root=target/test-files/m11")
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration.class)
+@Tag("M11")
+class DocumentApiTest {
+    static final Path ROOT = Path.of("target/test-files/m11");
+    static final int TEN_MB = 10 * 1024 * 1024;
+    static String hash;
+
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired ObjectMapper json;
+    @Autowired AppUserRepository users;
+    @Autowired CompanyRepository companies;
+    @Autowired TermRepository terms;
+    @Autowired PostingRepository postings;
+    @Autowired ApplicationService applications;
+    @Autowired PlacementService placementService;
+    @Autowired PasswordEncoder encoder;
+    SimsUserDetails student, otherStudent, coordinator, companyUser, lecturer, otherLecturer;
+    Placement placement;
+
+    @BeforeEach
+    void data() throws IOException {
+        TestData.reset(jdbc);
+        clearDisk();
+        if (hash == null) hash = encoder.encode("M11-test-only-password"); // gitleaks:allow
+        Company company = companies.save(new Company("Lá Me Kiểm thử", null, null));
+        student = account("sv.a", Role.STUDENT, null);
+        otherStudent = account("sv.b", Role.STUDENT, null);
+        coordinator = account("dpv", Role.COORDINATOR, null);
+        companyUser = account("dn.a", Role.COMPANY, company.getId());
+        lecturer = account("gv.a", Role.LECTURER, null);
+        otherLecturer = account("gv.b", Role.LECTURER, null);
+        var today = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+        Term term = terms.save(new Term("Kỳ kiểm thử M11", today, today.plusDays(100), today.minusDays(2), today.plusDays(20), TermStatus.OPEN));
+        Posting posting = Posting.submit(company, term, new Posting.PostingContent("Lập trình Java", "Mô tả", "Java", 2, "TP. Thử",
+                WorkMode.HYBRID, today.plusDays(10), today.plusDays(30), today.plusDays(90)), companyUser.id(), Instant.now());
+        posting.publish(coordinator.id(), Instant.now());
+        posting = postings.saveAndFlush(posting);
+        placement = applications.approve(coordinator, applications.apply(student, posting.getId()).getId(), lecturer.id(), null, null).placement();
+        applications.approve(coordinator, applications.apply(otherStudent, posting.getId()).getId(), otherLecturer.id(), null, null);
+    }
+
+    private SimsUserDetails account(String name, Role role, Long companyId) {
+        return new SimsUserDetails(users.save(new AppUser(name + "@sims.example.edu", hash, name, role, UserStatus.ACTIVE, companyId)));
+    }
+
+    private static void clearDisk() throws IOException {
+        if (!Files.exists(ROOT)) return;
+        try (Stream<Path> files = Files.list(ROOT)) {
+            for (Path p : files.toList()) Files.delete(p);
+        }
+    }
+
+    private static long filesOnDisk() throws IOException {
+        if (!Files.exists(ROOT)) return 0;
+        try (Stream<Path> files = Files.list(ROOT)) {
+            return files.count();
+        }
+    }
+
+    static byte[] pdf(int size) {
+        byte[] bytes = new byte[size];
+        Arrays.fill(bytes, (byte) ' ');
+        byte[] magic = "%PDF-1.7\n".getBytes(StandardCharsets.US_ASCII);
+        System.arraycopy(magic, 0, bytes, 0, magic.length);
+        return bytes;
+    }
+
+    static byte[] zip(String... entries) throws IOException {
+        var out = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(out)) {
+            for (String e : entries) {
+                zip.putNextEntry(new ZipEntry(e));
+                zip.write("<x/>".getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+            }
+        }
+        return out.toByteArray();
+    }
+
+    private ResultActions upload(SimsUserDetails who, Long placementId, String title, String name, byte[] bytes) throws Exception {
+        var request = multipart("/api/v1/placements/{id}/documents", placementId);
+        if (bytes != null) request.file(new MockMultipartFile("file", name, "application/octet-stream", bytes));
+        if (title != null) request.param("documentTitle", title);
+        return mvc.perform(request.with(user(who)).with(csrf()));
+    }
+
+    private long uploadId(String title, String name, byte[] bytes) throws Exception {
+        String body = upload(student, placement.getId(), title, name, bytes).andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        return json.readTree(body).get("id").asLong();
+    }
+
+    private long fileIdOf(long documentId) {
+        return jdbc.queryForObject("select file_id from document where id = ?", Long.class, documentId);
+    }
+
+    @Test
+    void exactlyTenMegabytesIsAcceptedAndStoredOnDiskWithMetadata() throws Exception {
+        upload(student, placement.getId(), "  Hợp đồng thực tập  ", "hop-dong.pdf", pdf(TEN_MB))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("Hợp đồng thực tập"))
+                .andExpect(jsonPath("$.file.name").value("hop-dong.pdf"))
+                .andExpect(jsonPath("$.file.sizeBytes").value(TEN_MB))
+                .andExpect(jsonPath("$.file.contentType").value("application/pdf"));
+        assertThat(filesOnDisk()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select length(sha256) from stored_file", Integer.class)).isEqualTo(64);
+    }
+
+    @Test
+    void oversizeWrongContentExeAndFakeDocxAreRefusedAndNothingIsWritten() throws Exception {
+        upload(student, placement.getId(), "Quá lớn", "lon.pdf", pdf(TEN_MB + 1)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("file"))
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_TOO_LARGE"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Tệp vượt quá 10 MB."));
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0};
+        upload(student, placement.getId(), "Ảnh đổi đuôi", "anh.pdf", png).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_TYPE"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Chỉ chấp nhận tệp PDF hoặc DOCX."));
+        upload(student, placement.getId(), "Chương trình", "setup.exe", new byte[] {'M', 'Z', 0, 0}).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_TYPE"));
+        upload(student, placement.getId(), "PDF đổi đuôi", "tai-lieu.docx", pdf(100)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_TYPE"));
+        upload(student, placement.getId(), "Zip thường", "nen.docx", zip("readme.txt")).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_TYPE"));
+        upload(student, placement.getId(), "Rỗng", "rong.pdf", new byte[0]).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_REQUIRED"));
+        upload(student, placement.getId(), "Không có tệp", null, null).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_REQUIRED"));
+        assertThat(filesOnDisk()).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from stored_file", Long.class)).isZero();
+    }
+
+    @Test
+    void realDocxIsAcceptedAndTitleIsRequired() throws Exception {
+        byte[] docx = zip("[Content_Types].xml", "_rels/.rels", "word/document.xml");
+        upload(student, placement.getId(), "Kế hoạch", "Kế hoạch tuần 1.DOCX", docx).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.file.contentType").value("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                .andExpect(jsonPath("$.file.name").value("Kế hoạch tuần 1.DOCX"));
+        upload(student, placement.getId(), "   ", "a.pdf", pdf(50)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("documentTitle"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Vui lòng nhập tiêu đề tài liệu."));
+        upload(student, placement.getId(), "x".repeat(201), "a.pdf", pdf(50)).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("TOO_LONG"));
+        assertThat(filesOnDisk()).isEqualTo(1);
+    }
+
+    @Test
+    void pathInFileNameNeverChoosesTheStoragePath() throws Exception {
+        upload(student, placement.getId(), "Đường dẫn", "..\\..\\evil/../bao-cao.pdf", pdf(64)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.file.name").value("bao-cao.pdf"));
+        assertThat(filesOnDisk()).isEqualTo(1);
+    }
+
+    @Test
+    void downloadIsScopedToOwnerAssignedLecturerAndCoordinator() throws Exception {
+        long documentId = uploadId("Hợp đồng", "Hợp đồng thực tập.pdf", pdf(2048));
+        long fileId = fileIdOf(documentId);
+        for (SimsUserDetails who : new SimsUserDetails[] {student, lecturer, coordinator}) {
+            mvc.perform(get("/api/v1/files/{id}", fileId).with(user(who))).andExpect(status().isOk())
+                    .andExpect(header().string("Content-Type", "application/pdf"))
+                    .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment;")))
+                    .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("UTF-8''")))
+                    .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                    .andExpect(content().bytes(pdf(2048)));
+            mvc.perform(get("/api/v1/placements/{id}/documents", placement.getId()).with(user(who))).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items.length()").value(1))
+                    .andExpect(jsonPath("$.items[0].file.id").value(fileId))
+                    .andExpect(jsonPath("$.canManage").value(who == student));
+        }
+        for (SimsUserDetails who : new SimsUserDetails[] {otherStudent, otherLecturer}) {
+            mvc.perform(get("/api/v1/files/{id}", fileId).with(user(who))).andExpect(status().isNotFound());
+            mvc.perform(get("/api/v1/placements/{id}/documents", placement.getId()).with(user(who))).andExpect(status().isNotFound());
+        }
+        mvc.perform(get("/api/v1/files/{id}", fileId).with(user(companyUser))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/placements/{id}/documents", placement.getId()).with(user(companyUser))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/files/{id}", fileId)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void onlyTheOwningStudentUploadsOrDeletes() throws Exception {
+        upload(otherStudent, placement.getId(), "Lạ", "a.pdf", pdf(64)).andExpect(status().isNotFound());
+        for (SimsUserDetails who : new SimsUserDetails[] {lecturer, coordinator, companyUser}) {
+            upload(who, placement.getId(), "Lạ", "a.pdf", pdf(64)).andExpect(status().isForbidden());
+        }
+        long documentId = uploadId("Của tôi", "a.pdf", pdf(64));
+        mvc.perform(delete("/api/v1/documents/{id}", documentId).with(user(otherStudent)).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/v1/documents/{id}", documentId).with(user(coordinator)).with(csrf())).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/v1/documents/{id}", documentId).with(user(student))).andExpect(status().isForbidden()); // no CSRF
+        assertThat(filesOnDisk()).isEqualTo(1);
+    }
+
+    @Test
+    void deleteRemovesRowsAndBytesAndIsAudited() throws Exception {
+        long documentId = uploadId("Xóa thử", "xoa.pdf", pdf(64));
+        long fileId = fileIdOf(documentId);
+        assertThat(filesOnDisk()).isEqualTo(1);
+        mvc.perform(delete("/api/v1/documents/{id}", documentId).with(user(student)).with(csrf())).andExpect(status().isNoContent());
+        assertThat(filesOnDisk()).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from stored_file", Long.class)).isZero();
+        mvc.perform(get("/api/v1/files/{id}", fileId).with(user(student))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/placements/{id}/documents", placement.getId()).with(user(student)))
+                .andExpect(jsonPath("$.items.length()").value(0));
+        var actions = jdbc.queryForList("select action from audit_log where entity_type = 'placement' and entity_id = ? order by id",
+                String.class, placement.getId());
+        assertThat(actions).containsSubsequence("DOCUMENT_UPLOADED", "DOCUMENT_DELETED");
+    }
+
+    @Test
+    void cancelledPlacementKeepsDocumentsReadableButRefusesChanges() throws Exception {
+        long documentId = uploadId("Giữ lại", "giu.pdf", pdf(64));
+        placementService.cancel(coordinator, placement.getId(), "Sinh viên chuyển kỳ", placement.getVersion());
+        mvc.perform(get("/api/v1/placements/{id}/documents", placement.getId()).with(user(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.canManage").value(false)).andExpect(jsonPath("$.items.length()").value(1));
+        upload(student, placement.getId(), "Mới", "moi.pdf", pdf(64)).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DOCUMENTS_READ_ONLY"));
+        mvc.perform(delete("/api/v1/documents/{id}", documentId).with(user(student)).with(csrf())).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Thực tập đã hoàn thành hoặc đã hủy nên không thể tải lên hay xóa tài liệu."));
+        assertThat(filesOnDisk()).isEqualTo(1);
+    }
+
+    @Test
+    void completedPlacementRefusesChanges() throws Exception {
+        long documentId = uploadId("Giữ lại", "giu.pdf", pdf(64));
+        jdbc.update("update placement set status = 'COMPLETED', completed_at = now() where id = ?", placement.getId());
+        upload(student, placement.getId(), "Mới", "moi.pdf", pdf(64)).andExpect(status().isConflict());
+        mvc.perform(delete("/api/v1/documents/{id}", documentId).with(user(student)).with(csrf())).andExpect(status().isConflict());
+    }
+
+    @Test
+    void databaseRefusesAFileAboveTheLimitEvenIfTheServiceWereBypassed() {
+        assertThatThrownBy(() -> jdbc.update("""
+                insert into stored_file (placement_id, original_name, content_type, size_bytes, storage_key, sha256, uploaded_by, uploaded_at)
+                values (?, 'x.pdf', 'application/pdf', 10485761, 'k', repeat('a', 64), ?, now())""", placement.getId(), student.id()))
+                .hasMessageContaining("ck_stored_file_size");
+    }
+}

@@ -12,7 +12,9 @@ public final class TestData {
     }
 
     public static void reset(JdbcTemplate jdbc) {
+        jdbc.update("delete from document");
         jdbc.update("delete from milestone");
+        jdbc.update("delete from stored_file");
         jdbc.update("delete from placement");
         jdbc.update("delete from application");
         jdbc.update("delete from posting");

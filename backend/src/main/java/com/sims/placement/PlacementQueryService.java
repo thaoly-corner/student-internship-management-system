@@ -85,6 +85,14 @@ public class PlacementQueryService {
                 .map(c -> new Ref(c.getId(), c.getName())).toList();
     }
 
+    /**
+     * The single placement read-scope rule, reused by every module whose records belong to a placement (documents,
+     * files, milestones, progress). Outside scope answers 404 so another user's placement is not even confirmed.
+     */
+    public Placement requireVisible(SimsUserDetails user, Long id) {
+        return scoped(user, id);
+    }
+
     private Placement scoped(SimsUserDetails user, Long id) {
         requireUser(user);
         Placement p = placements.findById(id).orElseThrow(PlacementQueryService::notFound);

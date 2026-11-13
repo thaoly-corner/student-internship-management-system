@@ -99,6 +99,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/placements", API + "/placements/*").authenticated()
                 .requestMatchers(HttpMethod.PUT, API + "/placements/*/lecturer").hasRole("COORDINATOR")
                 .requestMatchers(HttpMethod.POST, API + "/placements/*/cancel").hasRole("COORDINATOR")
+                // M11: documents and authorized downloads; ownership/assignment is enforced in DocumentService/FileService.
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/documents", API + "/files/*").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/documents").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.DELETE, API + "/documents/*").hasRole("STUDENT")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

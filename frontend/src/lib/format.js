@@ -95,3 +95,11 @@ export function weekLabel(number, weekStartIso) {
   const endIso = `${end.getUTCFullYear()}-${pad(end.getUTCMonth() + 1)}-${pad(end.getUTCDate())}`
   return `Tuần ${number} · ${formatDateRange(weekStartIso, endIso)}`
 }
+
+/** File sizes as the FileField shows them: 12,4 MB · 340 KB · 812 byte (decimal comma, 1 MB = 1024 × 1024). */
+export function formatFileSize(bytes) {
+  if (bytes === null || bytes === undefined || Number.isNaN(Number(bytes))) return '—'
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${bytes} byte`
+}
