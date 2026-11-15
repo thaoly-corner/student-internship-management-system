@@ -89,3 +89,36 @@ export async function request(path, { method = 'GET', body, authRequired = true,
   if (response.status === 401 && authRequired && unauthorizedHandler) unauthorizedHandler(error)
   throw error
 }
+
+/**
+ * Multipart upload with progress (FR-44 FileField). XMLHttpRequest is used only because fetch has no upload
+ * progress; cookies, the CSRF header and the ProblemDetail → ApiError mapping are the same as request().
+ * @param {string} path path under /api/v1
+ * @param {FormData} formData
+ * @param {{ onProgress?: (fraction: number) => void }} [options]
+ */
+export function upload(path, formData, { onProgress, method = 'POST' } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open(method, API_BASE + path)
+    xhr.withCredentials = true
+    xhr.setRequestHeader('Accept', 'application/json, application/problem+json')
+    const token = readCookie(CSRF_COOKIE)
+    if (token) xhr.setRequestHeader(CSRF_HEADER, token)
+    if (onProgress && xhr.upload) {
+      xhr.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(event.loaded / event.total) }
+    }
+    xhr.onerror = () => reject(new ApiError(0, 'NETWORK', vi.errors.network))
+    xhr.onload = () => {
+      let payload
+      try { payload = xhr.responseText ? JSON.parse(xhr.responseText) : null } catch { payload = null }
+      if (xhr.status >= 200 && xhr.status < 300) { resolve(payload); return }
+      const error = new ApiError(xhr.status, payload?.code || `HTTP_${xhr.status}`,
+        payload?.detail || vi.errors.pages[500].body,
+        Array.isArray(payload?.fieldErrors) ? payload.fieldErrors : [], payload?.title || '')
+      if (xhr.status === 401 && unauthorizedHandler) unauthorizedHandler(error)
+      reject(error)
+    }
+    xhr.send(formData)
+  })
+}

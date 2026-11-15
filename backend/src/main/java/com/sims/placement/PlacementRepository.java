@@ -35,12 +35,27 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
                    or lower(p.code) like lower(concat('%', cast(:q as string), '%'))
                    or lower(c.name) like lower(concat('%', cast(:q as string), '%'))
                    or lower(j.title) like lower(concat('%', cast(:q as string), '%')))
+              and (:className is null or sp.className = :className)
+              and (:overdue = false or exists (select m.id from Milestone m where m.placementId = p.id
+                   and m.status = 'OPEN' and m.dueDate < :today))
+              and (:openRequest = false or exists (select r.id from CancellationRequest r where r.placementId = p.id
+                   and r.status = 'OPEN'))
             """)
     Page<Placement> search(@Param("studentId") Long studentId, @Param("scopeCompany") Long scopeCompany,
             @Param("scopeLecturer") Long scopeLecturer, @Param("openOnly") boolean openOnly,
             @Param("termId") Long termId, @Param("companyId") Long companyId, @Param("lecturerId") Long lecturerId,
             @Param("status") PlacementStatus status, @Param("needed") boolean needed, @Param("q") String q,
-            Pageable pageable);
+            @Param("className") String className, @Param("overdue") boolean overdue, @Param("today") java.time.LocalDate today,
+            @Param("openRequest") boolean openRequest, Pageable pageable);
+
+    /** L-02 flag (FR-39/FR-74): which of these placements have an Open milestone past its due date. */
+    @Query("select distinct m.placementId from Milestone m where m.placementId in :ids and m.status = 'OPEN' and m.dueDate < :today")
+    List<Long> withOverdueMilestones(@Param("ids") Collection<Long> ids, @Param("today") java.time.LocalDate today);
+
+    /** L-02 class filter choices (FR-74): the classes of this Lecturer's assigned students. */
+    @Query("select distinct sp.className from Placement p join StudentProfile sp on sp.userId = p.studentId "
+            + "where p.lecturerId = :lecturerId order by sp.className")
+    List<String> classesForLecturer(@Param("lecturerId") Long lecturerId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Placement p where p.id = :id")
@@ -75,4 +90,8 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
 
     @Query(value = "select nextval('placement_code_seq')", nativeQuery = true)
     long nextCodeNumber();
+
+    /** L-01 / L-02 (M13): the placements this Lecturer is assigned to now (FR-31). */
+    @Query("select p.id from Placement p where p.lecturerId = :lecturerId")
+    List<Long> idsForLecturer(@Param("lecturerId") Long lecturerId);
 }

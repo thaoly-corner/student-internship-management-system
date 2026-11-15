@@ -96,9 +96,34 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, API + "/students/*/profile").hasAnyRole("LECTURER", "COORDINATOR")
                 // M09: scope is also enforced in PlacementQueryService/PlacementService.
                 .requestMatchers(HttpMethod.GET, API + "/placements/companies", API + "/placements/*/audit").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/placements/classes").hasRole("LECTURER")
                 .requestMatchers(HttpMethod.GET, API + "/placements", API + "/placements/*").authenticated()
                 .requestMatchers(HttpMethod.PUT, API + "/placements/*/lecturer").hasRole("COORDINATOR")
                 .requestMatchers(HttpMethod.POST, API + "/placements/*/cancel").hasRole("COORDINATOR")
+                // M11: documents and authorized downloads; ownership/assignment is enforced in DocumentService/FileService.
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/documents", API + "/files/*").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/documents").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.DELETE, API + "/documents/*").hasRole("STUDENT")
+                // M12: milestones (scope and assignment enforced in MilestoneService).
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/milestones").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/milestones/*/complete").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/milestones").hasRole("LECTURER")
+                .requestMatchers(HttpMethod.PUT, API + "/milestones/*").hasRole("LECTURER")
+                .requestMatchers(HttpMethod.DELETE, API + "/milestones/*").hasRole("LECTURER")
+                .requestMatchers(API + "/milestone-template/items", API + "/milestone-template/items/*").hasRole("COORDINATOR")
+                // M13: progress updates and comments (scope, ownership and assignment enforced in ProgressService).
+                .requestMatchers(HttpMethod.GET, API + "/progress-updates/awaiting-comment").hasRole("LECTURER")
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/progress-updates", API + "/progress-updates/*").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/reporting-weeks").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/progress-updates").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.PUT, API + "/progress-updates/*").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, API + "/progress-updates/*/comments").hasRole("LECTURER")
+                // M14: change Lecturer, class choices, cancellation requests (ownership enforced in the services).
+                .requestMatchers(HttpMethod.PUT, API + "/placements/*/lecturer/change").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/cancellation-requests").hasAnyRole("STUDENT", "COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/cancellation-requests").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.GET, API + "/cancellation-requests/open-count").hasRole("COORDINATOR")
+                .requestMatchers(HttpMethod.POST, API + "/cancellation-requests/*/accept", API + "/cancellation-requests/*/decline").hasRole("COORDINATOR")
                 .requestMatchers("/error").permitAll()
                 .anyRequest().denyAll());
         return http.build();

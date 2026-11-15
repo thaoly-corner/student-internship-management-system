@@ -11,6 +11,9 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Maps every failure to the Vietnamese ProblemDetail contract (FR-66, NFR-02). */
@@ -52,7 +55,15 @@ public class GlobalExceptionHandler {
         return problems.problem(HttpStatus.CONFLICT, "STALE_STATE");
     }
 
-    @ExceptionHandler({HttpMessageNotReadableException.class, org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    /** FR-44 / NFR-05: the servlet's own 10 MB part limit answers like the validator, on the file field. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail handleTooLarge(MaxUploadSizeExceededException ex) {
+        return problems.problem(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION",
+                List.of(problems.fieldError("file", "FILE_TOO_LARGE")));
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            MultipartException.class, HttpMediaTypeNotSupportedException.class})
     ProblemDetail handleUnreadable(Exception ex) {
         return problems.problem(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST");
     }

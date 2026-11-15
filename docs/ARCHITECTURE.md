@@ -144,7 +144,7 @@ Entities also keep the current-state audit columns the SRS names (`decided_by`, 
 - **Dates:** they are relative to a seed anchor of "today, Asia/Ho_Chi_Minh", so each scenario stays in the intended state whenever the seed is run. That makes it repeatable.
 - **Data set:**
   - **Terms:** one Open (HK1 2026–2027) and one Closed (HK2 2025–2026, readable).
-  - **Users:** 1 Coordinator, 3 Lecturers, 3 fictional companies with 1–2 users each (PA-28), and 14 students.
+  - **Users:** 1 Coordinator, 3 Lecturers, 3 fictional companies with 1–2 users each (PA-28), and 15 students (the 15th, sv.2212358, was added in M13 for the running-placement demo).
   - **Milestone template:** 5 items.
   - **Evaluation criteria:** the Appendix A proposal, 5 Company and 4 Lecturer criteria (OI-4).
   - **Postings in every status:** Pending, Published, Rejected (with a reason) and Closed, including one past its deadline.
@@ -222,7 +222,7 @@ Every row of SRS §5.2 becomes a parameterized MockMvc test (§9.2), with each r
 | cancellation | `POST /placements/{id}/cancellation-requests {reason}`, `GET /cancellation-requests?status=OPEN`, `POST /cancellation-requests/{id}/accept {reason}`, `POST /cancellation-requests/{id}/decline {note}` | FR-77, FR-32 |
 | milestones | `GET /placements/{id}/milestones`, `POST /milestones/{id}/complete` (multipart: `evidenceText?`, `file?`), `POST /placements/{id}/milestones`, `PUT /milestones/{id}`, `DELETE /milestones/{id}`; template: `GET/POST /milestone-template/items`, `PUT/DELETE /milestone-template/items/{id}` | FR-34–39, FR-76 |
 | progress | `GET /placements/{id}/progress-updates`, `POST /placements/{id}/progress-updates` (multipart), `GET /progress-updates/{id}`, `PUT /progress-updates/{id}`, `POST /progress-updates/{id}/comments {text}`, `GET /placements/{id}/reporting-weeks` | FR-40–43, FR-76 |
-| documents | `GET /placements/{id}/documents`, `POST /placements/{id}/documents` (multipart: `title`, `file`), `DELETE /documents/{id}` | FR-44–46 |
+| documents | `GET /placements/{id}/documents` (`{items, canManage}`), `POST /placements/{id}/documents` (multipart: `documentTitle`, `file`; the part is named `documentTitle` so its field errors do not reuse the posting `title` messages), `DELETE /documents/{id}` | FR-44–46 |
 | final report | `GET /placements/{id}/final-reports` (version metadata), `POST /placements/{id}/final-reports` (multipart) | FR-47–49 |
 | evaluations | `GET /evaluation-criteria?type=`, `GET /placements/{id}/evaluations/{type}`, `PUT /placements/{id}/evaluations/{type}` (save draft), `POST /placements/{id}/evaluations/{type}/submit`, `POST /evaluations/{id}/reopen {reason}` | FR-50–57 |
 | files | `GET /files/{id}`: authorized download | FR-46 |

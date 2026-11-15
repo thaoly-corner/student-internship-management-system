@@ -92,6 +92,10 @@ npm run dev                                                 # http://localhost:5
   - `dn.nguyen.vantai@sims.example.edu` (Doanh nghiệp)
   - `sv.2212345@sims.example.edu` (Sinh viên)
 - **Dữ liệu mẫu:** toàn bộ người, doanh nghiệp và địa chỉ trong đó đều là giả lập.
+- **Demo I3 (M14):** điều phối viên đổi giảng viên ở K-06 (*Đổi*) và xử lý yêu cầu hủy mà sinh viên gửi từ *Kỳ thực tập của tôi*; số yêu cầu đang mở hiện ở trang tổng quan. Giảng viên lọc *Sinh viên hướng dẫn* theo lớp, trạng thái và mốc quá hạn.
+- **Demo I3 (M13):** `sv.2212358@sims.example.edu` có thực tập đang diễn ra (seed lùi 38 ngày, trạng thái Đang thực tập) với ba báo cáo tuần; `gv.tran.quocbao@sims.example.edu` thấy *Báo cáo chờ nhận xét* ở trang chủ và nhận xét trong X-05.
+- **Demo I3 (M12):** `sv.2212345@sims.example.edu` (giảng viên `gv.le.hoangphuc@sims.example.edu`) đánh dấu hoàn thành mốc kèm minh chứng ở *Kỳ thực tập của tôi*; `sv.2212346@sims.example.edu` cho thấy trường hợp chưa có giảng viên (BR8). Giảng viên chỉnh mốc từ *Sinh viên hướng dẫn* → *Mốc công việc*; điều phối viên sửa *Mẫu mốc công việc*.
+- **Demo I3 (M11):** đăng nhập `sv.2212346@sims.example.edu`, mở *Tài liệu và báo cáo* để tải lên, tải xuống và xóa tài liệu liên quan. Tệp được lưu dưới `SIMS_STORAGE_ROOT` (mặc định `backend/data/files`, đã bỏ qua trong Git); seed không tạo tệp.
 - **Demo I2:** `sv.2212346@sims.example.edu` có thực tập chờ phân công giảng viên; `sv.2212357@sims.example.edu` có thực tập đã hủy kèm lý do/lịch sử. Seed cũng có trường hợp BR2, tin đủ chỗ, đơn đã rút, tin hết hạn và kỳ/tin cũ đã đóng. Mọi tài khoản mẫu dùng `SIMS_SEED_PASSWORD`.
 
 ## Kiểm thử và Xác minh

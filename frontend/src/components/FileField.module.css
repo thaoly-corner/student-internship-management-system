@@ -1,0 +1,10 @@
+.picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.constraint { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-muted); }
+.invalid, .invalid:hover { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.list { list-style: none; display: flex; flex-direction: column; gap: var(--space-xs); }
+.item { display: flex; align-items: center; gap: var(--space-sm); min-height: var(--field-height);
+  padding: 0 var(--space-sm) 0 var(--space-md); border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--raised); }
+.icon { flex: none; color: var(--ink-muted); }
+.name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.size { flex: none; font-size: var(--fs-meta); color: var(--ink-muted); }
+.progress { flex: none; width: 120px; height: 6px; accent-color: var(--dossier-blue); }

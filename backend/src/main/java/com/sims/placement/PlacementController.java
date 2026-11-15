@@ -24,12 +24,22 @@ public class PlacementController {
             @RequestParam(required = false) Long companyId, @RequestParam(required = false) Long lecturerId,
             @RequestParam(required = false) PlacementStatus status,
             @RequestParam(defaultValue = "false") boolean lecturerNeeded, @RequestParam(required = false) String q,
+            @RequestParam(required = false) String className, @RequestParam(defaultValue = "false") boolean overdue,
+            @RequestParam(defaultValue = "false") boolean openRequest, @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
-        var result = query.list(user, termId, companyId, lecturerId, status, lecturerNeeded, q, page, size);
+        var result = query.list(user, new PlacementQueryService.Filter(termId, companyId, lecturerId, status, lecturerNeeded, q,
+                className, overdue, openRequest, sort), page, size);
         return new PageResponse(result.getContent(), result.getNumber(), result.getSize(), result.getTotalElements());
     }
     @GetMapping("/companies")
     List<PlacementQueryService.Ref> companies(@AuthenticationPrincipal SimsUserDetails user) { return query.companyOptions(user); }
+    @GetMapping("/classes")
+    List<String> classes(@AuthenticationPrincipal SimsUserDetails user) { return query.lecturerClasses(user); }
+    @PutMapping("/{id}/lecturer/change")
+    View change(@AuthenticationPrincipal SimsUserDetails user, @PathVariable Long id, @Valid @RequestBody AssignRequest body) {
+        service.changeLecturer(user, id, body.lecturerId(), body.version());
+        return query.detail(user, id);
+    }
     @GetMapping("/{id}")
     View detail(@AuthenticationPrincipal SimsUserDetails user, @PathVariable Long id) { return query.detail(user, id); }
     @GetMapping("/{id}/audit")

@@ -38,10 +38,10 @@ Build order for Must screens: I1 (10) → I2 (10) → I3 (4) → I4 (3). The inc
 | C-01 | Company Home | Trang chủ doanh nghiệp | Company | FR-68 | I1 | Must | Done for I2 (M06 posting panels and M09 company-placement count; evaluations panel in M16) |
 | C-02 | My Postings | Tin thực tập của tôi | Company | FR-11, FR-15 | I1 | Must | Done (M05 own posting list; M10 close Published postings) |
 | C-03 | Posting Form | Tạo/sửa tin thực tập | Company | FR-09, FR-14 | I1 | Must | Done (M05 create/edit form; M10 closed-term intake serialization) |
-| K-01 | Coordinator Home / Overview | Trang chủ điều phối viên | Coordinator | FR-65 | I1 | Must | Done for I2 (Pending postings/applications and Lecturer-needed count; cancellation requests in M14, attention in M17) |
+| K-01 | Coordinator Home / Overview | Trang chủ điều phối viên | Coordinator | FR-65 | I1 | Must | Done for I3 (Pending postings/applications, Lecturer-needed and M14 open cancellation requests; attention in M17) |
 | K-02 | Postings Review | Duyệt tin thực tập | Coordinator | FR-12 | I1 | Must | Done (M05 review; M10 closing, historical term filter and pagination) |
-| L-01 | Lecturer Home | Trang chủ giảng viên | Lecturer | FR-68 | I1 | Must | Done for I2 (M09 assigned-placement count and L-02 shortcut; later summaries follow DEC-07) |
-| S-01 | Student Home | Trang chủ sinh viên | Student | FR-22, FR-68 | I1 | Must | Done for I2 (M07 applications and M09 placement panel; next-milestone panel in M12) |
+| L-01 | Lecturer Home | Trang chủ giảng viên | Lecturer | FR-68 | I1 | Must | Done for I3 (M09 assigned-placement count; M13 "Báo cáo chờ nhận xét" panel; evaluations panel in I4) |
+| S-01 | Student Home | Trang chủ sinh viên | Student | FR-22, FR-68 | I1 | Must | Done for I3 milestones (M07 applications, M09 placement panel, M12 next-milestone panel) |
 | S-02 | My Profile | Hồ sơ của tôi | Student | FR-05 | I1 | Must | Done (M04) |
 | X-01 | Login | Đăng nhập | All | FR-01, FR-02 | I1 | Must | Done (M02) |
 | X-02 | Access Denied / Error | Không có quyền truy cập / Lỗi | All | FR-04 | I1 | Must | Done (M02) |
@@ -49,22 +49,22 @@ Build order for Must screens: I1 (10) → I2 (10) → I3 (4) → I4 (3). The inc
 | K-03 | Applications List | Danh sách đơn ứng tuyển | Coordinator | FR-24, FR-80 | I2 | Must | Done (M08) |
 | K-04 | Application Decision | Xét duyệt đơn ứng tuyển | Coordinator | FR-25, FR-26 | I2 | Must | Done (M08) |
 | K-05 | Placements List | Danh sách thực tập | Coordinator | FR-62, FR-80 | I2 | Must | Partial (M09 I2 list, filters and Lecturer-needed flag Done; completion/attention columns in M17) |
-| K-06 | Placement Management | Quản lý thực tập | Coordinator | FR-59, FR-32, FR-75, FR-33, FR-56 | I2 | Must | Partial (M09 I2 dossier, assign/cancel and audit Done; I3/I4 actions follow DEC-06) |
-| L-02 | My Students | Sinh viên hướng dẫn | Lecturer | FR-54, FR-74 | I2 | Must | Partial (M09 I2 scoped list and X-04 link Done; filters/progress/evaluation actions in I3/I4) |
+| K-06 | Placement Management | Quản lý thực tập | Coordinator | FR-59, FR-32, FR-75, FR-33, FR-56 | I2 | Must | Done for I3 (M09 dossier, assign/cancel, audit; M13 read-only tabs; M14 change Lecturer and cancellation requests; I4 rows later) |
+| L-02 | My Students | Sinh viên hướng dẫn | Lecturer | FR-54, FR-74 | I2 | Must | Done for I3 (M09 scoped list and X-04 link; M12 Mốc công việc link; M13 awaiting column and Báo cáo link; M14 filters/sort and overdue flag; evaluation in I4) |
 | S-03 | Browse Postings | Danh sách tin thực tập | Student | FR-16, FR-17 | I2 | Must | Done (M07) |
 | S-04 | Posting Detail and Apply | Chi tiết tin và ứng tuyển | Student | FR-18, FR-16 | I2 | Must | Done (M07) |
 | S-05 | My Applications | Đơn ứng tuyển của tôi | Student | FR-22, FR-23 | I2 | Must | Done (M07) |
 | X-04 | Student Profile (read-only) | Hồ sơ sinh viên | Lecturer, Coordinator | FR-08 | I2 | Must | Done (M08) |
-| S-06 | My Internship | Kỳ thực tập của tôi | Student | FR-38, FR-39, FR-77 | I3 | Must | Not started |
-| S-07 | Progress Updates | Báo cáo tiến độ | Student | FR-40, FR-41, FR-42 | I3 | Must | Not started |
-| S-08 | Documents and Final Report | Tài liệu và báo cáo cuối kỳ | Student | FR-45, FR-47, FR-48, FR-49 | I3 | Must | Not started |
-| X-05 | Progress Update Detail and Comments | Chi tiết báo cáo tiến độ và nhận xét | Student, Lecturer, Coordinator | FR-42, FR-43, FR-46 | I3 | Must | Not started |
+| S-06 | My Internship | Kỳ thực tập của tôi | Student | FR-38, FR-39, FR-77 | I3 | Must | Done (M12 cover, milestones, completion and BR8 notice; M13 progress tab and this-week status; M14 cancellation request) |
+| S-07 | Progress Updates | Báo cáo tiến độ | Student | FR-40, FR-41, FR-42 | I3 | Must | Done (M13) |
+| S-08 | Documents and Final Report | Tài liệu và báo cáo cuối kỳ | Student | FR-45, FR-47, FR-48, FR-49 | I3 | Must | Partial (M11 "Tài liệu liên quan" Done; final report is I4/M15) |
+| X-05 | Progress Update Detail and Comments | Chi tiết báo cáo tiến độ và nhận xét | Student, Lecturer, Coordinator | FR-42, FR-43, FR-46 | I3 | Must | Done for I3 (M13; current final report in the rail joins with M15) |
 | C-05 | Company Evaluation Form | Đánh giá của doanh nghiệp | Company | FR-50, FR-51 | I4 | Must | Not started |
 | L-04 | Lecturer Evaluation Form | Đánh giá của giảng viên | Lecturer | FR-53 | I4 | Must | Not started |
 | X-03 | Internship Trace | Truy vết quá trình thực tập | Student, Lecturer, Coordinator (Company: limited) | FR-64, FR-62, FR-63 | I4 | Must | Not started |
 | K-08 | Term Management | Quản lý kỳ thực tập | Coordinator | FR-79 | I2 | Should | Done (M10 term CRUD/status and historical lookup) |
-| K-07 | Milestone Template | Mẫu mốc công việc | Coordinator | FR-36 | I3 | Should | Not started |
-| L-03 | Milestone Management | Quản lý mốc công việc | Lecturer | FR-37 | I3 | Should | Not started |
+| K-07 | Milestone Template | Mẫu mốc công việc | Coordinator | FR-36 | I3 | Should | Done (M12) |
+| L-03 | Milestone Management | Quản lý mốc công việc | Lecturer | FR-37 | I3 | Should | Done (M12) |
 | S-09 | My Result | Kết quả thực tập | Student | FR-57 | I4 | Should | Not started |
 
 ## 2a. Increment delivery schedule (DEC-06 / DEC-07)
@@ -154,20 +154,20 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-30 | MUST-05 | Must | I2 | T | — (no screen) | The system shall record decision date and decision note, and the deciding user, for each approval or rejection. | Done | M08: `decided_at`, `decided_by`, `decision_note` (DB CHECK ties them to the status), shown in K-04 and S-05; audited. `ApplicationDecisionApiTest`.approvingCreates…, `applications.test.jsx` K-04 decided view. |
 | FR-31 | MUST-01 | Must | I2 | T | — (no screen) | A Lecturer shall list only the placements assigned to him/her; a Company user only the placements of the own company's … | Done | M09: SQL predicates scope lists before pagination; detail checks ownership/assignment for Student, Company and Lecturer. Evidence: `PlacementApiTest.listAndDetailApplyRoleScopeBeforeFiltersAndPagination`, `e2e/placements.spec.js`. |
 | FR-32 | MUST-14 | Must | I2 | T | K-06 | The Coordinator shall cancel an approved, non-completed placement with a mandatory reason; the system records the … | Done | M09: cancellation requires reason and fresh version; stores actor/time/reason and audits atomically; retains historical records, frees BR2 and slots. Evidence: `PlacementApiTest.cancellationKeepsHistoryAndApplicationAndFreesBothBr2AndSlots`, `placements.test.jsx`, `e2e/placements.spec.js`. |
-| FR-33 | SHOULD-06 | Should | I3 | T | K-06 | The Coordinator shall change the supervising Lecturer of a placement that already has one. | Not started |  |
-| FR-34 | MUST-06 | Must | I3 | D | — (no screen) | The system shall hold a standard milestone template (title, description, due-date offset in days from placement start), … | Partial | M03 (A9): `milestone_template_item` table and the 5 seeded items (`SeedRunnerTest.loadsTheMilestoneTemplate…`). Copying into placements is FR-35 (M08); editing is FR-36 (K-07, M12). |
+| FR-33 | SHOULD-06 | Should | I3 | T | K-06 | The Coordinator shall change the supervising Lecturer of a placement that already has one. | Done | M14 K-06 "Đổi": Coordinator only, active placement with a Lecturer, different active Lecturer, version-checked and audited (`LECTURER_CHANGED`); the previous Lecturer gets 404 at once (PA-20). PA-20's voiding of a Draft evaluation applies when evaluations exist (M16). Evidence: `M14ApiTest.changingTheLecturerMovesAccessAndIsAudited`, `m14.test.jsx`, `e2e/requests.spec.js`. |
+| FR-34 | MUST-06 | Must | I3 | D | — (no screen) | The system shall hold a standard milestone template (title, description, due-date offset in days from placement start), … | Done | M03 data + M12: the template is held as data, copied into each placement at approval (M08) and editable in K-07. Evidence: `SeedRunnerTest`, `MilestoneApiTest.templateEditsReachOnlyLaterPlacementsAndRemovingAnItemKeepsCopies`. |
 | FR-35 | MUST-06 | Must | I3 | T | — (no screen) | When a placement is created, the system shall copy the template milestones to it and compute their due dates from the … | Done | M08 (A9): `MilestoneService.copyTemplate` in the approval transaction; due = start + offset. `ApplicationDecisionApiTest`.approvingCreates…, `SeedRunnerTest.everySeededPlacementHasItsTemplateMilestones…`. Completion and evidence are M12. |
-| FR-36 | SHOULD-07 | Should | I3 | D | K-07 | The Coordinator shall edit the standard milestone template. | Not started |  |
-| FR-37 | SHOULD-07 | Should | I3 | T | L-03 | The assigned Lecturer shall add, edit or remove milestones of a placement. | Not started |  |
-| FR-38 | MUST-06 | Must | I3 | T | S-06 | A Student shall mark a milestone completed and may attach completion evidence (text or file). | Not started |  |
-| FR-39 | SHOULD-03 | Should | I3 | D | S-06 | The system shall show each milestone's due date and status and flag overdue milestones. | Not started |  |
-| FR-40 | MUST-06 | Must | I3 | T | S-07 | A Student shall submit a progress update with reporting date/period, work completed, issues/blockers and next steps … | Not started |  |
-| FR-41 | SHOULD-08 | Should | I3 | T | S-07 | The system shall accept at most one progress update per placement per reporting week; the Student may edit it until the … | Not started | "Reporting week" is not defined (OQ-17). |
-| FR-42 | MUST-06 | Must | I3 | T | X-05, S-07 | The Student (own), the assigned Lecturer and the Coordinator shall see the progress updates of a placement. | Not started |  |
-| FR-43 | MUST-06 | Must | I3 | T | X-05 | The assigned Lecturer shall add comments to a progress update; each comment keeps author, text and date; the Student … | Not started |  |
-| FR-44 | MUST-07 | Must | I3 | T | — (no screen) | The system shall accept attachments only as PDF or DOCX up to 10 MB per file and shall reject other files with a … | Not started |  |
-| FR-45 | MUST-07 | Must | I3 | T | S-08 | A Student shall upload related documents to the own placement with a title. | Not started |  |
-| FR-46 | MUST-07 | Must | I3 | T | X-05 | The assigned Lecturer and the Coordinator shall download the documents and the current final report of placements in … | Not started | Mapped only to X-05. Where documents and the final report are downloaded is unclear (OQ-11). |
+| FR-36 | SHOULD-07 | Should | I3 | D | K-07 | The Coordinator shall edit the standard milestone template. | Done | M12 K-07: add, edit, delete template items (title, description, offset 0–3650) with version checks and audit; edits reach only later placements and deleting keeps copies (PA-33, pending team review). Evidence: `MilestoneApiTest`, `milestones.test.jsx`, `e2e/milestones.spec.js`. |
+| FR-37 | SHOULD-07 | Should | I3 | T | L-03 | The assigned Lecturer shall add, edit or remove milestones of a placement. | Done | M12 L-03: only the assigned Lecturer adds, edits and removes Open milestones (others 404, other roles 403); completed milestones are immutable (PA-29); audited. Evidence: `MilestoneApiTest.assignedLecturerAddsEditsAndRemovesOpenMilestones`, `e2e/milestones.spec.js`. |
+| FR-38 | MUST-06 | Must | I3 | T | S-06 | A Student shall mark a milestone completed and may attach completion evidence (text or file). | Done | M12 S-06: the owning Student marks an Open milestone completed with optional text and/or file (FR-44); Open → Completed only (PA-29); actor/time stored and audited. Evidence: `MilestoneApiTest.studentCompletesWithTextAndFileAndTheMilestoneBecomesImmutable`, `milestones.test.jsx`, `e2e/milestones.spec.js`. |
+| FR-39 | SHOULD-03 | Should | I3 | D | S-06 | The system shall show each milestone's due date and status and flag overdue milestones. | Done | M12: due date, status and a server-derived Quá hạn flag (Open and due before today, Asia/Ho_Chi_Minh) on S-06, L-03 and the S-01 next-milestone panel. Evidence: `MilestoneApiTest.listIsScopedAndOrderedWithDueDateStatusAndOverdueFlag`, `milestones.test.jsx`. |
+| FR-40 | MUST-06 | Must | I3 | T | S-07 | A Student shall submit a progress update with reporting date/period, work completed, issues/blockers and next steps … | Done | M13 S-07: reporting week (PA-17) plus completed work, blockers and next steps, all required (client, service and DB CHECK); optional attachments follow FR-44. Evidence: `ProgressApiTest.oneUpdatePerAllowedWeekWithAllFieldsRequired`, `progress.test.jsx`, `e2e/progress.spec.js`. |
+| FR-41 | SHOULD-08 | Should | I3 | T | S-07 | The system shall accept at most one progress update per placement per reporting week; the Student may edit it until the … | Done | M13 with PA-17 (pending team review): one update per placement per Monday–Sunday week (service + `UNIQUE`, 409 `WEEK_ALREADY_REPORTED`); editable until the following Monday 00:00 (409 `EDIT_WINDOW_CLOSED`). Evidence: `ProgressApiTest`, `e2e/progress.spec.js`. |
+| FR-42 | MUST-06 | Must | I3 | T | X-05, S-07 | The Student (own), the assigned Lecturer and the Coordinator shall see the progress updates of a placement. | Done | M13: the owning Student (S-07, X-05), the assigned Lecturer (L-02 → Báo cáo, L-01, X-05) and the Coordinator (K-06 Tiến độ, X-05) read updates; others 404, Company 403. Evidence: `ProgressApiTest.readScopeAndTheCommentMatrix`, `e2e/progress.spec.js`. |
+| FR-43 | MUST-06 | Must | I3 | T | X-05 | The assigned Lecturer shall add comments to a progress update; each comment keeps author, text and date; the Student … | Done | M13 X-05: only the currently assigned Lecturer comments (others 404/403); author, text and time kept, no edit; the Student sees comments read-only; L-01 panel and L-02 column list updates without this Lecturer's comment. Evidence: `ProgressApiTest`, `progress.test.jsx`, `e2e/progress.spec.js`. |
+| FR-44 | MUST-07 | Must | I3 | T | — (no screen) | The system shall accept attachments only as PDF or DOCX up to 10 MB per file and shall reject other files with a … | Done (documents) | M11: `FileValidator` checks extension + content signature (PDF `%PDF-`; DOCX ZIP with `[Content_Types].xml` and `word/document.xml`) and ≤10,485,760 bytes before any disk write; Tomcat's part limit maps to the same field error; DB `CHECK`. Reused by M12 evidence, M13 attachments and M15 final report. Evidence: `DocumentApiTest`, `documents.test.jsx`, `e2e/documents.spec.js`. |
+| FR-45 | MUST-07 | Must | I3 | T | S-08 | A Student shall upload related documents to the own placement with a title. | Done | M11: S-08 upload with required title, list, authorized download and confirmed delete while the placement is active (PA-30); audit `DOCUMENT_UPLOADED`/`DOCUMENT_DELETED`. Evidence: `DocumentApiTest`, `documents.test.jsx`, `e2e/documents.spec.js`. |
+| FR-46 | MUST-07 | Must | I3 | T | X-05 | The assigned Lecturer and the Coordinator shall download the documents and the current final report of placements in … | Partial | M11 API + M13 UI: X-05 rail "Tài liệu và báo cáo cuối kỳ" (PA-11) and K-06 "Tài liệu và báo cáo" list documents with authorized downloads for the Lecturer and Coordinator. The current final report joins with M15 (I4). |
 | FR-47 | MUST-07 | Must | I4 | T | S-08 | A Student shall submit the final report file for the own placement; the system records submission date and version … | Not started |  |
 | FR-48 | MUST-07 | Must | I4 | T | S-08 | A Student shall resubmit the final report while the placement is not Completed; the latest version is the current one. | Not started |  |
 | FR-49 | COULD-04 | Could | I4 | D | S-08 | The system shall keep earlier versions of the final report and show them to the Coordinator and the assigned Lecturer. | Not started | Could, but the version list appears in Must screen S-08 (I3). See OQ-12. |
@@ -195,10 +195,10 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | FR-71 | COULD-01 | Could | I4 | D | — (no screen) | The system shall send simulated email notifications for key events (A13). | Not planned (Could) | Could. No notification screen (inventory §4). Not scheduled. |
 | FR-72 | COULD-02 | Could | I4 | D | — (no screen) | The Coordinator shall import users or students from a CSV file through a screen. | Excluded (screen not built) | Could. CSV import screen is listed as not built (inventory §4); seed script instead. |
 | FR-73 | COULD-03 | Could | I4 | D | — (no screen) | The system shall show dashboard charts and overdue alerts. | Excluded (screen not built) | Could. Dashboard charts not built (inventory §4, SRS 2.3). |
-| FR-74 | SHOULD-03 | Should | I3 | D | L-02 | A Lecturer shall filter and sort the list of assigned placements by class, status and overdue milestones (no charts). | Not started |  |
+| FR-74 | SHOULD-03 | Should | I3 | D | L-02 | A Lecturer shall filter and sort the list of assigned placements by class, status and overdue milestones (no charts). | Done | M14 L-02: server-side filters by class (choices limited to own students), status and overdue milestones, sorts by name, class or status; filters live in the URL; rows show a Quá hạn flag. Evidence: `M14ApiTest.lecturerListFiltersAndSortsByClassStatusAndOverdue`, `m14.test.jsx`, `e2e/requests.spec.js`. |
 | FR-75 | MUST-14 | Must | I2 | T | K-06 | The Coordinator shall assign the supervising Lecturer to a placement, at approval or afterwards; a placement without a … | Done | M08 assignment at approval; M09 assignment afterwards, active Lecturer validation, Lecturer-needed flag/filter and home count. Completed/Cancelled placements are read-only. Evidence: `ApplicationDecisionApiTest`, `PlacementApiTest`, `placements.test.jsx`, `e2e/placements.spec.js`. |
-| FR-76 | MUST-14 | Must | I3 | T | — (no screen) | The system shall refuse progress updates and milestone completion for a placement that has no supervising Lecturer, … | Not started |  |
-| FR-77 | SHOULD-06 | Should | I3 | T | S-06 | A Student shall send a request to cancel an approved placement, with a reason; the request is listed for the … | Not started |  |
+| FR-76 | MUST-14 | Must | I3 | T | — (no screen) | The system shall refuse progress updates and milestone completion for a placement that has no supervising Lecturer, … | Done | M12 + M13: milestone completion and progress updates (create and edit) are refused with `LECTURER_REQUIRED` while no Lecturer is assigned; S-06/S-07 show the BR8 notice. Evidence: `MilestoneApiTest`, `ProgressApiTest.submissionIsRefusedWithoutALecturer`, `e2e/milestones.spec.js`. |
+| FR-77 | SHOULD-06 | Should | I3 | T | S-06 | A Student shall send a request to cancel an approved placement, with a reason; the request is listed for the … | Done | M14 with PA-27: the Student requests from S-06 with a reason; one Open request per placement (service + partial unique index); K-06 accepts (placement cancelled with the request reason via FR-32) or declines with a required note; all audited; the Student never changes the status. Evidence: `M14ApiTest`, `m14.test.jsx`, `e2e/requests.spec.js`. |
 | FR-78 | MUST-15 | Must | I1 | T | — (no screen) | Every posting belongs to a term and every placement takes the term of its posting; the rule of BR2 is applied per term, … | Done | M03/M05/M08: term FKs, placement inherits the posting term, BR2 per term. M09/M10 add historical scoped lookup and term management. Evidence: `SeedRunnerTest`, `ApplicationDecisionApiTest`, `PlacementApiTest`, `TermManagementApiTest`. |
 | FR-79 | SHOULD-10 | Should | I2 | T | K-08 | The Coordinator shall create and edit terms (name, start and end date, application window) and set a term to Open or … | Done | M10 K-08: create/edit/Open/Closed, required/date/name validation, optimistic versions and audited changes. Shared intake locks serialize closing/editing with posting creation/publication and application submission/approval. Closing preserves child statuses and historical data (PA-19). Evidence: `TermManagementApiTest`, `terms.test.jsx`, `e2e/terms.spec.js`. |
 | FR-80 | SHOULD-10 | Should | I2 | D | K-03, K-05 | Lists of postings, applications and placements shall be filterable by term so that data of earlier terms can be looked … | Done | M08 K-03 application term filter; M09 K-05 placement term filter and role scope; M10 postings term filter/counts, K-02 tabs/pagination retain the term. Students remain restricted to Open terms. Evidence: `ApplicationDecisionApiTest`, `PlacementApiTest`, `TermManagementApiTest`, `terms.test.jsx`, `e2e/terms.spec.js`. |
@@ -211,7 +211,7 @@ Columns: Group and Priority from SRS §6 and §8. Incr. and Verif. (T test, D de
 | NFR-02 | Validation | 100% of validation cases rejected with a Vietnamese message; nothing saved | Not started | Server-side. |
 | NFR-03 | Persistence | 100% of persistence tests pass (logout/login, server restart) | Partial | M00: `backend/src/test/java/com/sims/common/PersistenceAcrossRestartTest.java` proves a record survives a full application restart. Re-checked as each module adds its records. |
 | NFR-04 | Integrity | Two simultaneous approvals for one student and term: exactly one succeeds | Done | M08: partial unique index + row locks; `ApplicationDecisionApiTest.twoConcurrentApprovalsForOneStudentAndTermLetExactlyOneSucceed` and `…concurrentApprovalsCannotOverrunTheSlots` (Testcontainers, real threads). |
-| NFR-05 | Upload limits | Exactly 10 MB accepted; 10 MB + 1 byte and other types rejected | Not started | BA-03 assumption. |
+| NFR-05 | Upload limits | Exactly 10 MB accepted; 10 MB + 1 byte and other types rejected | Done | BA-03 assumption. M11 API test and Chrome/Edge E2E through the real servlet: 10 MB accepted, 10 MB + 1 byte, PNG renamed `.pdf`, `.exe`, plain ZIP named `.docx` and empty files refused with nothing written to disk. |
 | NFR-06 | Response time | 95% of loads and calls ≤ 2 s on the demo machine | Not started | Team target. |
 | NFR-07 | Compatibility | All Must scenarios pass in Chrome and Edge at 1366×768 | Partial | M02: 9 auth scenarios pass in Chrome and Edge at 1366×768 (`frontend/e2e/auth.spec.js` (Chrome + Edge, 1366×768)). |
 | NFR-08 | Language | 100% of UI labels and messages in Vietnamese; no language switch | Partial | M02: `lang="vi"`, string catalogue `frontend/src/strings/vi.js`, Vietnamese server messages (`messages.properties`). Automated string scan is planned in M19. |
@@ -229,9 +229,9 @@ Each AC is satisfied only when all of its FRs are Done.
 | AC1 | FR-05, FR-06, FR-07, FR-67, FR-70 | Not started |
 | AC2 | FR-09, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-20, FR-70, FR-79 | Partial (I2 posting/term workflows Done through M10; FR-70 seed coverage grows with later increments) |
 | AC3 | FR-16, FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-23, FR-70 | Done (M07; `e2e/applications.spec.js`) |
-| AC4 | FR-24, FR-25, FR-26, FR-28, FR-30, FR-33, FR-65, FR-70, FR-75 | Partial (M08 decisions and M09 later assignment Done; FR-33 in M14, FR-65 completes in M17) |
-| AC5 | FR-27, FR-32, FR-70, FR-77, FR-78 | Partial (M08/M09 BR2/cancel and per-term data Done; cancellation requests FR-77 in M14) |
-| AC6 | FR-34, FR-35, FR-36, FR-37, FR-38, FR-39, FR-40, FR-41, FR-42, FR-43, FR-45, FR-46, FR-70, FR-74, FR-76 | Not started |
+| AC4 | FR-24, FR-25, FR-26, FR-28, FR-30, FR-33, FR-65, FR-70, FR-75 | Partial (M08 decisions, M09 later assignment, M14 change Lecturer Done; FR-65 completes in M17) |
+| AC5 | FR-27, FR-32, FR-70, FR-77, FR-78 | Done (M08/M09 BR2/cancel and per-term data; M14 cancellation requests) |
+| AC6 | FR-34, FR-35, FR-36, FR-37, FR-38, FR-39, FR-40, FR-41, FR-42, FR-43, FR-45, FR-46, FR-70, FR-74, FR-76 | Done for I3 (M11–M14; FR-46 final-report download joins in M15) |
 | AC7 | FR-46, FR-47, FR-48, FR-49, FR-70 | Not started |
 | AC8 | FR-50, FR-51, FR-52, FR-55, FR-56, FR-70 | Not started |
 | AC9 | FR-53, FR-54, FR-55, FR-56, FR-70 | Not started |
@@ -250,11 +250,11 @@ Several ACs include Should FRs (e.g. AC2 ← FR-14, FR-15, FR-79; AC4 ← FR-28,
 | BR2 | FR-27, FR-78 | Done (M08 uniqueness and M09 cancellation release; `ApplicationDecisionApiTest`, `PlacementApiTest`) |
 | BR3 | FR-03, FR-29 | Partial (I2 Coordinator-only decisions/assignment/cancel enforced; global FR-03 grows with later modules) |
 | BR4 | FR-09, FR-12, FR-13 | Done (M05/M10; `PostingApiTest`, `TermManagementApiTest`) |
-| BR5 | FR-38, FR-40 | Not started |
+| BR5 | FR-38, FR-40 | Done (M12, M13) |
 | BR6 | FR-47, FR-55, FR-58, FR-60, FR-62 | Not started |
 | BR7 | FR-61 | Not started |
-| BR8 | FR-75, FR-76 | Partial (M09 assignment and flag Done; progress/milestone submission gates in M12/M13) |
-| BR9 | FR-23, FR-32, FR-77 | Partial (M07 withdrawal and M09 cancellation Done; student cancellation requests in M14) |
+| BR8 | FR-75, FR-76 | Done (M09 assignment and flag; M12/M13 gates) |
+| BR9 | FR-23, FR-32, FR-77 | Done (M07 withdrawal, M09 cancellation, M14 student requests) |
 
 ## 7. Explicitly excluded (do not build without approval)
 
@@ -273,3 +273,4 @@ These come from inventory §4 and SRS §2.3: notification screen; CSV import scr
 | 2026-11-05 | M02 Authentication implemented: FR-01, FR-02 and X-01, X-02 Done; FR-03, FR-04, FR-66, FR-67, FR-70 and four NFRs Partial; four home screens Partial (landing header only). | Claude (M02) |
 | 2026-11-03 | Baseline created from SRS v0.3 and Inventory v0.3; nothing implemented. | Claude (Prompt 1 audit) |
 | 2026-11-03 | Added §2a increment schedule (DEC-06, DEC-07); FR notes updated for DEC-04 and DEC-07. Delivery is full stack (DEC-01), so the "Done (mock)" status is not used. | Claude (post-review) |
+| 2026-11-13 | I3 (M11–M14): documents and files, milestones and template, progress updates and comments, change Lecturer, cancellation requests and L-02 filters. Evidence per FR above; full suites: 141 backend, 139 frontend unit, Playwright on Chrome and Edge. | M11–M14 |

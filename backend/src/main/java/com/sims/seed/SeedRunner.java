@@ -17,6 +17,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.sims.application.ApplicationService;
+import com.sims.milestone.MilestoneService;
+import com.sims.progress.ProgressService;
+import com.sims.progress.ReportingWeeks;
+import org.springframework.jdbc.core.JdbcTemplate;
 import com.sims.placement.PlacementService;
 import com.sims.company.Company;
 import com.sims.company.CompanyRepository;
@@ -59,12 +63,18 @@ public class SeedRunner implements CommandLineRunner {
     private final PostingService postingService;
     private final ApplicationService applicationService;
     private final PlacementService placementService;
+    private final ProgressService progressService;
+    private final MilestoneService milestoneService;
+    private final JdbcTemplate jdbc;
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
     private final String seedPassword;
 
     public SeedRunner(Flyway flyway, TransactionTemplate tx, Clock clock, PasswordEncoder encoder,
             AppUserRepository users, CompanyRepository companies, TermRepository terms,
             MilestoneTemplateItemRepository template, EvaluationCriterionRepository criteria,
             StudentProfileRepository profiles, PostingService postingService, ApplicationService applicationService, PlacementService placementService,
+            ProgressService progressService, MilestoneService milestoneService, JdbcTemplate jdbc,
             @Value("${SIMS_SEED_PASSWORD:}") String seedPassword) {
         this.flyway = flyway;
         this.tx = tx;
@@ -79,6 +89,9 @@ public class SeedRunner implements CommandLineRunner {
         this.postingService = postingService;
         this.applicationService = applicationService;
         this.placementService = placementService;
+        this.progressService = progressService;
+        this.milestoneService = milestoneService;
+        this.jdbc = jdbc;
         this.seedPassword = seedPassword;
     }
 
@@ -120,6 +133,7 @@ public class SeedRunner implements CommandLineRunner {
 
         Map<String, Long> postingIds = loadPostings(anchor);
         loadApplications(postingIds);
+        simulateRunningPlacement(anchor, postingIds.get(SeedData.RUNNING_POSTING));
 
         SeedData.terms(anchor).stream().filter(t -> t.status() == com.sims.term.TermStatus.CLOSED)
                 .forEach(t -> terms.findAll().stream().filter(term -> term.getName().equals(t.name()))
@@ -175,6 +189,45 @@ public class SeedRunner implements CommandLineRunner {
                 case PENDING -> { }
             }
         }
+    }
+
+    /**
+     * M13 demo history (ARCHITECTURE.md §3.7 "In progress with a Lecturer, with weekly updates and comments").
+     * Applications can only be made before the deadline, so the posting is created and approved normally and then
+     * moved back in time as a whole (posting, placement and copied milestones together, so PA-15 and FR-35 still
+     * hold). The placement gets the In progress status that PA-15 gives on its start date (the scheduler is M17),
+     * the posting is closed, and the reports, comments and a completed milestone go through the real services.
+     */
+    private void simulateRunningPlacement(LocalDate anchor, Long postingId) {
+        int shift = SeedData.RUNNING_SHIFT_DAYS;
+        entityManager.flush();
+        jdbc.update("update posting set application_deadline = application_deadline - ?, start_date = start_date - ?, end_date = end_date - ? where id = ?",
+                shift, shift, shift, postingId);
+        Long placementId = jdbc.queryForObject("select id from placement where posting_id = ?", Long.class, postingId);
+        jdbc.update("update placement set start_date = start_date - ?, planned_end_date = planned_end_date - ?, status = 'IN_PROGRESS' where id = ?",
+                shift, shift, placementId);
+        jdbc.update("update milestone set due_date = due_date - ? where placement_id = ?", shift, placementId);
+        SimsUserDetails company = principal("dn.ly.ngochan@sims.example.edu");
+        entityManager.clear(); // the managed posting/placement/milestones still hold the pre-shift dates
+        postingService.close(company, postingId, jdbc.queryForObject("select version from posting where id = ?", Long.class, postingId));
+
+        SimsUserDetails student = principal(SeedData.RUNNING_STUDENT);
+        SimsUserDetails lecturer = principal(SeedData.RUNNING_LECTURER);
+        LocalDate start = anchor.minusDays(30);
+        LocalDate week1 = ReportingWeeks.mondayOf(start);
+        String[][] reports = {
+            {"Cài đặt môi trường, đọc tài liệu kiến trúc cơ sở dữ liệu và quy trình sao lưu.", "Chưa có quyền truy cập máy chủ thử nghiệm.", "Viết kịch bản kiểm tra dung lượng bảng."},
+            {"Viết truy vấn thống kê dung lượng bảng; đề xuất chỉ mục cho hai báo cáo chậm.", "Không có.", "Thử khôi phục từ bản sao lưu trên máy chủ thử nghiệm."},
+            {"Khôi phục thành công bản sao lưu ngày; ghi lại thời gian khôi phục.", "Bản sao lưu tuần quá lớn, khôi phục lâu.", "Tìm hiểu sao lưu tăng dần."},
+        };
+        for (int i = 0; i < reports.length; i++) {
+            var update = progressService.create(student, placementId, week1.plusWeeks(i), reports[i][0], reports[i][1], reports[i][2], java.util.List.of());
+            if (i < 2) progressService.comment(lecturer, update.id(), i == 0
+                    ? "Em liên hệ anh phụ trách hạ tầng để xin quyền truy cập sớm."
+                    : "Đề xuất chỉ mục hợp lý; em đo lại thời gian truy vấn trước và sau khi thêm.");
+        }
+        var first = milestoneService.list(student, placementId).items().get(0);
+        milestoneService.complete(student, first.id(), first.version(), "Kế hoạch đã được người hướng dẫn tại doanh nghiệp duyệt.", null, null);
     }
 
     private SimsUserDetails principal(String email) {

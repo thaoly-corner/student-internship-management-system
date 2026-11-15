@@ -4,6 +4,10 @@ import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { placementHandlers, seedPlacements } from './placementsFixture.js'
 import { termHandlers, seedTerms } from './termsFixture.js'
+import { documentHandlers, seedDocuments } from './documentsFixture.js'
+import { milestoneHandlers, seedMilestones, seedTemplate } from './milestonesFixture.js'
+import { progressHandlers, seedProgress } from './progressFixture.js'
+import { cancellationHandlers } from './cancellationsFixture.js'
 import { postingHandlers, seedPostings } from './postingsFixture.js'
 import { applicationHandlers, seedApplications } from './applicationsFixture.js'
 
@@ -27,6 +31,9 @@ export const state = {
   applications: seedApplications(), lecturers: LECTURERS, supervised: [1], lastDecision: null,
   placements: seedPlacements(), placementHistory: {},
   terms: seedTerms(),
+  documents: seedDocuments(), uploads: 0, serverRefusesType: false,
+  milestones: seedMilestones(), template: seedTemplate(), completions: 0,
+  progress: seedProgress(), cancellations: [],
 }
 
 const problem = (status, code, title, detail, fieldErrors) =>
@@ -83,6 +90,10 @@ handlers.push(
 
 handlers.push(...applicationHandlers(state), ...postingHandlers(state))
 
+handlers.push(...cancellationHandlers(state))
 handlers.push(...placementHandlers(state))
 handlers.push(...termHandlers(state))
+handlers.push(...documentHandlers(state))
+handlers.push(...milestoneHandlers(state))
+handlers.push(...progressHandlers(state))
 export const server = setupServer(...handlers)

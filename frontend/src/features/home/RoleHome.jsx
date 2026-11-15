@@ -1,3 +1,4 @@
+import { openCancellationCount } from '../../api/cancellations.js'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { listPostings, postingCounts } from '../../api/postings.js'
@@ -14,6 +15,8 @@ import { POSTING_STATUS } from '../postings/postingLabels.js'
 import { APPLICATION_STATUS } from '../applications/applicationLabels.js'
 import { StatusPill } from '../../components/StatusPill.jsx'
 import { PlacementHomePanel } from '../placements/PlacementHomePanel.jsx'
+import { NextMilestonePanel } from '../milestones/MyInternshipPage.jsx'
+import { AwaitingCommentPanel } from '../progress/ProgressPages.jsx'
 import styles from './home.module.css'
 
 /**
@@ -54,6 +57,7 @@ function BasicHome({ user, shortcuts }) {
     <div className={styles.page}>
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`} />
       <PlacementHomePanel role={user.role} />
+      {user.role === 'LECTURER' && <AwaitingCommentPanel />}
       <Shortcuts items={shortcuts} />
     </div>
   )
@@ -61,7 +65,7 @@ function BasicHome({ user, shortcuts }) {
 
 /**
  * S-01: the Student's applications in Open terms (FR-22, DEC-07 panel "Đơn ứng tuyển"), up to 5 rows with status
- * and decision date. The placement-status panel joins with M09, the next-milestone panel with M12 (DEC-06).
+ * and decision date. The placement-status panel joined with M09, the next-milestone panel with M12 (DEC-06).
  */
 function StudentHome({ user }) {
   const apps = useQuery({ queryKey: ['applications', 'own', 'home'], queryFn: () => listApplications({ size: 5 }) })
@@ -70,6 +74,7 @@ function StudentHome({ user }) {
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`}
         actions={<ButtonLink variant="primary" to="/sv/tin">Tìm tin thực tập</ButtonLink>} />
       <PlacementHomePanel role="STUDENT" />
+      <NextMilestonePanel />
       <section className={styles.panel} aria-labelledby="don-ung-tuyen">
         <div className={styles.panelHead}>
           <h2 id="don-ung-tuyen" className={styles.panelTitle}>Đơn ứng tuyển</h2>
@@ -156,6 +161,7 @@ function CompanyHome({ user }) {
 function CoordinatorHome() {
   const counts = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts })
   const appCounts = useQuery({ queryKey: ['applications', 'counts', ''], queryFn: () => applicationCounts() })
+  const requests = useQuery({ queryKey: ['cancellations', 'open-count'], queryFn: openCancellationCount })
   const queue = useQuery({ queryKey: ['postings', 'list', 'PENDING', 'home'], queryFn: () => listPostings({ status: 'PENDING', size: 5 }) })
   const terms = useQuery({ queryKey: ['terms', 'all'], queryFn: () => listTerms() })
   const openTerms = terms.data?.filter((t) => t.status === 'OPEN').map((t) => t.name).join(', ')
@@ -164,12 +170,13 @@ function CoordinatorHome() {
     <div className={styles.page}>
       <PageHeader title={vi.nav.overview} subline={openTerms ? `Kỳ đang mở: ${openTerms}` : undefined} />
       <PlacementHomePanel role="COORDINATOR" />
-      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending}
-        error={counts.isError || appCounts.isError ? 'Không tải được số lượng.' : undefined}
-        onRetry={() => { counts.refetch(); appCounts.refetch() }}
+      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending || requests.isPending}
+        error={counts.isError || appCounts.isError || requests.isError ? 'Không tải được số lượng.' : undefined}
+        onRetry={() => { counts.refetch(); appCounts.refetch(); requests.refetch() }}
         cells={[
           { label: 'Tin chờ duyệt', value: counts.data?.PENDING, to: '/dpv/tin', noun: 'tin chờ duyệt' },
           { label: 'Đơn chờ xét duyệt', value: appCounts.data?.PENDING, to: '/dpv/don', noun: 'đơn chờ xét duyệt' },
+          { label: 'Yêu cầu hủy đang mở', value: requests.data?.open, to: '/dpv/thuc-tap?nhom=yeu-cau-huy', noun: 'yêu cầu hủy đang mở' },
         ]} />
       <section className={styles.panel} aria-labelledby="tin-cho-duyet">
         <div className={styles.panelHead}>

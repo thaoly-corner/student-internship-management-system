@@ -1,0 +1,12 @@
+.page { display: flex; flex-direction: column; gap: var(--space-xl); min-width: 0; }
+.section { display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-xl); border: 1px solid var(--edge); border-radius: var(--radius-panel); min-width: 0; }
+.sectionTitle { font: 600 var(--fs-section) / var(--lh-section) var(--font); }
+.form { display: flex; flex-direction: column; gap: var(--space-lg); max-width: 640px; padding-bottom: var(--space-lg); border-bottom: 1px solid var(--rule); }
+.formTitle { font: 500 var(--fs-body) / var(--lh-body) var(--font); color: var(--ink-muted); }
+.formActions { display: flex; gap: var(--space-md); align-items: center; }
+.titleCell { font-weight: 500; overflow-wrap: anywhere; }
+.fileCell { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
+.fileName { overflow-wrap: anywhere; }
+.sub { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-muted); }
+.rowActions { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-md); flex-wrap: wrap; }
+.download { font-weight: 500; }

@@ -121,6 +121,16 @@ public class Placement {
         lecturerId = java.util.Objects.requireNonNull(id);
     }
 
+    /** FR-33 (Should, M14): replaces an assigned Lecturer; the previous one loses access (FR-31, PA-20). */
+    public Long changeLecturer(Long id) {
+        requireMutable();
+        if (lecturerId == null) throw new IllegalStateException("NO_LECTURER_TO_CHANGE");
+        if (lecturerId.equals(id)) throw new IllegalArgumentException("SAME_LECTURER");
+        Long previous = lecturerId;
+        lecturerId = java.util.Objects.requireNonNull(id);
+        return previous;
+    }
+
     /** FR-32: cancellation keeps the application and copied milestones as historical records. */
     public void cancel(Long actor, String reason, Instant now) {
         requireMutable();
@@ -132,8 +142,12 @@ public class Placement {
     }
 
     private void requireMutable() {
-        if (status != PlacementStatus.APPROVED && status != PlacementStatus.IN_PROGRESS)
-            throw new IllegalStateException("PLACEMENT_READ_ONLY");
+        if (!isActive()) throw new IllegalStateException("PLACEMENT_READ_ONLY");
+    }
+
+    /** Approved or In progress: neither Completed nor Cancelled, so the Student's work on it can still change. */
+    public boolean isActive() {
+        return status == PlacementStatus.APPROVED || status == PlacementStatus.IN_PROGRESS;
     }
 
     public Long getApprovedBy() { return approvedBy; }
