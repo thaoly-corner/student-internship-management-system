@@ -98,6 +98,20 @@ npm run dev                                                 # http://localhost:5
 - **Demo I3 (M11):** đăng nhập `sv.2212346@sims.example.edu`, mở *Tài liệu và báo cáo* để tải lên, tải xuống và xóa tài liệu liên quan. Tệp được lưu dưới `SIMS_STORAGE_ROOT` (mặc định `backend/data/files`, đã bỏ qua trong Git); seed không tạo tệp.
 - **Demo I2:** `sv.2212346@sims.example.edu` có thực tập chờ phân công giảng viên; `sv.2212357@sims.example.edu` có thực tập đã hủy kèm lý do/lịch sử. Seed cũng có trường hợp BR2, tin đủ chỗ, đơn đã rút, tin hết hạn và kỳ/tin cũ đã đóng. Mọi tài khoản mẫu dùng `SIMS_SEED_PASSWORD`.
 
+## Lệnh Makefile (Bash/WSL)
+
+Từ thư mục gốc, chạy `make` để xem danh sách lệnh. Sau khi cấu hình `.env`:
+
+```bash
+make db-up        # khởi động PostgreSQL
+make install      # cài dependency frontend; npm ci tạo lại node_modules
+make dev          # chạy backend và frontend; Ctrl+C để dừng
+```
+
+Cũng có thể chạy riêng `make backend` và `make frontend` trong hai terminal. Dùng `make test`, `make lint`, `make build` và `make e2e` để kiểm thử. `make e2e` cần ứng dụng đang chạy và dữ liệu mẫu như hướng dẫn bên dưới. `make db-down` dừng container và giữ dữ liệu.
+
+`make seed` đặt lại toàn bộ schema của database được cấu hình trong `DB_URL`; chỉ dùng cho database demo có thể xóa.
+
 ## Kiểm thử và Xác minh
 
 ```bash

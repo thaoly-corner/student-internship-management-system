@@ -17,7 +17,7 @@ import styles from './DataTable.module.css'
  */
 export function DataTable({
   caption, columns, rows = [], rowKey, loading = false, error, onRetry, emptyMessage, emptyAction,
-  filtered = false, onClearFilters, sort, onSort, skeletonRows = 5,
+  filtered = false, onClearFilters, sort, onSort, skeletonRows = 5, emptyAlign = 'start',
 }) {
   const sortState = (column) => {
     if (!column.sortable || sort?.key !== column.key) return column.sortable ? 'none' : undefined
@@ -66,7 +66,7 @@ export function DataTable({
           {!loading && !error && rows.length === 0 && (
             <tr>
               <td colSpan={columns.length} className={styles.message}>
-                <div className={styles.empty}>
+                <div className={`${styles.empty} ${emptyAlign === 'center' ? styles.emptyCenter : ''}`}>
                   {filtered ? (
                     <>
                       <span>Không có kết quả phù hợp với bộ lọc.</span>

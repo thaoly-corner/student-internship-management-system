@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderApp } from '../../test/renderApp.jsx'
 import { ACCOUNTS, state } from '../../test/server.js'
@@ -40,14 +40,13 @@ describe('M11 · S-08 Tài liệu liên quan (FR-45, PA-30)', () => {
   it('lists documents with an authorized download link, reachable from the sidebar', async () => {
     const user = userEvent.setup()
     renderApp('/sv')
-    await user.click(await screen.findByRole('link', { name: 'Tài liệu và báo cáo' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tài liệu và báo cáo cuối kỳ' })).toBeInTheDocument()
+    await user.click(await screen.findByRole('link', { name: 'Báo cáo cuối kỳ' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Báo cáo cuối kỳ và tài liệu liên quan' })).toBeInTheDocument()
     const row = (await screen.findByText('Hợp đồng thực tập')).closest('tr')
     expect(within(row).getByText('hop-dong-thuc-tap.pdf')).toBeInTheDocument()
     expect(within(row).getByText('471 KB')).toBeInTheDocument()
     expect(within(row).getByRole('link', { name: 'Tải xuống Hợp đồng thực tập' })).toHaveAttribute('href', '/api/v1/files/9001')
-    // I4 final report is not rendered before its increment (PAGE-LAYOUTS: no placeholder).
-    expect(screen.queryByRole('heading', { name: 'Báo cáo cuối kỳ' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Báo cáo cuối kỳ' })).toBeInTheDocument()
   })
 
   it('validates title and file before sending, then uploads and shows the new row', async () => {
@@ -64,7 +63,7 @@ describe('M11 · S-08 Tài liệu liên quan (FR-45, PA-30)', () => {
     await user.upload(input, sized('lon.pdf', 13002342))
     expect(await screen.findAllByText('Tệp vượt quá 10 MB (hiện 12,4 MB).')).not.toHaveLength(0)
     expect(screen.getByRole('button', { name: /Tệp đính kèm/ })).toHaveAttribute('aria-describedby', 'tai-lieu-tep-constraint tai-lieu-tep-error')
-    expect(screen.getByText('PDF hoặc DOCX, tối đa 10 MB')).toHaveAttribute('id', 'tai-lieu-tep-constraint')
+    expect(document.getElementById('tai-lieu-tep-constraint')).toHaveTextContent('PDF hoặc DOCX, tối đa 10 MB')
 
     await user.upload(input, sized('Báo cáo tuần 1.pdf', 2048))
     expect(screen.queryByText(/Tệp vượt quá 10 MB/)).not.toBeInTheDocument()
@@ -77,6 +76,19 @@ describe('M11 · S-08 Tài liệu liên quan (FR-45, PA-30)', () => {
     expect(within(row).getByText('Báo cáo tuần 1')).toBeInTheDocument()
     expect(screen.getByLabelText(/Tiêu đề/)).toHaveValue('')
     expect(screen.queryByRole('list', { name: 'Tệp đã chọn' })).not.toBeInTheDocument()
+  })
+
+  it('accepts a dropped document and lets the student replace or remove it', async () => {
+    const user = userEvent.setup()
+    renderApp('/sv/tai-lieu')
+    const zone = await screen.findByRole('group', { name: 'Khu vực chọn hoặc kéo thả tệp tài liệu' })
+    fireEvent.drop(zone, { dataTransfer: { files: [sized('hop-dong.pdf', 100)] } })
+    expect(within(zone).getByText('hop-dong.pdf')).toBeInTheDocument()
+    expect(within(zone).getByText('Tệp đã chọn')).toBeInTheDocument()
+    await user.upload(document.querySelector('[data-file-input="tai-lieu-tep-thay"]'), sized('thay-moi.pdf', 100))
+    expect(within(zone).getByText('thay-moi.pdf')).toBeInTheDocument()
+    await user.click(within(zone).getByRole('button', { name: 'Bỏ chọn' }))
+    expect(within(zone).getByText('Kéo và thả tệp vào đây')).toBeInTheDocument()
   })
 
   it('maps a server file refusal onto the file field', async () => {
@@ -134,7 +146,7 @@ describe('M11 · S-08 Tài liệu liên quan (FR-45, PA-30)', () => {
   it('is not reachable by other roles', async () => {
     state.session = ACCOUNTS['dpv.test@sims.example.edu']
     renderApp('/sv/tai-lieu')
-    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Tài liệu và báo cáo cuối kỳ' })).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Báo cáo cuối kỳ' })).not.toBeInTheDocument())
     expect(await screen.findByRole('heading', { level: 1 })).not.toHaveTextContent('Tài liệu')
   })
 })

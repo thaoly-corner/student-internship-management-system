@@ -31,7 +31,7 @@ export const state = {
   applications: seedApplications(), lecturers: LECTURERS, supervised: [1], lastDecision: null,
   placements: seedPlacements(), placementHistory: {},
   terms: seedTerms(),
-  documents: seedDocuments(), uploads: 0, serverRefusesType: false,
+  documents: seedDocuments(), finalReports: [], uploads: 0, serverRefusesType: false,
   milestones: seedMilestones(), template: seedTemplate(), completions: 0,
   progress: seedProgress(), cancellations: [],
 }

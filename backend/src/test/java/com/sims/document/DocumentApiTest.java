@@ -290,4 +290,77 @@ class DocumentApiTest {
                 values (?, 'x.pdf', 'application/pdf', 10485761, 'k', repeat('a', 64), ?, now())""", placement.getId(), student.id()))
                 .hasMessageContaining("ck_stored_file_size");
     }
+    private ResultActions submitFinal(SimsUserDetails who, String name, byte[] bytes) throws Exception {
+        var request = multipart("/api/v1/placements/{id}/final-reports", placement.getId());
+        if (bytes != null) request.file(new MockMultipartFile("file", name, "application/octet-stream", bytes));
+        return mvc.perform(request.with(user(who)).with(csrf()));
+    }
+
+    @Test
+    void finalReportVersionsArePreservedAndOnlyCurrentIsDownloadableWithinScope() throws Exception {
+        String first = submitFinal(student, "v1.pdf", pdf(64)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.version").value(1)).andReturn().getResponse().getContentAsString();
+        String second = submitFinal(student, "v2.pdf", pdf(128)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.version").value(2)).andReturn().getResponse().getContentAsString();
+        long v1 = json.readTree(first).path("file").path("id").asLong();
+        long v2 = json.readTree(second).path("file").path("id").asLong();
+        for (SimsUserDetails who : new SimsUserDetails[] {student, lecturer, coordinator}) {
+            mvc.perform(get("/api/v1/files/{id}", v2).with(user(who))).andExpect(status().isOk()).andExpect(content().bytes(pdf(128)));
+            mvc.perform(get("/api/v1/files/{id}", v1).with(user(who))).andExpect(status().isNotFound());
+        }
+        for (SimsUserDetails who : new SimsUserDetails[] {otherStudent, otherLecturer}) {
+            mvc.perform(get("/api/v1/files/{id}", v2).with(user(who))).andExpect(status().isNotFound());
+            mvc.perform(get("/api/v1/placements/{id}/final-reports", placement.getId()).with(user(who))).andExpect(status().isNotFound());
+        }
+        mvc.perform(get("/api/v1/files/{id}", v2).with(user(companyUser))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/placements/{id}/final-reports", placement.getId()).with(user(student)))
+                .andExpect(jsonPath("$.items.length()").value(2)).andExpect(jsonPath("$.items[0].version").value(2));
+        assertThat(filesOnDisk()).isEqualTo(2);
+        assertThat(jdbc.queryForList("select action from audit_log where entity_type = 'placement' and entity_id = ? order by id", String.class, placement.getId()))
+                .containsSubsequence("FINAL_REPORT_SUBMITTED", "FINAL_REPORT_RESUBMITTED");
+    }
+
+    @Test
+    void finalReportRejectsInvalidFilesWrongRolesAndTerminalPlacements() throws Exception {
+        submitFinal(otherStudent, "x.pdf", pdf(64)).andExpect(status().isNotFound());
+        submitFinal(lecturer, "x.pdf", pdf(64)).andExpect(status().isForbidden());
+        submitFinal(student, "x.exe", pdf(64)).andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_TYPE"));
+        submitFinal(student, "x.pdf", pdf(TEN_MB + 1)).andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.fieldErrors[0].code").value("FILE_TOO_LARGE"));
+        jdbc.update("update placement set status = 'COMPLETED', completed_at = now() where id = ?", placement.getId());
+        submitFinal(student, "x.pdf", pdf(64)).andExpect(status().isConflict());
+        jdbc.update("update placement set status = 'CANCELLED', completed_at = null, cancelled_at = now(), cancelled_by = ?, cancellation_reason = 'test' where id = ?", coordinator.id(), placement.getId());
+        submitFinal(student, "x.pdf", pdf(64)).andExpect(status().isConflict());
+        assertThat(filesOnDisk()).isZero();
+    }
+
+    @Autowired com.sims.finalreport.FinalReportService finalReportService;
+    @Autowired org.springframework.transaction.support.TransactionTemplate transactionTemplate;
+
+    @Test
+    void finalReportRollbackRemovesFileAndDatabaseRows() throws Exception {
+        transactionTemplate.executeWithoutResult(tx -> {
+            finalReportService.submit(student, placement.getId(), "rollback.pdf", pdf(64));
+            tx.setRollbackOnly();
+        });
+        assertThat(filesOnDisk()).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from final_report", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from stored_file", Long.class)).isZero();
+    }
+
+    @Test
+    void concurrentFinalReportsHaveDistinctVersions() throws Exception {
+        var executor = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            var tasks = java.util.stream.IntStream.range(0, 2).mapToObj(i -> executor.submit(() -> {
+                start.await();
+                return finalReportService.submit(student, placement.getId(), "parallel.pdf", pdf(64)).version();
+            })).toList();
+            start.countDown();
+            assertThat(tasks.get(0).get()).isNotEqualTo(tasks.get(1).get());
+            assertThat(jdbc.queryForList("select version from final_report order by version", Integer.class)).containsExactly(1, 2);
+            assertThat(filesOnDisk()).isEqualTo(2);
+        } finally { executor.shutdownNow(); }
+    }
+
 }

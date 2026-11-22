@@ -1,3 +1,4 @@
+import { FinalReport } from '../documents/FinalReport.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -252,7 +253,8 @@ function DocumentsRail({ placementId }) {
   const docs = useQuery({ queryKey: ['documents', placementId], queryFn: () => listDocuments(placementId) })
   return (
     <section className={styles.panel} aria-labelledby="tai-lieu-rail">
-      <h2 id="tai-lieu-rail" className={styles.panelTitle}>Tài liệu và báo cáo cuối kỳ</h2>
+      <h2 id="tai-lieu-rail" className={styles.panelTitle}>Tài liệu liên quan</h2>
+      <FinalReport placementId={placementId} />
       {docs.isPending && <Skeleton width="70%" />}
       {docs.isError && <BlockError message="Không tải được tài liệu." onRetry={() => docs.refetch()} />}
       {docs.data && (docs.data.items.length === 0 ? <p className={styles.meta}>Chưa có tài liệu.</p> : (
@@ -353,7 +355,7 @@ export function LecturerProgressPage() {
       <Breadcrumb items={[{ to: '/gv/sinh-vien', label: 'Sinh viên hướng dẫn' }]} current="Báo cáo tiến độ" />
       <PageHeader title={`Báo cáo tiến độ · ${p.student.fullName}`}
         subline={<span><span className="num">{p.student.studentCode ?? '—'} · {p.code}</span> · {p.company.name}</span>} />
-      <ProgressTab placementId={p.id} />
+      <FinalReport placementId={p.id} /><ProgressTab placementId={p.id} />
     </div>
   )
 }

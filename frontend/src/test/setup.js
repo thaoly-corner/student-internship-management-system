@@ -30,6 +30,7 @@ afterEach(() => {
   state.placementHistory = {}
   state.terms = seedTerms()
   state.documents = seedDocuments()
+  state.finalReports = []
   state.uploads = 0
   state.serverRefusesType = false
   state.milestones = seedMilestones()

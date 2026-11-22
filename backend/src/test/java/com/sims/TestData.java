@@ -17,6 +17,7 @@ public final class TestData {
         jdbc.update("delete from progress_update_file");
         jdbc.update("delete from progress_update");
         jdbc.update("delete from document");
+        jdbc.update("delete from final_report");
         jdbc.update("delete from milestone");
         jdbc.update("delete from stored_file");
         jdbc.update("delete from placement");

@@ -8,6 +8,7 @@ import { BlockError, Skeleton } from '../../components/States.jsx'
 import { formatDateTime, formatFileSize, weekLabel } from '../../lib/format.js'
 import { MilestoneList } from '../milestones/MilestoneList.jsx'
 import styles from './placements.module.css'
+import { FinalReport } from '../documents/FinalReport.jsx'
 
 /** K-06 "Tiến độ" (FR-42): the Coordinator reads every weekly update of the placement and opens it in X-05. */
 export function ProgressTab({ placementId }) {
@@ -29,7 +30,7 @@ export function MilestonesTab({ placementId }) {
   return <MilestoneList listing={query.data} onChanged={() => query.refetch()} onStale={() => query.refetch()} />
 }
 
-/** K-06 "Tài liệu và báo cáo" (FR-46): related documents with authorized downloads; the final report joins in I4. */
+/** K-06 "Tài liệu và báo cáo" (FR-46): related documents and the current final report with authorized downloads. */
 export function DocumentsTab({ placementId }) {
   const query = useQuery({ queryKey: ['documents', Number(placementId)], queryFn: () => listDocuments(placementId) })
   const columns = [
@@ -38,6 +39,6 @@ export function DocumentsTab({ placementId }) {
     { key: 'uploaded', header: 'Ngày tải lên', numeric: true, render: (d) => formatDateTime(d.uploadedAt) },
     { key: 'download', header: 'Thao tác', align: 'end', render: (d) => <a href={fileUrl(d.file.id)} download aria-label={`Tải xuống ${d.title}`}>Tải xuống</a> },
   ]
-  return <DataTable caption="Tài liệu liên quan" columns={columns} rows={query.data?.items} rowKey={(d) => d.id} loading={query.isPending}
-    error={query.isError ? 'Không tải được tài liệu.' : undefined} onRetry={() => query.refetch()} emptyMessage="Chưa có tài liệu nào." />
+  return <><FinalReport placementId={placementId} /><DataTable caption="Tài liệu liên quan" columns={columns} rows={query.data?.items} rowKey={(d) => d.id} loading={query.isPending}
+    error={query.isError ? 'Không tải được tài liệu.' : undefined} onRetry={() => query.refetch()} emptyMessage="Chưa có tài liệu nào." /></>
 }
