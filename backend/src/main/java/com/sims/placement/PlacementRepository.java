@@ -61,6 +61,9 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
     @Query("select p from Placement p where p.id = :id")
     Optional<Placement> lockById(@Param("id") Long id);
 
+    @Query("select p.id from Placement p where p.status in (com.sims.placement.PlacementStatus.APPROVED, com.sims.placement.PlacementStatus.IN_PROGRESS)")
+    List<Long> activeIds();
+
     /** BR2 / FR-27: the student's valid (not Cancelled) placement in a term, if any. */
     @Query("""
             select p from Placement p

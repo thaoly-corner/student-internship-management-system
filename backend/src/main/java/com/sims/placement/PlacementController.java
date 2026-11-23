@@ -17,7 +17,8 @@ import com.sims.placement.PlacementQueryService.View;
 public class PlacementController {
     private final PlacementQueryService query;
     private final PlacementService service;
-    public PlacementController(PlacementQueryService query, PlacementService service) { this.query = query; this.service = service; }
+    private final CompletionService completion;
+    public PlacementController(PlacementQueryService query, PlacementService service, CompletionService completion) { this.query = query; this.service = service; this.completion = completion; }
 
     @GetMapping
     PageResponse list(@AuthenticationPrincipal SimsUserDetails user, @RequestParam(required = false) Long termId,
@@ -54,6 +55,20 @@ public class PlacementController {
         service.cancel(user, id, body.reason(), body.version());
         return query.detail(user, id);
     }
+    @GetMapping("/{id}/completion")
+    CompletionService.Summary completion(@AuthenticationPrincipal SimsUserDetails user, @PathVariable Long id) { return completion.summary(user, id); }
+    @PutMapping("/{id}/planned-end-date")
+    CompletionService.Summary endDate(@AuthenticationPrincipal SimsUserDetails user, @PathVariable Long id, @Valid @RequestBody EndDateRequest body) {
+        return completion.changeEndDate(user, id, body.plannedEndDate(), body.reason(), body.version());
+    }
+    @PutMapping("/{id}/period-override")
+    CompletionService.Summary override(@AuthenticationPrincipal SimsUserDetails user, @PathVariable Long id, @Valid @RequestBody OverrideRequest body) {
+        return completion.changeOverride(user, id, body.periodOverride(), body.reason(), body.version());
+    }
+    record EndDateRequest(@NotNull(message="REQUIRED") java.time.LocalDate plannedEndDate,
+            @NotBlank(message="REQUIRED") @Size(max=2000, message="TOO_LONG") String reason, @NotNull(message="REQUIRED") Long version) { }
+    record OverrideRequest(@NotNull(message="REQUIRED") PeriodOverride periodOverride,
+            @NotBlank(message="REQUIRED") @Size(max=2000, message="TOO_LONG") String reason, @NotNull(message="REQUIRED") Long version) { }
     record PageResponse(List<View> items, int page, int size, long total) { }
     record AssignRequest(@NotNull(message="REQUIRED") Long lecturerId, @NotNull(message="REQUIRED") Long version) { }
     record CancelRequest(@NotBlank(message="REQUIRED") @Size(max=2000, message="TOO_LONG") String reason,

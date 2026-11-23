@@ -25,3 +25,12 @@ export async function cancelPlacement(id, reason, version) {
   await ensureCsrf()
   return request(`/placements/${id}/cancel`, { method: 'POST', body: { reason, version } })
 }
+export const getCompletion = (id) => request(`/placements/${id}/completion`)
+export async function changePlannedEndDate(id, plannedEndDate, reason, version) {
+  await ensureCsrf()
+  return request(`/placements/${id}/planned-end-date`, { method: 'PUT', body: { plannedEndDate, reason, version } })
+}
+export async function changePeriodOverride(id, periodOverride, reason, version) {
+  await ensureCsrf()
+  return request(`/placements/${id}/period-override`, { method: 'PUT', body: { periodOverride, reason, version } })
+}

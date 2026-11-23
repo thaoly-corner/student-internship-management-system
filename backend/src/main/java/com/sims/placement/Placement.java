@@ -60,6 +60,12 @@ public class Placement {
     @Column(name = "period_override", nullable = false, length = 10)
     private PeriodOverride periodOverride;
 
+    @Column(name = "period_override_reason")
+    private String periodOverrideReason;
+
+    @Column(name = "completed_at")
+    private Instant completedAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 12)
     private PlacementStatus status;
@@ -140,6 +146,11 @@ public class Placement {
         cancelledBy = actor;
         cancellationReason = reason.strip();
     }
+
+    void start() { if (status == PlacementStatus.APPROVED) status = PlacementStatus.IN_PROGRESS; }
+    void complete(Instant now) { if (status == PlacementStatus.IN_PROGRESS) { status = PlacementStatus.COMPLETED; completedAt = now; } }
+    void changeEndDate(LocalDate date) { requireMutable(); plannedEndDate = date; }
+    void changeOverride(PeriodOverride value, String reason) { requireMutable(); periodOverride = value; periodOverrideReason = reason; }
 
     private void requireMutable() {
         if (!isActive()) throw new IllegalStateException("PLACEMENT_READ_ONLY");

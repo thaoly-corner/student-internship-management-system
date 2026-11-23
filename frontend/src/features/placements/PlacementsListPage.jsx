@@ -1,3 +1,4 @@
+import { CompletionFlag } from './CompletionSummary.jsx'
 import { awaitingComment } from '../../api/progress.js'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -62,7 +63,7 @@ export function PlacementsListPage() {
     { key: 'lecturer', header: 'Giảng viên hướng dẫn', render: (p) => p.lecturer?.name ?? (p.status === 'CANCELLED' ? '—' : <FlagChip tone="waiting">Cần phân công giảng viên</FlagChip>) },
     { key: 'date', header: coordinator ? 'Ngày kết thúc dự kiến' : 'Thời gian', numeric: true,
       render: (p) => coordinator ? formatDate(p.plannedEndDate) : formatDateRange(p.startDate, p.plannedEndDate) },
-    { key: 'status', header: 'Trạng thái', render: (p) => <span className={styles.status}><StatusPill tone={PLACEMENT_STATUS[p.status].tone}>{PLACEMENT_STATUS[p.status].label}</StatusPill>{p.overdueMilestones && <FlagChip tone="negative">Quá hạn</FlagChip>}</span> },
+    { key: 'status', header: 'Trạng thái', render: (p) => <span className={styles.status}><StatusPill tone={PLACEMENT_STATUS[p.status].tone}>{PLACEMENT_STATUS[p.status].label}</StatusPill>{p.overdueMilestones && <FlagChip tone="negative">Quá hạn</FlagChip>}{coordinator && <CompletionFlag placement={p} />}</span> },
     ...(lecturer ? [
       { key: 'awaiting', header: 'Báo cáo chờ nhận xét', numeric: true, render: (p) => {
         const waiting = awaiting.data?.filter((a) => a.placementId === p.id) ?? []

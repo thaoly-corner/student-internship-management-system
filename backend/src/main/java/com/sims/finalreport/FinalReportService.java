@@ -13,6 +13,7 @@ import com.sims.files.FileService;
 import com.sims.files.StoredFile;
 import com.sims.files.StoredFileRepository;
 import com.sims.placement.Placement;
+import com.sims.placement.CompletionService;
 import com.sims.placement.PlacementQueryService;
 import com.sims.placement.PlacementRepository;
 import com.sims.security.SimsUserDetails;
@@ -27,10 +28,11 @@ public class FinalReportService {
     private final PlacementRepository placements;
     private final AuditService audit;
     private final Clock clock;
+    private final CompletionService completion;
     public FinalReportService(FinalReportRepository reports, StoredFileRepository storedFiles, FileService files,
-            PlacementQueryService scope, PlacementRepository placements, AuditService audit, Clock clock) {
+            PlacementQueryService scope, PlacementRepository placements, AuditService audit, Clock clock, CompletionService completion) {
         this.reports = reports; this.storedFiles = storedFiles; this.files = files; this.scope = scope;
-        this.placements = placements; this.audit = audit; this.clock = clock;
+        this.placements = placements; this.audit = audit; this.clock = clock; this.completion = completion;
     }
     @Transactional(readOnly = true)
     public Listing list(SimsUserDetails user, Long placementId) {
@@ -43,14 +45,15 @@ public class FinalReportService {
     @Transactional
     public View submit(SimsUserDetails user, Long placementId, String name, byte[] bytes) {
         if (user == null || user.role() != Role.STUDENT) throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN");
-        scope.requireVisible(user, placementId);
         Placement p = placements.lockById(placementId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
+        scope.requireVisible(user, placementId);
         if (!p.isActive()) throw new ApiException(HttpStatus.CONFLICT, "FINAL_REPORT_READ_ONLY");
         int version = reports.findFirstByPlacementIdOrderByVersionDesc(placementId).map(r -> r.getVersion() + 1).orElse(1);
         StoredFile file = files.store("file", placementId, name, bytes, user.id());
         FinalReport report = reports.saveAndFlush(new FinalReport(placementId, file.getId(), version, clock.instant(), user.id()));
         audit.record(user.id(), version == 1 ? "FINAL_REPORT_SUBMITTED" : "FINAL_REPORT_RESUBMITTED", "placement",
                 placementId, null, null, Map.of("reportId", report.getId(), "version", version, "fileName", file.getOriginalName()));
+        completion.processLocked(p);
         return view(report, file);
     }
     private static void requireReader(SimsUserDetails user) {

@@ -21,6 +21,8 @@ import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -495,6 +497,203 @@ class DocumentApiTest {
                 .hasMessageContaining("ux_evaluation_score_criterion");
         assertThatThrownBy(() -> jdbc.update("update evaluation set reopened_at=now(), reopened_by=?, reopen_reason=null where id=?", coordinator.id(), id))
                 .hasMessageContaining("ck_evaluation_reopen");
+    }
+
+    @Autowired com.sims.placement.CompletionService completion;
+
+    @Test
+    void completionRequiresAllSubmissionsAndRejectsOutOfScope() throws Exception {
+        ensureCriteria();
+        jdbc.update("update placement set start_date = current_date - 3, planned_end_date = current_date - 1, status='IN_PROGRESS' where id=?", placement.getId());
+        mvc.perform(get("/api/v1/placements/{id}/completion", placement.getId()).with(user(otherStudent))).andExpect(status().isNotFound());
+        submitFinal(student, "completion.pdf", pdf(64)).andExpect(status().isCreated());
+        writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), true), true).andExpect(status().isOk());
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), false), false).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/placements/{id}/completion", placement.getId()).with(user(coordinator)))
+            .andExpect(jsonPath("$.periodEnded").value(true)).andExpect(jsonPath("$.finalReport").value(true))
+            .andExpect(jsonPath("$.companyEvaluation").value(true)).andExpect(jsonPath("$.lecturerEvaluation").value(false))
+            .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk());
+        completion.process(placement.getId()); completion.process(placement.getId());
+        assertThat(jdbc.queryForObject("select status from placement where id=?", String.class, placement.getId())).isEqualTo("COMPLETED");
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_COMPLETED'", Long.class, placement.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void concurrentReopenAndCompletionNeverLeaveCompletedWithDraft() throws Exception {
+        ensureCriteria();
+        jdbc.update("update placement set start_date=current_date - 3, planned_end_date=current_date - 1, status='IN_PROGRESS', period_override='NOT_ENDED' where id=?", placement.getId());
+        submitFinal(student, "completion.pdf", pdf(64)).andExpect(status().isCreated());
+        writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), true), true).andExpect(status().isOk());
+        var submitted = responseJson(writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk()));
+        long version = jdbc.queryForObject("select version from placement where id=?", Long.class, placement.getId());
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var first = pool.submit(() -> { start.await(); try { completion.changeOverride(coordinator, placement.getId(), com.sims.placement.PeriodOverride.ENDED, "Kiểm thử", version); return true; } catch (com.sims.common.error.ApiException ignored) { return false; } });
+            var second = pool.submit(() -> { start.await(); try { evaluationService.reopen(coordinator, placement.getId(), com.sims.evaluation.EvaluationType.LECTURER, new com.sims.evaluation.EvaluationService.ReopenInput(submitted.get("version").asLong(), "Kiểm thử")); return true; } catch (com.sims.common.error.ApiException ignored) { return false; } });
+            start.countDown(); boolean firstSucceeded = first.get(); boolean secondSucceeded = second.get();
+            assertThat(firstSucceeded || secondSucceeded).isTrue();
+        } finally { pool.shutdownNow(); }
+        String status = jdbc.queryForObject("select status from placement where id=?", String.class, placement.getId());
+        String evaluationStatus = jdbc.queryForObject("select status from evaluation where placement_id=? and type='LECTURER'", String.class, placement.getId());
+        assertThat(status.equals("COMPLETED") && evaluationStatus.equals("DRAFT")).isFalse();
+        assertThat(status).isIn("IN_PROGRESS", "COMPLETED");
+    }
+
+    @Test
+    void completionOverrideRequiresCoordinatorReasonAndCanBeCleared() throws Exception {
+        long id = placement.getId();
+        String base = "/api/v1/placements/" + id + "/period-override";
+        long version = jdbc.queryForObject("select version from placement where id=?", Long.class, id);
+        String body = "{\"periodOverride\":\"ENDED\",\"version\":" + version + ",\"reason\":\"Thử nghiệm\"}";
+        mvc.perform(put(base).with(user(student)).with(csrf()).contentType("application/json").content(body)).andExpect(status().isForbidden());
+        mvc.perform(put(base).with(user(coordinator)).with(csrf()).contentType("application/json").content(body.replace("Thử nghiệm", " "))).andExpect(status().isUnprocessableEntity());
+        mvc.perform(put(base).with(user(coordinator)).with(csrf()).contentType("application/json").content(body))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.periodEnded").value(true)).andExpect(jsonPath("$.finalReport").value(false));
+        long newVersion = jdbc.queryForObject("select version from placement where id=?", Long.class, id);
+        String clear = "{\"periodOverride\":\"NONE\",\"version\":" + newVersion + ",\"reason\":\"Thu hồi\"}";
+        mvc.perform(put(base).with(user(coordinator)).with(csrf()).contentType("application/json").content(clear))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.periodEnded").value(false));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_PERIOD_OVERRIDE_CHANGED'", Long.class, id)).isEqualTo(2);
+    }
+
+    private long placementVersion() {
+        return jdbc.queryForObject("select version from placement where id=?", Long.class, placement.getId());
+    }
+    private String periodBody(String value, String reason, long version) throws Exception {
+        return json.writeValueAsString(java.util.Map.of("periodOverride", value, "reason", reason, "version", version));
+    }
+    private String dateBody(LocalDate date, String reason, long version) throws Exception {
+        return json.writeValueAsString(java.util.Map.of("plannedEndDate", date.toString(), "reason", reason, "version", version));
+    }
+    private ResultActions setPeriod(SimsUserDetails who, String value, String reason, long version) throws Exception {
+        return mvc.perform(put("/api/v1/placements/{id}/period-override", placement.getId()).with(user(who)).with(csrf())
+                .contentType("application/json").content(periodBody(value, reason, version)));
+    }
+    private ResultActions setEndDate(SimsUserDetails who, LocalDate date, String reason, long version) throws Exception {
+        return mvc.perform(put("/api/v1/placements/{id}/planned-end-date", placement.getId()).with(user(who)).with(csrf())
+                .contentType("application/json").content(dateBody(date, reason, version)));
+    }
+
+    /** All 16 combinations through the real HTTP endpoints and database, including incomplete drafts. */
+    @ParameterizedTest(name = "completion conditions mask {0}")
+    @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15})
+    void completionApiEvaluatesAllSixteenCombinations(int mask) throws Exception {
+        ensureCriteria();
+        jdbc.update("update placement set start_date=current_date - 3, planned_end_date=current_date - 1, status='IN_PROGRESS', period_override='NOT_ENDED' where id=?", placement.getId());
+        boolean ended = (mask & 1) != 0, report = (mask & 2) != 0;
+        boolean companySubmitted = (mask & 4) != 0, lecturerSubmitted = (mask & 8) != 0;
+        if (report) submitFinal(student, "conditions.pdf", pdf(64)).andExpect(status().isCreated());
+        writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), companySubmitted), companySubmitted).andExpect(status().isOk());
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), lecturerSubmitted), lecturerSubmitted).andExpect(status().isOk());
+        setPeriod(coordinator, ended ? "ENDED" : "NOT_ENDED", "Kiểm tra tổ hợp", placementVersion())
+            .andExpect(status().isOk()).andExpect(jsonPath("$.periodEnded").value(ended))
+            .andExpect(jsonPath("$.finalReport").value(report)).andExpect(jsonPath("$.companyEvaluation").value(companySubmitted))
+            .andExpect(jsonPath("$.lecturerEvaluation").value(lecturerSubmitted))
+            .andExpect(jsonPath("$.status").value(mask == 15 ? "COMPLETED" : "IN_PROGRESS"));
+        mvc.perform(get("/api/v1/placements/{id}/completion", placement.getId()).with(user(student)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.status").value(mask == 15 ? "COMPLETED" : "IN_PROGRESS"));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_COMPLETED'", Long.class, placement.getId()))
+                .isEqualTo(mask == 15 ? 1 : 0);
+    }
+
+    @Test
+    void completionApiEnforcesAllReadScopesAndCoordinatorWrites() throws Exception {
+        var outsiderCompany = companies.save(new Company("Công ty ngoài phạm vi", null, null));
+        var outsider = account("dn.outside", Role.COMPANY, outsiderCompany.getId());
+        String summary = "/api/v1/placements/" + placement.getId() + "/completion";
+        mvc.perform(get(summary)).andExpect(status().isUnauthorized());
+        for (var authorized : new SimsUserDetails[] { student, companyUser, lecturer, coordinator })
+            mvc.perform(get(summary).with(user(authorized))).andExpect(status().isOk());
+        for (var unrelated : new SimsUserDetails[] { otherStudent, outsider, otherLecturer })
+            mvc.perform(get(summary).with(user(unrelated))).andExpect(status().isNotFound());
+        for (var role : new SimsUserDetails[] { student, otherStudent, companyUser, outsider, lecturer, otherLecturer }) {
+            setPeriod(role, "ENDED", "Lý do", placementVersion()).andExpect(status().isForbidden());
+            setEndDate(role, placement.getPlannedEndDate().plusDays(1), "Lý do", placementVersion()).andExpect(status().isForbidden());
+        }
+        mvc.perform(put("/api/v1/placements/{id}/period-override", placement.getId()).with(csrf())
+                .contentType("application/json").content(periodBody("ENDED", "Lý do", placementVersion()))).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/v1/placements/{id}/planned-end-date", placement.getId()).with(user(coordinator))
+                .contentType("application/json").content(dateBody(placement.getPlannedEndDate().plusDays(1), "Lý do", placementVersion()))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void completionApiRejectsInvalidDatesReasonsBodiesAndStaleWrites() throws Exception {
+        long version = placementVersion();
+        LocalDate end = placement.getPlannedEndDate();
+        setEndDate(coordinator, placement.getStartDate(), "Lý do", version).andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.fieldErrors[0].code").value("INVALID_DATE"));
+        setEndDate(coordinator, placement.getStartDate().minusDays(1), "Lý do", version).andExpect(status().isUnprocessableEntity());
+        for (String reason : new String[] { " ", "x".repeat(2001) }) {
+            setEndDate(coordinator, end.plusDays(1), reason, version).andExpect(status().isUnprocessableEntity());
+            setPeriod(coordinator, "ENDED", reason, version).andExpect(status().isUnprocessableEntity());
+        }
+        mvc.perform(put("/api/v1/placements/{id}/period-override", placement.getId()).with(user(coordinator))
+                .contentType("application/json").content(periodBody("ENDED", "Lý do", version))).andExpect(status().isForbidden());
+        for (String path : new String[] { "period-override", "planned-end-date" }) {
+            mvc.perform(put("/api/v1/placements/{id}/" + path, placement.getId()).with(user(coordinator)).with(csrf())
+                    .contentType("application/json").content("{}")).andExpect(status().isUnprocessableEntity());
+        }
+        mvc.perform(put("/api/v1/placements/{id}/planned-end-date", placement.getId()).with(user(coordinator)).with(csrf())
+                .contentType("application/json").content("{\"plannedEndDate\":\"khong-phai-ngay\",\"reason\":\"Lý do\",\"version\":" + version + "}"))
+                .andExpect(status().isBadRequest());
+        setPeriod(coordinator, "INVALID", "Lý do", version).andExpect(status().isBadRequest());
+        setPeriod(coordinator, "ENDED", "Lý do", version + 1).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STALE_STATE"));
+        setEndDate(coordinator, end.plusDays(1), "Lý do", version + 1).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STALE_STATE"));
+        mvc.perform(put("/api/v1/placements/99999999/period-override").with(user(coordinator)).with(csrf())
+                .contentType("application/json").content(periodBody("ENDED", "Lý do", version))).andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("select planned_end_date from placement where id=?", LocalDate.class, placement.getId())).isEqualTo(end);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action in ('PLACEMENT_END_DATE_CHANGED','PLACEMENT_PERIOD_OVERRIDE_CHANGED')", Long.class, placement.getId())).isZero();
+    }
+
+    @Test
+    void endDateChangeAffectsOnlyPlacementAndRecordsAudit() throws Exception {
+        long otherId = jdbc.queryForObject("select id from placement where student_id=?", Long.class, otherStudent.id());
+        LocalDate otherEnd = jdbc.queryForObject("select planned_end_date from placement where id=?", LocalDate.class, otherId);
+        LocalDate original = placement.getPlannedEndDate();
+        long postingId = placement.getPostingId();
+        LocalDate postingEnd = jdbc.queryForObject("select end_date from posting where id=?", LocalDate.class, postingId);
+        setEndDate(coordinator, original.plusDays(7), "Gia hạn theo thỏa thuận", placementVersion())
+            .andExpect(status().isOk()).andExpect(jsonPath("$.plannedEndDate").value(original.plusDays(7).toString()));
+        assertThat(jdbc.queryForObject("select planned_end_date from placement where id=?", LocalDate.class, otherId)).isEqualTo(otherEnd);
+        assertThat(jdbc.queryForObject("select end_date from posting where id=?", LocalDate.class, postingId)).isEqualTo(postingEnd);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_END_DATE_CHANGED' and actor_id=? and reason='Gia hạn theo thỏa thuận' and at is not null", Long.class, placement.getId(), coordinator.id())).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "COMPLETED", "CANCELLED" })
+    void terminalPlacementsRejectTimeChangesAndNeverAutoCompleteAgain(String terminal) throws Exception {
+        long id = placement.getId();
+        if (terminal.equals("COMPLETED")) jdbc.update("update placement set status='COMPLETED', completed_at=now() where id=?", id);
+        else jdbc.update("update placement set status='CANCELLED', cancelled_at=now(), cancelled_by=?, cancellation_reason='test' where id=?", coordinator.id(), id);
+        long version = placementVersion();
+        setPeriod(coordinator, "ENDED", "Lý do", version).andExpect(status().isConflict());
+        setEndDate(coordinator, placement.getPlannedEndDate().plusDays(1), "Lý do", version).andExpect(status().isConflict());
+        completion.process(id); completion.process(id);
+        assertThat(jdbc.queryForObject("select status from placement where id=?", String.class, id)).isEqualTo(terminal);
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_COMPLETED'", Long.class, id)).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "COMPANY", "LECTURER" })
+    void reopenedEvaluationStopsCompletionUntilResubmitted(String type) throws Exception {
+        ensureCriteria();
+        jdbc.update("update placement set start_date=current_date - 3, planned_end_date=current_date - 1, status='IN_PROGRESS', period_override='NOT_ENDED' where id=?", placement.getId());
+        submitFinal(student, "reopened.pdf", pdf(64)).andExpect(status().isCreated());
+        writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), true), true).andExpect(status().isOk());
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk());
+        SimsUserDetails evaluator = type.equals("COMPANY") ? companyUser : lecturer;
+        var submitted = evaluation(evaluator, type);
+        var reopen = json.createObjectNode().put("version", submitted.get("version").asLong()).put("reason", "Bổ sung nhận xét");
+        mvc.perform(post("/api/v1/placements/{id}/evaluations/{type}/reopen", placement.getId(), type).with(user(coordinator)).with(csrf())
+                .contentType("application/json").content(json.writeValueAsBytes(reopen))).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DRAFT"));
+        setPeriod(coordinator, "ENDED", "Kỳ đã kết thúc", placementVersion())
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath(type.equals("COMPANY") ? "$.companyEvaluation" : "$.lecturerEvaluation").value(false));
+        writeEvaluation(evaluator, type, evalInput(evaluation(evaluator, type), true), true).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/placements/{id}/completion", placement.getId()).with(user(coordinator)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_COMPLETED'", Long.class, placement.getId())).isEqualTo(1);
     }
 
 }

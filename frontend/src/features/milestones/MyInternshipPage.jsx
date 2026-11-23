@@ -10,6 +10,7 @@ import { BlockError, EmptyState, ReadOnlyBanner, Skeleton } from '../../componen
 import { Tabs } from '../../components/Tabs.jsx'
 import { FlagChip } from '../../components/StatusPill.jsx'
 import { formatDate, formatDateTime, weekLabel } from '../../lib/format.js'
+import { CompletionSummary } from '../placements/CompletionSummary.jsx'
 import { DossierCover } from '../placements/DossierCover.jsx'
 import { pickOwnPlacement } from '../documents/DocumentsPage.jsx'
 import { MilestoneList } from './MilestoneList.jsx'
@@ -59,6 +60,7 @@ function Dossier({ placement: p }) {
         {active && p.lecturerNeeded && <Notice tone="warning">{NO_LECTURER}</Notice>}
         {notice && <Notice tone="success">{notice}</Notice>}
         <DossierCover placement={p} />
+        <CompletionSummary placement={p} />
         {p.cancellation && (
           <ReadOnlyBanner>
             Đã hủy ngày {formatDateTime(p.cancellation.at)} · chỉ xem. <span className={styles.cancelNote}>Lý do: {p.cancellation.reason}</span>

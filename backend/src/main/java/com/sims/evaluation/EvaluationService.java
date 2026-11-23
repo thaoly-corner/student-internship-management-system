@@ -15,6 +15,7 @@ import com.sims.audit.AuditService;
 import com.sims.common.error.ApiException;
 import com.sims.common.error.FieldRuleException;
 import com.sims.placement.Placement;
+import com.sims.placement.CompletionService;
 import com.sims.placement.PlacementRepository;
 import com.sims.security.SimsUserDetails;
 import com.sims.user.Role;
@@ -27,10 +28,11 @@ public class EvaluationService {
     private final PlacementRepository placements;
     private final AuditService audit;
     private final Clock clock;
+    private final CompletionService completion;
     public EvaluationService(EvaluationRepository evaluations, EvaluationScoreRepository scores,
-            EvaluationCriterionRepository criteria, PlacementRepository placements, AuditService audit, Clock clock) {
+            EvaluationCriterionRepository criteria, PlacementRepository placements, AuditService audit, Clock clock, CompletionService completion) {
         this.evaluations = evaluations; this.scores = scores; this.criteria = criteria;
-        this.placements = placements; this.audit = audit; this.clock = clock;
+        this.placements = placements; this.audit = audit; this.clock = clock; this.completion = completion;
     }
 
     @Transactional(readOnly = true)
@@ -82,6 +84,7 @@ public class EvaluationService {
                 Map.of("evaluationId", evaluation.getId(), "type", type.name()));
         if (submit) audit.record(user.id(), "EVALUATION_SUBMITTED", "placement", placementId, null, null,
                 Map.of("evaluationId", evaluation.getId(), "type", type.name()));
+        if (submit) completion.processLocked(p);
         return view(p, type, evaluation, user);
     }
 
@@ -101,6 +104,7 @@ public class EvaluationService {
         evaluations.saveAndFlush(e);
         audit.record(user.id(), "EVALUATION_REOPENED", "placement", placementId, reason,
                 Map.of("evaluationId", e.getId(), "type", type.name(), "status", "SUBMITTED"), Map.of("status", "DRAFT"));
+        completion.processLocked(p);
         return view(p, type, e, user);
     }
 
