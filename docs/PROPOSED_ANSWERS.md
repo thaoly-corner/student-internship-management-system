@@ -40,6 +40,7 @@
 | PA-32 | OQ-32 — Lecturer pool and capacity | Any Lecturer account is eligible for any placement, and there is **no capacity limit**. | FR-75 (silent) | |
 | PA-33 | (Raised in Prompt 3, K-07) Do edits to the milestone template affect existing placements? | **No.** Template edits apply only to placements approved after the save. Existing placements keep their copied milestones, which the Lecturer may tailor (FR-37). | FR-35 (milestones are copied at creation) | |
 | PA-34 | (Raised in Prompt 4) How is the posting field "location/work mode" stored so that FR-17 (S) can filter by work mode? | Split it into `location` (free text) and `work_mode`, one of Tại văn phòng, Từ xa or Kết hợp. C-03 shows them as two fields; S-03 filters by `work_mode`. | SRS §3 posting fields, FR-17 | **Accepted** by the project owner, 2026-11-04 (DEC-12, A8) |
+| PA-35 | (Raised 2026-11-24, M17 review) Can the Coordinator set the period override to *ended* before the placement start date? | **No.** *Ended* is refused while today (Asia/Ho_Chi_Minh) is before the start date (409 `PERIOD_NOT_STARTED`); K-06 disables the option and shows why. *Not ended* and *none* stay allowed. Reason: SRS §3.1 and PA-15 move Approved → In progress only on the start date, and Completed is reached only from In progress, so an early *ended* produced a placement shown as "period ended" while still Approved. | FR-58, FR-59, PA-07, PA-15 | |
 
 ## Review history
 
@@ -49,3 +50,4 @@
 | 2026-11-03 | PA-33 added during the design-system phase. |
 | 2026-11-03 | PA-34 added during the architecture phase. |
 | 2026-11-04 | PA-34 accepted (DEC-12). |
+| 2026-11-24 | PA-35 added during the M17 review. |

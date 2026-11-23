@@ -161,6 +161,15 @@ public class Placement {
         return status == PlacementStatus.APPROVED || status == PlacementStatus.IN_PROGRESS;
     }
 
+    /** FR-58, PA-07: an override wins; otherwise the period has ended once today reaches the planned end date. */
+    public boolean isPeriodEnded(LocalDate today) {
+        return switch (periodOverride) {
+            case ENDED -> true;
+            case NOT_ENDED -> false;
+            case NONE -> !today.isBefore(plannedEndDate);
+        };
+    }
+
     public Long getApprovedBy() { return approvedBy; }
     public Instant getCompletedAt() { return completedAt; }
     public Instant getCancelledAt() { return cancelledAt; }

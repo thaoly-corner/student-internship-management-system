@@ -27,4 +27,18 @@ describe('Điều kiện hoàn tất', () => {
     expect(within(panel).getByText('Quyết định thời hạn: Đã kết thúc')).toBeInTheDocument()
     expect(within(panel).getByRole('button', { name: 'Cập nhật quyết định thời hạn' })).toBeDisabled()
   })
+  it('disables "Đã kết thúc" before the start date and explains why (PA-35)', async () => {
+    state.placements[0].startDate = '2099-01-05'
+    setup({ status: 'APPROVED', periodEnded: false })
+    const panel = await screen.findByRole('region', { name: 'Điều kiện hoàn tất thực tập' })
+    expect(await within(panel).findByRole('option', { name: 'Đã kết thúc' })).toBeDisabled()
+    expect(within(panel).getByRole('option', { name: 'Chưa kết thúc' })).toBeEnabled()
+    expect(within(panel).getByText('Chỉ chọn được "Đã kết thúc" từ ngày bắt đầu thực tập (05/01/2099).')).toBeInTheDocument()
+  })
+  it('allows "Đã kết thúc" once the placement has started', async () => {
+    setup({ periodEnded: false })
+    const panel = await screen.findByRole('region', { name: 'Điều kiện hoàn tất thực tập' })
+    expect(await within(panel).findByRole('option', { name: 'Đã kết thúc' })).toBeEnabled()
+    expect(within(panel).queryByText(/Chỉ chọn được "Đã kết thúc"/)).not.toBeInTheDocument()
+  })
 })

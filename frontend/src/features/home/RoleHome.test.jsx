@@ -21,7 +21,7 @@ describe('role homes (DEC-07, M06)', () => {
     renderApp('/dn')
     const panel = await screen.findByRole('region', { name: 'Tin bị từ chối cần sửa' })
     expect(await within(panel).findByText('Lý do: Thiếu mô tả nhiệm vụ.')).toBeInTheDocument()
-    expect(within(panel).getByRole('link', { name: 'Sửa tin Thực tập sinh Dữ liệu' })).toHaveAttribute('href', '/dn/tin/4/sua')
+    expect(within(panel).getByRole('link', { name: 'Sửa và gửi lại tin Thực tập sinh Dữ liệu' })).toHaveAttribute('href', '/dn/tin/4/sua')
   })
 
   it('C-01 says so when nothing needs fixing', async () => {

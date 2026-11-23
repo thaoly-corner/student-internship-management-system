@@ -146,13 +146,47 @@ public class LifecycleService {
         if (role==Role.COMPANY) return Set.of("PLACEMENT_CREATED","PLACEMENT_STARTED","PLACEMENT_COMPLETED","PLACEMENT_CANCELLED").contains(action) || (action.equals("EVALUATION_SUBMITTED") && value.path("type").asText().equals("COMPANY"));
         return Set.of("PLACEMENT_CREATED","PLACEMENT_STARTED","PLACEMENT_COMPLETED","PLACEMENT_CANCELLED","LECTURER_ASSIGNED","LECTURER_CHANGED","CANCELLATION_REQUESTED","CANCELLATION_REQUEST_ACCEPTED","CANCELLATION_REQUEST_DECLINED","MILESTONE_COMPLETED","MILESTONE_ADDED","MILESTONE_UPDATED","MILESTONE_REMOVED","PROGRESS_UPDATE_SUBMITTED","PROGRESS_UPDATE_EDITED","PROGRESS_COMMENT_ADDED","FINAL_REPORT_SUBMITTED","FINAL_REPORT_RESUBMITTED","EVALUATION_SUBMITTED").contains(action);
     }
+    /**
+     * FR-63 ScoreSummary on X-03 and S-09: the own Student, the assigned Lecturer and the Coordinator, only once the
+     * placement is Completed (PA-13). Company users are refused: their X-03 view is limited to the summary steps and
+     * their own evaluation (PAGE-LAYOUTS X-03, FR-64), so they do not see the Lecturer score or the overall result.
+     */
     @Transactional(readOnly=true)
     public Result result(SimsUserDetails user,Long id) {
-        if (user==null || user.role()!=Role.STUDENT) throw new ApiException(HttpStatus.FORBIDDEN,"FORBIDDEN");
-        Placement p=visible(user,id);
-        if (p.getStatus()!=PlacementStatus.COMPLETED) throw new ApiException(HttpStatus.CONFLICT,"RESULT_NOT_AVAILABLE");
+        if (user==null || user.role()==Role.COMPANY) throw new ApiException(HttpStatus.FORBIDDEN,"FORBIDDEN");
+        Placement p=completed(user,id);
         var company=values(id,EvaluationType.COMPANY); var lecturer=values(id,EvaluationType.LECTURER);
         return calculate(company,lecturer);
+    }
+
+    public record CriterionResult(String code, String label, BigDecimal score, String comment) { }
+    public record EvaluationResult(EvaluationType type, Instant submittedAt, String comments, List<CriterionResult> criteria) { }
+
+    /** FR-57 (S-09, Should): the own Student sees both submitted evaluations, scores and comments, after Completed only. */
+    @Transactional(readOnly=true)
+    public List<EvaluationResult> evaluations(SimsUserDetails user,Long id) {
+        if (user==null || user.role()!=Role.STUDENT) throw new ApiException(HttpStatus.FORBIDDEN,"FORBIDDEN");
+        completed(user,id);
+        return List.of(evaluation(id,EvaluationType.COMPANY),evaluation(id,EvaluationType.LECTURER));
+    }
+
+    private Placement completed(SimsUserDetails user,Long id) {
+        Placement p=visible(user,id);
+        if (p.getStatus()!=PlacementStatus.COMPLETED) throw new ApiException(HttpStatus.CONFLICT,"RESULT_NOT_AVAILABLE");
+        return p;
+    }
+
+    /** The criteria come from the submission snapshot, so a later change to the criteria list does not alter a result. */
+    private EvaluationResult evaluation(Long id,EvaluationType type) {
+        Evaluation evaluation=evaluations.findByPlacementIdAndType(id,type).filter(e -> "SUBMITTED".equals(e.getStatus()))
+                .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT,"RESULT_NOT_AVAILABLE"));
+        var byCriterion=new HashMap<Long,EvaluationScore>();
+        scores.findByEvaluationId(evaluation.getId()).forEach(row -> byCriterion.put(row.getCriterionId(),row));
+        var rows=snapshots.findByEvaluationIdAndSubmissionRevisionOrderBySortOrderAscIdAsc(evaluation.getId(),evaluation.getSnapshotRevision()).stream()
+                .map(c -> { var score=byCriterion.get(c.getCriterionId());
+                    return new CriterionResult(c.getCode(),c.getLabel(),score==null?null:score.getScore(),score==null?null:score.getComment()); })
+                .toList();
+        return new EvaluationResult(type,evaluation.getSubmittedAt(),evaluation.getComments(),rows);
     }
     public static Result calculate(List<BigDecimal> company,List<BigDecimal> lecturer) {
         if (company.isEmpty() || lecturer.isEmpty() || company.contains(null) || lecturer.contains(null))

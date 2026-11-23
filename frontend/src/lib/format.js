@@ -103,3 +103,8 @@ export function formatFileSize(bytes) {
   if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`
   return `${bytes} byte`
 }
+
+/** Today as yyyy-MM-dd in Asia/Ho_Chi_Minh, the business time zone (PA-22). For display hints only; the server decides. */
+export function todayIso(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}

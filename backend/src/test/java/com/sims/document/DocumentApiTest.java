@@ -545,6 +545,7 @@ class DocumentApiTest {
     void completionOverrideRequiresCoordinatorReasonAndCanBeCleared() throws Exception {
         long id = placement.getId();
         String base = "/api/v1/placements/" + id + "/period-override";
+        jdbc.update("update placement set start_date=current_date - 3, status='IN_PROGRESS' where id=?", id);
         long version = jdbc.queryForObject("select version from placement where id=?", Long.class, id);
         String body = "{\"periodOverride\":\"ENDED\",\"version\":" + version + ",\"reason\":\"Thử nghiệm\"}";
         mvc.perform(put(base).with(user(student)).with(csrf()).contentType("application/json").content(body)).andExpect(status().isForbidden());
@@ -577,6 +578,21 @@ class DocumentApiTest {
     }
 
     /** All 16 combinations through the real HTTP endpoints and database, including incomplete drafts. */
+    @Test
+    void endedOverrideIsRefusedBeforeTheStartDateButNotEndedIsAllowed() throws Exception {
+        // PA-35: the default placement starts in 30 days and is still Approved.
+        setPeriod(coordinator, "ENDED", "Kết thúc sớm", placementVersion())
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("PERIOD_NOT_STARTED"));
+        assertThat(jdbc.queryForObject("select period_override from placement where id=?", String.class, placement.getId())).isEqualTo("NONE");
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_PERIOD_OVERRIDE_CHANGED'", Long.class, placement.getId())).isZero();
+        setPeriod(coordinator, "NOT_ENDED", "Gia hạn", placementVersion())
+            .andExpect(status().isOk()).andExpect(jsonPath("$.periodEnded").value(false)).andExpect(jsonPath("$.status").value("APPROVED"));
+        // From the start date on, the scheduler-independent path starts the placement and the override is accepted.
+        jdbc.update("update placement set start_date=current_date where id=?", placement.getId());
+        setPeriod(coordinator, "ENDED", "Kết thúc sớm", placementVersion())
+            .andExpect(status().isOk()).andExpect(jsonPath("$.periodEnded").value(true)).andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
     @ParameterizedTest(name = "completion conditions mask {0}")
     @ValueSource(ints = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15})
     void completionApiEvaluatesAllSixteenCombinations(int mask) throws Exception {
@@ -709,8 +725,15 @@ class DocumentApiTest {
         for (var viewer : new SimsUserDetails[] {otherStudent, otherLecturer, outsider})
             mvc.perform(get(trace).with(user(viewer))).andExpect(status().isNotFound());
         mvc.perform(get(result).with(user(otherStudent))).andExpect(status().isNotFound());
+        mvc.perform(get(result).with(user(companyUser))).andExpect(status().isForbidden());
+        mvc.perform(get(result).with(user(otherLecturer))).andExpect(status().isNotFound());
+        for (var viewer : new SimsUserDetails[] {lecturer, coordinator})
+            mvc.perform(get(result).with(user(viewer))).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("RESULT_NOT_AVAILABLE"));
+        String details = result + "/evaluations";
+        mvc.perform(get(details).with(user(student))).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("RESULT_NOT_AVAILABLE"));
         for (var viewer : new SimsUserDetails[] {companyUser, lecturer, coordinator})
-            mvc.perform(get(result).with(user(viewer))).andExpect(status().isForbidden());
+            mvc.perform(get(details).with(user(viewer))).andExpect(status().isForbidden());
+        mvc.perform(get(details).with(user(otherStudent))).andExpect(status().isNotFound());
         jdbc.update("update placement set start_date=current_date - 3, planned_end_date=current_date + 10, status='IN_PROGRESS' where id=?", placement.getId());
         submitFinal(student, "trace.pdf", pdf(64)).andExpect(status().isCreated());
         writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), true), true).andExpect(status().isOk());
@@ -730,6 +753,17 @@ class DocumentApiTest {
         setPeriod(coordinator, "ENDED", "Test hoàn thành", placementVersion()).andExpect(status().isOk());
         mvc.perform(get(result).with(user(student))).andExpect(status().isOk())
             .andExpect(jsonPath("$.companyMean").value(8.5)).andExpect(jsonPath("$.lecturerMean").value(8.5)).andExpect(jsonPath("$.overall").value(8.5));
+        for (var viewer : new SimsUserDetails[] {lecturer, coordinator})
+            mvc.perform(get(result).with(user(viewer))).andExpect(status().isOk()).andExpect(jsonPath("$.overall").value(8.5));
+        mvc.perform(get(result).with(user(companyUser))).andExpect(status().isForbidden());
+        mvc.perform(get(result).with(user(otherLecturer))).andExpect(status().isNotFound());
+        mvc.perform(get(details).with(user(student))).andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].type").value("COMPANY")).andExpect(jsonPath("$[1].type").value("LECTURER"))
+            .andExpect(jsonPath("$[0].comments").value("Nhận xét chung")).andExpect(jsonPath("$[0].submittedAt").isNotEmpty())
+            .andExpect(jsonPath("$[0].criteria[0].label").value("Tiêu chí thử")).andExpect(jsonPath("$[0].criteria[0].score").value(8.5))
+            .andExpect(jsonPath("$[1].criteria[1].comment").value("Nhận xét"));
+        for (var viewer : new SimsUserDetails[] {companyUser, lecturer, coordinator})
+            mvc.perform(get(details).with(user(viewer))).andExpect(status().isForbidden());
         long companyEvaluationId = jdbc.queryForObject("select id from evaluation where placement_id=? and type='COMPANY'", Long.class, placement.getId());
         assertThat(jdbc.queryForObject("select snapshot_source from evaluation where id=?", String.class, companyEvaluationId)).isEqualTo("CAPTURED");
         int snapshotCount = jdbc.queryForObject("select count(*) from evaluation_submission_criterion where evaluation_id=?", Integer.class, companyEvaluationId);
@@ -747,6 +781,50 @@ class DocumentApiTest {
         mvc.perform(get("/api/v1/placements/mine/results").with(user(lecturer))).andExpect(status().isForbidden());
         jdbc.update("delete from evaluation_score where evaluation_id in (select id from evaluation where placement_id=? and type='COMPANY')", placement.getId());
         mvc.perform(get(result).with(user(student))).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("RESULT_NOT_AVAILABLE"));
+    }
+
+    /** K-05 / K-01 attention (FR-62, FR-65, DEC-07) and C-01 / L-01 "Đánh giá cần nộp" (DEC-07) list filters. */
+    @Test
+    void listRowsCarryCompletionAndAttentionAndEvaluationDueFilters() throws Exception {
+        ensureCriteria();
+        long other = jdbc.queryForObject("select id from placement where id<>?", Long.class, placement.getId());
+        String attention = "/api/v1/placements?attention=true";
+        String due = "/api/v1/placements?evaluationDue=true";
+        mvc.perform(get(attention).with(user(coordinator))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get("/api/v1/placements").with(user(coordinator))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].completion.periodEnded").value(false))
+                .andExpect(jsonPath("$.items[0].completion.finalReport").value(false));
+        // The other placement ends by date today (FR-58: today >= planned end date); this one by override (PA-07).
+        jdbc.update("update placement set start_date=current_date - 10, planned_end_date=current_date, status='IN_PROGRESS' where id=?", other);
+        jdbc.update("update placement set start_date=current_date - 3, planned_end_date=current_date + 10, status='IN_PROGRESS' where id=?", placement.getId());
+        mvc.perform(get(attention).with(user(coordinator))).andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.items[0].id").value(other));
+        setPeriod(coordinator, "ENDED", "Kết thúc sớm", placementVersion()).andExpect(status().isOk());
+        mvc.perform(get(attention).with(user(coordinator))).andExpect(jsonPath("$.total").value(2));
+        // Filters only narrow the role scope: a Lecturer sees only the own assigned placement.
+        mvc.perform(get(attention).with(user(lecturer))).andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.items[0].id").value(placement.getId()));
+
+        mvc.perform(get(due).with(user(companyUser))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2));
+        mvc.perform(get(due).with(user(lecturer))).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+        for (var viewer : new SimsUserDetails[] {coordinator, student})
+            mvc.perform(get(due).with(user(viewer))).andExpect(status().isForbidden());
+        // A Draft does not count as submitted (FR-55).
+        writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), false), false).andExpect(status().isOk());
+        mvc.perform(get(due).with(user(companyUser))).andExpect(jsonPath("$.total").value(2));
+        var draft = evaluation(companyUser, "COMPANY");
+        writeEvaluation(companyUser, "COMPANY", evalInput(draft, true), true).andExpect(status().isOk());
+        mvc.perform(get(due).with(user(companyUser))).andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.items[0].id").value(other));
+        mvc.perform(get("/api/v1/placements/{id}", placement.getId()).with(user(coordinator)))
+                .andExpect(jsonPath("$.completion.periodEnded").value(true)).andExpect(jsonPath("$.completion.companyEvaluation").value(true))
+                .andExpect(jsonPath("$.completion.lecturerEvaluation").value(false));
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk());
+        mvc.perform(get(due).with(user(lecturer))).andExpect(jsonPath("$.total").value(0));
+        submitFinal(student, "ketqua.pdf", pdf(64)).andExpect(status().isCreated());
+        // All four conditions now hold, so the placement completes and leaves both lists.
+        assertThat(jdbc.queryForObject("select status from placement where id=?", String.class, placement.getId())).isEqualTo("COMPLETED");
+        mvc.perform(get(attention).with(user(coordinator))).andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.items[0].id").value(other));
+        jdbc.update("update placement set status='CANCELLED', cancelled_at=now(), cancelled_by=?, cancellation_reason='Thử' where id=?", coordinator.id(), other);
+        mvc.perform(get(attention).with(user(coordinator))).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get(due).with(user(companyUser))).andExpect(jsonPath("$.total").value(0));
     }
 
     @Test

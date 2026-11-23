@@ -17,6 +17,8 @@ import { StatusPill } from '../../components/StatusPill.jsx'
 import { PlacementHomePanel } from '../placements/PlacementHomePanel.jsx'
 import { NextMilestonePanel } from '../milestones/MyInternshipPage.jsx'
 import { AwaitingCommentPanel } from '../progress/ProgressPages.jsx'
+import { EvaluationDuePanel } from '../evaluations/EvaluationDuePanel.jsx'
+import { listPlacements } from '../../api/placements.js'
 import styles from './home.module.css'
 
 /**
@@ -58,6 +60,7 @@ function BasicHome({ user, shortcuts }) {
       <PageHeader title={vi.nav.home} subline={`${user.fullName} · ${vi.roles[user.role]}`} />
       <PlacementHomePanel role={user.role} />
       {user.role === 'LECTURER' && <AwaitingCommentPanel />}
+      {user.role === 'LECTURER' && <EvaluationDuePanel role="LECTURER" />}
       <Shortcuts items={shortcuts} />
     </div>
   )
@@ -130,6 +133,7 @@ function CompanyHome({ user }) {
       <PlacementHomePanel role="COMPANY" />
       <CountGroup title="Tin thực tập theo trạng thái" cells={cells} loading={counts.isPending}
         error={counts.isError ? 'Không tải được số lượng tin.' : undefined} onRetry={() => counts.refetch()} />
+      <EvaluationDuePanel role="COMPANY" />
       <section className={styles.panel} aria-labelledby="tin-can-sua">
         <div className={styles.panelHead}>
           <h2 id="tin-can-sua" className={styles.panelTitle}>Tin bị từ chối cần sửa</h2>
@@ -146,7 +150,7 @@ function CompanyHome({ user }) {
                   <Link to={`/dn/tin/${p.id}`}>{p.title}</Link>
                   <span className={styles.meta}>Lý do: {p.rejectionReason}</span>
                 </span>
-                <Link to={`/dn/tin/${p.id}/sua`} aria-label={`Sửa tin ${p.title}`}>Sửa và gửi lại</Link>
+                <Link to={`/dn/tin/${p.id}/sua`} aria-label={`Sửa và gửi lại tin ${p.title}`}>Sửa và gửi lại</Link>
               </li>
             ))}
           </ul>
@@ -162,6 +166,8 @@ function CoordinatorHome() {
   const counts = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts })
   const appCounts = useQuery({ queryKey: ['applications', 'counts', ''], queryFn: () => applicationCounts() })
   const requests = useQuery({ queryKey: ['cancellations', 'open-count'], queryFn: openCancellationCount })
+  // FR-65 (complete) / DEC-07: placements whose period has ended but which are not Completed (FR-58).
+  const attention = useQuery({ queryKey: ['placements', 'attention-count'], queryFn: () => listPlacements({ attention: true, size: 1 }) })
   const queue = useQuery({ queryKey: ['postings', 'list', 'PENDING', 'home'], queryFn: () => listPostings({ status: 'PENDING', size: 5 }) })
   const terms = useQuery({ queryKey: ['terms', 'all'], queryFn: () => listTerms() })
   const openTerms = terms.data?.filter((t) => t.status === 'OPEN').map((t) => t.name).join(', ')
@@ -170,13 +176,14 @@ function CoordinatorHome() {
     <div className={styles.page}>
       <PageHeader title={vi.nav.overview} subline={openTerms ? `Kỳ đang mở: ${openTerms}` : undefined} />
       <PlacementHomePanel role="COORDINATOR" />
-      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending || requests.isPending}
-        error={counts.isError || appCounts.isError || requests.isError ? 'Không tải được số lượng.' : undefined}
-        onRetry={() => { counts.refetch(); appCounts.refetch(); requests.refetch() }}
+      <CountGroup title="Việc đang chờ bạn" loading={counts.isPending || appCounts.isPending || requests.isPending || attention.isPending}
+        error={counts.isError || appCounts.isError || requests.isError || attention.isError ? 'Không tải được số lượng.' : undefined}
+        onRetry={() => { counts.refetch(); appCounts.refetch(); requests.refetch(); attention.refetch() }}
         cells={[
           { label: 'Tin chờ duyệt', value: counts.data?.PENDING, to: '/dpv/tin', noun: 'tin chờ duyệt' },
           { label: 'Đơn chờ xét duyệt', value: appCounts.data?.PENDING, to: '/dpv/don', noun: 'đơn chờ xét duyệt' },
           { label: 'Yêu cầu hủy đang mở', value: requests.data?.open, to: '/dpv/thuc-tap?nhom=yeu-cau-huy', noun: 'yêu cầu hủy đang mở' },
+          { label: 'Thực tập cần chú ý', value: attention.data?.total, to: '/dpv/thuc-tap?nhom=can-chu-y', noun: 'thực tập cần chú ý' },
         ]} />
       <section className={styles.panel} aria-labelledby="tin-cho-duyet">
         <div className={styles.panelHead}>

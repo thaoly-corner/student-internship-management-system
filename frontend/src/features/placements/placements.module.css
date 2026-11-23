@@ -26,3 +26,14 @@
 .completionList { display: flex; flex-direction: column; gap: var(--space-sm); padding-left: 0; list-style: none; }
 .completionDone { color: #247b50; font-weight: 600; }
 .completionMissing { color: #9a5b16; font-weight: 600; }
+.mini { display: inline-flex; align-items: flex-start; gap: var(--space-sm); }
+.miniSquares { display: inline-flex; gap: 3px; padding-top: 4px; }
+.miniDone, .miniMissing { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--tone-done-ink); }
+.miniDone { background: var(--tone-done-ink); }
+.miniMissing { background: transparent; border-color: var(--ink-muted); }
+.scoreTable { width: 100%; border-collapse: collapse; }
+.scoreTable th, .scoreTable td { padding: var(--space-sm) 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.scoreTable td.score { text-align: right; white-space: nowrap; padding-left: var(--space-md); }
+.scoreTable tr.total th, .scoreTable tr.total td { font-weight: 600; border-top: 1px solid var(--edge); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); align-items: start; }
+@media (max-width: 1023px) { .pair { grid-template-columns: minmax(0, 1fr); } }

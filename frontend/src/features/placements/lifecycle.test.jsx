@@ -10,14 +10,14 @@ describe('Lịch sử và kết quả', () => {
   it('shows unpublished result before completion and scores after completion for the same placement', async () => {
     state.placements[0].status = 'IN_PROGRESS'
     const first = renderApp('/sv/thuc-tap')
-    expect(await screen.findByText('Kết quả thực tập chưa được công bố.')).toBeInTheDocument()
-    expect(screen.queryByText(/Điểm tổng kết/)).not.toBeInTheDocument()
+    expect(await screen.findByText('Tổng hợp kết quả hiển thị khi thực tập hoàn thành.')).toBeInTheDocument()
+    expect(screen.queryByText(/Kết quả tổng hợp/)).not.toBeInTheDocument()
     first.unmount()
     state.placements[0].status = 'COMPLETED'
-    server.use(http.get('/api/v1/placements/501/result', () => HttpResponse.json({ companyMean: 7, lecturerMean: 7.5, overall: 7.5 })))
+    server.use(http.get('/api/v1/placements/501/result', () => HttpResponse.json({ companyMean: 7, lecturerMean: 7.5, overall: 7.3 })))
     renderApp('/sv/thuc-tap')
-    expect(await screen.findByText('Điểm tổng kết: 7.5')).toBeInTheDocument()
-    expect(screen.getByText('Điểm doanh nghiệp: 7.0')).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: 'Kết quả tổng hợp 7,3' })).toBeInTheDocument()
+    expect(screen.getByRole('row', { name: 'Điểm doanh nghiệp (trung bình) 7,0' })).toBeInTheDocument()
   })
   it('opens the timeline and displays events in the order returned by the API', async () => {
     server.use(http.get('/api/v1/placements/501/trace', () => HttpResponse.json([
@@ -37,7 +37,7 @@ describe('Lịch sử và kết quả', () => {
     expect(await screen.findByRole('heading', { name: 'Kết quả thực tập', level: 1 })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Thực tập TT-2026-0501' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Xem lịch sử thực tập' })).toHaveAttribute('href', '/thuc-tap/501/lich-su')
-    expect(await screen.findByText('Kết quả thực tập chưa được công bố.')).toBeInTheDocument()
+    expect(await screen.findByText('Kết quả hiển thị sau khi thực tập hoàn thành.')).toBeInTheDocument()
   })
 
 })

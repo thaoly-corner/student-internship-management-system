@@ -27,9 +27,10 @@ public class PlacementController {
             @RequestParam(defaultValue = "false") boolean lecturerNeeded, @RequestParam(required = false) String q,
             @RequestParam(required = false) String className, @RequestParam(defaultValue = "false") boolean overdue,
             @RequestParam(defaultValue = "false") boolean openRequest, @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "false") boolean attention, @RequestParam(defaultValue = "false") boolean evaluationDue,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int size) {
         var result = query.list(user, new PlacementQueryService.Filter(termId, companyId, lecturerId, status, lecturerNeeded, q,
-                className, overdue, openRequest, sort), page, size);
+                className, overdue, openRequest, sort, attention, evaluationDue), page, size);
         return new PageResponse(result.getContent(), result.getNumber(), result.getSize(), result.getTotalElements());
     }
     @GetMapping("/companies")

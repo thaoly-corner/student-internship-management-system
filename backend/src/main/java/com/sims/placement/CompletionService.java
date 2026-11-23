@@ -38,11 +38,7 @@ public class CompletionService {
     public Summary summary(SimsUserDetails user, Long id) { return inspect(scope.requireVisible(user, id)); }
 
     private Summary inspect(Placement p) {
-        boolean ended = switch (p.getPeriodOverride()) {
-            case ENDED -> true;
-            case NOT_ENDED -> false;
-            case NONE -> !LocalDate.now(clock).isBefore(p.getPlannedEndDate());
-        };
+        boolean ended = p.isPeriodEnded(LocalDate.now(clock));
         return new Summary(p.getStatus(), p.getPlannedEndDate(), p.getPeriodOverride(), ended,
                 reports.findFirstByPlacementIdOrderByVersionDesc(p.getId()).isPresent(),
                 submitted(p.getId(), EvaluationType.COMPANY), submitted(p.getId(), EvaluationType.LECTURER));
@@ -82,6 +78,9 @@ public class CompletionService {
     public Summary changeOverride(SimsUserDetails user, Long id, PeriodOverride value, String reason, long version) {
         Placement p = mutable(user, id, version, reason);
         if (value == null) throw FieldRuleException.of("periodOverride", "REQUIRED");
+        // PA-35 (pending team review): the period cannot be declared ended before the placement has started (SRS §3.1, PA-15).
+        if (value == PeriodOverride.ENDED && LocalDate.now(clock).isBefore(p.getStartDate()))
+            throw new ApiException(HttpStatus.CONFLICT, "PERIOD_NOT_STARTED");
         PeriodOverride old = p.getPeriodOverride();
         p.changeOverride(value, reason.strip()); placements.saveAndFlush(p);
         audit.record(user.id(), "PLACEMENT_PERIOD_OVERRIDE_CHANGED", "placement", id, reason.strip(),
