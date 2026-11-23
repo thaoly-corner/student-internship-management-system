@@ -691,9 +691,78 @@ class DocumentApiTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"))
                 .andExpect(jsonPath(type.equals("COMPANY") ? "$.companyEvaluation" : "$.lecturerEvaluation").value(false));
         writeEvaluation(evaluator, type, evalInput(evaluation(evaluator, type), true), true).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select count(distinct sc.submission_revision) from evaluation_submission_criterion sc join evaluation e on e.id=sc.evaluation_id where e.placement_id=? and e.type=?", Long.class, placement.getId(), type)).isEqualTo(2);
         mvc.perform(get("/api/v1/placements/{id}/completion", placement.getId()).with(user(coordinator)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
         assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_type='placement' and entity_id=? and action='PLACEMENT_COMPLETED'", Long.class, placement.getId())).isEqualTo(1);
+    }
+
+    @Test
+    void traceAndResultRespectScopeAndHideScoresUntilCompleted() throws Exception {
+        ensureCriteria();
+        var outsiderCompany = companies.save(new Company("Ngoài phạm vi trace", null, null));
+        var outsider = account("dn.trace", Role.COMPANY, outsiderCompany.getId());
+        String trace = "/api/v1/placements/" + placement.getId() + "/trace";
+        String result = "/api/v1/placements/" + placement.getId() + "/result";
+        for (var viewer : new SimsUserDetails[] {student, companyUser, lecturer, coordinator})
+            mvc.perform(get(trace).with(user(viewer))).andExpect(status().isOk());
+        for (var viewer : new SimsUserDetails[] {otherStudent, otherLecturer, outsider})
+            mvc.perform(get(trace).with(user(viewer))).andExpect(status().isNotFound());
+        mvc.perform(get(result).with(user(otherStudent))).andExpect(status().isNotFound());
+        for (var viewer : new SimsUserDetails[] {companyUser, lecturer, coordinator})
+            mvc.perform(get(result).with(user(viewer))).andExpect(status().isForbidden());
+        jdbc.update("update placement set start_date=current_date - 3, planned_end_date=current_date + 10, status='IN_PROGRESS' where id=?", placement.getId());
+        submitFinal(student, "trace.pdf", pdf(64)).andExpect(status().isCreated());
+        writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), true), true).andExpect(status().isOk());
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk());
+        mvc.perform(get(result).with(user(student))).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("RESULT_NOT_AVAILABLE"));
+        String studentTrace=mvc.perform(get(trace).with(user(student))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(studentTrace).doesNotContain("8.5", "Nhận xét chung", "reopenReason");
+        var events=json.readTree(studentTrace);
+        int reportCount=0; Instant previous=Instant.MIN;
+        for (var event : events) {
+            Instant at=Instant.parse(event.get("at").asText()); assertThat(at).isAfterOrEqualTo(previous); previous=at;
+            if (event.get("action").asText().equals("FINAL_REPORT_SUBMITTED")) reportCount++;
+        }
+        assertThat(reportCount).isEqualTo(1);
+        String companyTrace=mvc.perform(get(trace).with(user(companyUser))).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(companyTrace).doesNotContain("FINAL_REPORT_SUBMITTED", "APPLICATION_SUBMITTED", "Nhận xét chung");
+        setPeriod(coordinator, "ENDED", "Test hoàn thành", placementVersion()).andExpect(status().isOk());
+        mvc.perform(get(result).with(user(student))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.companyMean").value(8.5)).andExpect(jsonPath("$.lecturerMean").value(8.5)).andExpect(jsonPath("$.overall").value(8.5));
+        long companyEvaluationId = jdbc.queryForObject("select id from evaluation where placement_id=? and type='COMPANY'", Long.class, placement.getId());
+        assertThat(jdbc.queryForObject("select snapshot_source from evaluation where id=?", String.class, companyEvaluationId)).isEqualTo("CAPTURED");
+        int snapshotCount = jdbc.queryForObject("select count(*) from evaluation_submission_criterion where evaluation_id=?", Integer.class, companyEvaluationId);
+        var added = evaluationCriteria.saveAndFlush(new com.sims.evaluation.EvaluationCriterion(com.sims.evaluation.EvaluationType.COMPANY,
+                "AFTER_SUBMISSION", "Tiêu chí mới", 999));
+        mvc.perform(get(result).with(user(student))).andExpect(status().isOk()).andExpect(jsonPath("$.overall").value(8.5));
+        assertThat(evaluation(companyUser, "COMPANY").get("criteria").size()).isEqualTo(snapshotCount);
+        assertThat(jdbc.queryForObject("select count(*) from evaluation_submission_criterion where evaluation_id=?", Integer.class, companyEvaluationId)).isEqualTo(snapshotCount);
+        evaluationCriteria.delete(added);
+        jdbc.update("update term set status='CLOSED' where id=?", placement.getTermId());
+        mvc.perform(get(result).with(user(student))).andExpect(status().isOk());
+        mvc.perform(get(trace).with(user(student))).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/placements/mine/results").with(user(student))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(placement.getId()));
+        mvc.perform(get("/api/v1/placements/mine/results").with(user(lecturer))).andExpect(status().isForbidden());
+        jdbc.update("delete from evaluation_score where evaluation_id in (select id from evaluation where placement_id=? and type='COMPANY')", placement.getId());
+        mvc.perform(get(result).with(user(student))).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("RESULT_NOT_AVAILABLE"));
+    }
+
+    @Test
+    void timelineDoesNotExposeEvaluationScoresCommentsOrReopenReasons() throws Exception {
+        ensureCriteria();
+        var submitted = responseJson(writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), true), true).andExpect(status().isOk()));
+        var body = json.createObjectNode().put("version", submitted.get("version").asLong()).put("reason", "Thông tin nội bộ cần bảo mật");
+        mvc.perform(post("/api/v1/placements/{id}/evaluations/COMPANY/reopen", placement.getId()).with(user(coordinator)).with(csrf())
+                .contentType("application/json").content(json.writeValueAsBytes(body))).andExpect(status().isOk());
+        String url = "/api/v1/placements/" + placement.getId() + "/trace";
+        for (var viewer : new SimsUserDetails[] { student, companyUser, lecturer, coordinator }) {
+            String payload = mvc.perform(get(url).with(user(viewer))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertThat(payload).doesNotContain("Thông tin nội bộ cần bảo mật", "Nhận xét chung", "8.5", "reopenReason", "comment");
+            if (viewer == coordinator) assertThat(payload).contains("EVALUATION_REOPENED");
+            else assertThat(payload).doesNotContain("EVALUATION_REOPENED");
+        }
     }
 
 }

@@ -16,6 +16,7 @@ export const ROLE_NAV = {
     { to: '/sv/tin', label: vi.nav.browsePostings, icon: Search, end: false },
     { to: '/sv/don', label: vi.nav.myApplications, icon: Send, end: true },
     { to: '/sv/thuc-tap', label: vi.nav.myInternship, icon: BriefcaseBusiness, end: true },
+    { to: '/sv/ket-qua', label: 'Kết quả thực tập', icon: BriefcaseBusiness, end: true },
     { to: '/sv/bao-cao', label: vi.nav.progress, icon: NotebookPen, end: false },
     { to: '/sv/tai-lieu', label: vi.nav.documents, icon: FolderOpen, end: true },
     { to: '/sv/ho-so', label: vi.nav.profile, icon: UserRound, end: true },

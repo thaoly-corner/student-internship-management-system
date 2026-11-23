@@ -162,6 +162,7 @@ public class Placement {
     }
 
     public Long getApprovedBy() { return approvedBy; }
+    public Instant getCompletedAt() { return completedAt; }
     public Instant getCancelledAt() { return cancelledAt; }
     public Long getCancelledBy() { return cancelledBy; }
     public String getCancellationReason() { return cancellationReason; }

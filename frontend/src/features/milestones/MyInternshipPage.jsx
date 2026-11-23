@@ -10,6 +10,7 @@ import { BlockError, EmptyState, ReadOnlyBanner, Skeleton } from '../../componen
 import { Tabs } from '../../components/Tabs.jsx'
 import { FlagChip } from '../../components/StatusPill.jsx'
 import { formatDate, formatDateTime, weekLabel } from '../../lib/format.js'
+import { LifecycleLink, StudentResult } from '../placements/LifecyclePage.jsx'
 import { CompletionSummary } from '../placements/CompletionSummary.jsx'
 import { DossierCover } from '../placements/DossierCover.jsx'
 import { pickOwnPlacement } from '../documents/DocumentsPage.jsx'
@@ -61,6 +62,8 @@ function Dossier({ placement: p }) {
         {notice && <Notice tone="success">{notice}</Notice>}
         <DossierCover placement={p} />
         <CompletionSummary placement={p} />
+        <LifecycleLink id={p.id} />
+        <StudentResult placementId={p.id} />
         {p.cancellation && (
           <ReadOnlyBanner>
             Đã hủy ngày {formatDateTime(p.cancellation.at)} · chỉ xem. <span className={styles.cancelNote}>Lý do: {p.cancellation.reason}</span>

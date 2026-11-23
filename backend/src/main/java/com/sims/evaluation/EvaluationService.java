@@ -24,15 +24,16 @@ import com.sims.user.Role;
 public class EvaluationService {
     private final EvaluationRepository evaluations;
     private final EvaluationScoreRepository scores;
+    private final EvaluationSubmissionCriterionRepository snapshots;
     private final EvaluationCriterionRepository criteria;
     private final PlacementRepository placements;
     private final AuditService audit;
     private final Clock clock;
     private final CompletionService completion;
     public EvaluationService(EvaluationRepository evaluations, EvaluationScoreRepository scores,
-            EvaluationCriterionRepository criteria, PlacementRepository placements, AuditService audit, Clock clock, CompletionService completion) {
+            EvaluationCriterionRepository criteria, PlacementRepository placements, AuditService audit, Clock clock, CompletionService completion, EvaluationSubmissionCriterionRepository snapshots) {
         this.evaluations = evaluations; this.scores = scores; this.criteria = criteria;
-        this.placements = placements; this.audit = audit; this.clock = clock; this.completion = completion;
+        this.placements = placements; this.audit = audit; this.clock = clock; this.completion = completion; this.snapshots = snapshots;
     }
 
     @Transactional(readOnly = true)
@@ -78,7 +79,11 @@ public class EvaluationService {
             String comment = optionalText("scoreComment", score.comment());
             if (score.score() != null || comment != null) scores.save(new EvaluationScore(evaluation.getId(), score.criterionId(), score.score(), comment));
         }
-        if (submit) evaluation.submit(clock.instant());
+        if (submit) {
+            evaluation.submit(clock.instant());
+            for (EvaluationCriterion criterion : active) snapshots.save(new EvaluationSubmissionCriterion(evaluation.getId(), evaluation.getSnapshotRevision(), criterion));
+            snapshots.flush();
+        }
         evaluations.saveAndFlush(evaluation);
         if (created) audit.record(user.id(), "EVALUATION_DRAFT_CREATED", "placement", placementId, null, null,
                 Map.of("evaluationId", evaluation.getId(), "type", type.name()));
@@ -125,10 +130,18 @@ public class EvaluationService {
         List<EvaluationCriterion> active = criteria.findByTypeAndActiveTrueOrderBySortOrderAsc(type);
         Map<Long, EvaluationScore> saved = e == null ? Map.of() : scores.findByEvaluationId(e.getId()).stream()
                 .collect(Collectors.toMap(EvaluationScore::getCriterionId, Function.identity()));
-        List<CriterionView> rows = active.stream().map(c -> {
-            EvaluationScore score = saved.get(c.getId());
-            return new CriterionView(c.getId(), c.getCode(), c.getLabelVi(), score == null ? null : score.getScore(), score == null ? null : score.getComment());
-        }).toList();
+        List<CriterionView> rows;
+        if (e != null && "SUBMITTED".equals(e.getStatus())) {
+            rows = snapshots.findByEvaluationIdAndSubmissionRevisionOrderBySortOrderAscIdAsc(e.getId(), e.getSnapshotRevision()).stream().map(c -> {
+                EvaluationScore score = saved.get(c.getCriterionId());
+                return new CriterionView(c.getCriterionId(), c.getCode(), c.getLabel(), score == null ? null : score.getScore(), score == null ? null : score.getComment());
+            }).toList();
+        } else {
+            rows = active.stream().map(c -> {
+                EvaluationScore score = saved.get(c.getId());
+                return new CriterionView(c.getId(), c.getCode(), c.getLabelVi(), score == null ? null : score.getScore(), score == null ? null : score.getComment());
+            }).toList();
+        }
         boolean editor = user.role() == (type == EvaluationType.COMPANY ? Role.COMPANY : Role.LECTURER);
         return new View(e == null ? null : e.getId(), type, e == null ? "DRAFT" : e.getStatus(),
                 e == null ? null : e.getVersion(), e == null ? null : e.getEvaluatorId(), e == null ? null : e.getComments(),

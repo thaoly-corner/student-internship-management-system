@@ -86,6 +86,8 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
             """)
     long countActiveForPosting(@Param("postingId") Long postingId);
 
+    List<Placement> findByStudentIdOrderByApprovedAtDescIdDesc(Long studentId);
+
     Optional<Placement> findByApplicationId(Long applicationId);
 
     /** X-04 scope for a Lecturer (FR-08, FR-31): the Lecturer is assigned to a placement of this student. */

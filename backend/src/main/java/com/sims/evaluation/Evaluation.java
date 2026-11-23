@@ -13,6 +13,8 @@ public class Evaluation {
     @Column(name = "evaluator_id", nullable = false) private Long evaluatorId;
     private String comments;
     @Column(name = "submitted_at") private Instant submittedAt;
+    @Column(name = "snapshot_source", length = 12) private String snapshotSource;
+    @Column(name = "snapshot_revision", nullable = false) private int snapshotRevision;
     @Column(name = "reopened_at") private Instant reopenedAt;
     @Column(name = "reopened_by") private Long reopenedBy;
     @Column(name = "reopen_reason") private String reopenReason;
@@ -23,12 +25,13 @@ public class Evaluation {
         this.placementId = placementId; this.type = type; this.evaluatorId = evaluatorId;
     }
     void edit(Long actor, String comments) { this.evaluatorId = actor; this.comments = comments; touch(); }
-    void submit(Instant at) { this.status = "SUBMITTED"; this.submittedAt = at; }
+    void submit(Instant at) { this.status = "SUBMITTED"; this.submittedAt = at; this.snapshotSource = "CAPTURED"; this.snapshotRevision++; }
     void reopen(Long actor, String reason, Instant at) {
         this.status = "DRAFT"; this.submittedAt = null; this.reopenedAt = at;
         this.reopenedBy = actor; this.reopenReason = reason; touch();
     }
     private void touch() { editToken = java.util.UUID.randomUUID().toString(); }
+    public int getSnapshotRevision() { return snapshotRevision; }
     public Long getId() { return id; }
     public Long getPlacementId() { return placementId; }
     public EvaluationType getType() { return type; }

@@ -96,3 +96,7 @@ The Vietnamese panel labels are working labels. The final wording is set with `D
 | 2026-11-03 | Added DEC-11 (green completion cells).
 | 2026-11-03 | Added DEC-10 (visual direction).
 | 2026-11-03 | Added DEC-08 and DEC-09. Remaining open questions answered as proposals in PROPOSED_ANSWERS.md (PA-xx), pending team review. |
+
+## Confirmation for PA-05 (2026-11-23)
+
+The project owner confirmed equal 50/50 Company and Lecturer weights and subsequently specified rounding the overall result to one decimal place, with ties rounded up (7.25 → 7.3). The Company mean, Lecturer mean and overall result are displayed to one decimal place, rounded half up; the overall result is calculated from the unrounded means. This supersedes the earlier 0.5 rounding proposal.

@@ -1,3 +1,4 @@
+import { LifecycleLink } from './LifecyclePage.jsx'
 import { CompletionSummary } from './CompletionSummary.jsx'
 import { CoordinatorEvaluations } from '../evaluations/EvaluationPage.jsx'
 import { CoordinatorRequests } from './CancellationRequests.jsx'
@@ -77,6 +78,7 @@ function Placement({ id }) {
       {p.cancellation && <Notice tone="info"><p>Thực tập đã hủy · {p.cancellation.by} · {formatDateTime(p.cancellation.at)}.</p><p className={styles.reason}>Lý do: {p.cancellation.reason}</p></Notice>}
       <div className={styles.main}>
           <DossierCover placement={p} />
+          <LifecycleLink id={p.id} />
           <CompletionSummary placement={p} coordinator />
           <Tabs label="Nội dung hồ sơ" items={[
             { to: `/dpv/thuc-tap/${id}?muc=tien-do`, label: 'Tiến độ' },

@@ -42,6 +42,9 @@ const problem = (status, code, title, detail, fieldErrors) =>
     { status, headers: { 'Content-Type': 'application/problem+json' } })
 
 export const handlers = [
+  http.get('/api/v1/placements/mine/results', () => HttpResponse.json(state.placements.filter((p) => p.student.id === state.session?.id).map((p) => ({ id: p.id, code: p.code, status: p.status })))),
+  http.get('/api/v1/placements/:id/result', () => HttpResponse.json({ code: 'RESULT_NOT_AVAILABLE', detail: 'Kết quả thực tập chưa được công bố.' }, { status: 409 })),
+  http.get('/api/v1/placements/:id/trace', () => HttpResponse.json([])),
   http.get('/api/v1/placements/:id/completion', ({ params }) => {
     const p = state.placements.find((item) => item.id === Number(params.id))
     return p ? HttpResponse.json({ status: p.status, plannedEndDate: p.plannedEndDate, periodOverride: 'NONE',
