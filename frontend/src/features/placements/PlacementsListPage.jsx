@@ -78,10 +78,10 @@ export function PlacementsListPage() {
         <span className={styles.inlineActions}>
           <Link to={`/gv/thuc-tap/${p.id}/moc`} aria-label={`Mốc công việc của ${p.student.fullName}`}>Mốc công việc</Link>
           <Link to={`/gv/thuc-tap/${p.id}/bao-cao`} aria-label={`Báo cáo tiến độ của ${p.student.fullName}`}>Báo cáo</Link>
-          <LifecycleLink id={p.id} />
+          <LifecycleLink id={p.id} name={p.student.fullName} />
           <Link to={`/gv/thuc-tap/${p.id}/danh-gia`} aria-label={`Đánh giá ${p.student.fullName}`}>Đánh giá</Link>
         </span>) }] : []),
-    ...(!coordinator && !lecturer ? [{ key: 'evaluation', header: 'Thao tác', align: 'end', render: (p) => <span className={styles.inlineActions}><Link to={`/dn/thuc-tap/${p.id}/danh-gia`} aria-label={`Đánh giá ${p.student.fullName}`}>Đánh giá</Link><LifecycleLink id={p.id} /></span> }] : []),
+    ...(!coordinator && !lecturer ? [{ key: 'evaluation', header: 'Thao tác', align: 'end', render: (p) => <span className={styles.inlineActions}><Link to={`/dn/thuc-tap/${p.id}/danh-gia`} aria-label={`Đánh giá ${p.student.fullName}`}>Đánh giá</Link><LifecycleLink id={p.id} name={p.student.fullName} /></span> }] : []),
   ]
   return <div className={styles.page}>
     <PageHeader title={coordinator ? 'Danh sách thực tập' : lecturer ? 'Sinh viên hướng dẫn' : 'Sinh viên thực tập tại công ty'} />

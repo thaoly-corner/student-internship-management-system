@@ -37,3 +37,9 @@
 .scoreTable tr.total th, .scoreTable tr.total td { font-weight: 600; border-top: 1px solid var(--edge); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); align-items: start; }
 @media (max-width: 1023px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+/* X-03 LifecycleTrace: an ordered list of steps; steps not reached yet are muted (COMPONENT-INVENTORY). */
+.trace { list-style: none; padding-left: 0; display: flex; flex-direction: column; }
+.traceStep { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-sm); padding: var(--space-md) 0; border-top: 1px solid var(--rule); }
+.traceStep:first-child { border-top: 0; }
+.traceMarker { color: var(--tone-done-ink); line-height: var(--lh-body); }
+.traceMuted .traceMarker, .traceMuted strong { color: var(--ink-muted); }

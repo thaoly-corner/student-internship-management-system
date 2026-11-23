@@ -45,6 +45,25 @@ export const handlers = [
   http.get('/api/v1/placements/mine/results', () => HttpResponse.json(state.placements.filter((p) => p.student.id === state.session?.id).map((p) => ({ id: p.id, code: p.code, status: p.status })))),
   http.get('/api/v1/placements/:id/result', () => HttpResponse.json({ code: 'RESULT_NOT_AVAILABLE', detail: 'Kết quả thực tập chưa được công bố.' }, { status: 409 })),
   http.get('/api/v1/placements/:id/trace', () => HttpResponse.json([])),
+  http.get('/api/v1/placements/:id/trace/steps', ({ params }) => {
+    const p = state.placements.find((item) => item.id === Number(params.id))
+    if (!p) return new HttpResponse(null, { status: 404 })
+    const company = state.session?.role === 'COMPANY'
+    const approved = { code: p.code, approvedAt: '2026-11-01T02:00:00Z', approvedBy: 'ThS. Phạm Thu Hà', company: p.company?.name, posting: p.posting?.name,
+      lecturer: p.lecturer?.name ?? null, startDate: p.startDate, plannedEndDate: p.plannedEndDate }
+    const outcome = { status: p.status, completedAt: p.status === 'COMPLETED' ? '2027-02-20T02:00:00Z' : null,
+      cancelledAt: p.cancellation?.at ?? null, cancelledBy: company ? null : p.cancellation?.by ?? null, cancellationReason: company ? null : p.cancellation?.reason ?? null }
+    const evaluation = (done) => done ? { status: 'SUBMITTED', submittedAt: '2027-02-16T02:00:00Z' } : { status: 'NONE', submittedAt: null }
+    if (company) return HttpResponse.json({ student: null, application: null, approved, progress: null, report: null,
+      companyEvaluation: evaluation(p.completion?.companyEvaluation), lecturerEvaluation: null, outcome })
+    return HttpResponse.json({
+      student: { fullName: p.student.fullName, studentCode: p.student.studentCode, className: 'MT22KH03' },
+      application: { submittedAt: '2026-10-20T02:00:00Z', decidedAt: '2026-11-01T02:00:00Z', decidedBy: 'ThS. Phạm Thu Hà' },
+      approved, progress: { updates: 3, comments: 2, milestonesCompleted: 1, milestonesTotal: 5 },
+      report: p.completion?.finalReport ? { currentVersion: 2, submittedAt: '2027-02-10T02:00:00Z', fileId: 9100, fileName: 'bao-cao-cuoi-ky.pdf' }
+        : { currentVersion: null, submittedAt: null, fileId: null, fileName: null },
+      companyEvaluation: evaluation(p.completion?.companyEvaluation), lecturerEvaluation: evaluation(p.completion?.lecturerEvaluation), outcome })
+  }),
   http.get('/api/v1/placements/:id/completion', ({ params }) => {
     const p = state.placements.find((item) => item.id === Number(params.id))
     return p ? HttpResponse.json({ status: p.status, plannedEndDate: p.plannedEndDate, periodOverride: 'NONE',

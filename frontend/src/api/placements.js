@@ -32,6 +32,8 @@ export const getResult = (id) => request(`/placements/${id}/result`)
 export const getResultEvaluations = (id) => request(`/placements/${id}/result/evaluations`)
 export const myResultPlacements = () => request('/placements/mine/results')
 export const getTrace = (id) => request(`/placements/${id}/trace`)
+/** X-03 LifecycleTrace steps, scoped on the server per role (FR-64). */
+export const getTraceSteps = (id) => request(`/placements/${id}/trace/steps`)
 export async function changePlannedEndDate(id, plannedEndDate, reason, version) {
   await ensureCsrf()
   return request(`/placements/${id}/planned-end-date`, { method: 'PUT', body: { plannedEndDate, reason, version } })

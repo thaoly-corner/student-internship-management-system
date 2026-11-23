@@ -38,13 +38,16 @@ public class LifecycleService {
     private final EvaluationScoreRepository scores;
     private final EvaluationSubmissionCriterionRepository snapshots;
     private final ObjectMapper json;
+    private final com.sims.student.StudentProfileRepository profiles;
+    private final com.sims.files.StoredFileRepository storedFiles;
     public LifecycleService(PlacementQueryService scope, PlacementRepository placements, ApplicationRepository applications, AuditService audit,
             AppUserRepository users, FinalReportRepository reports, MilestoneRepository milestones,
             ProgressUpdateRepository progress, CancellationRequestRepository requests, LecturerCommentRepository comments, EvaluationRepository evaluations,
-            EvaluationScoreRepository scores, EvaluationSubmissionCriterionRepository snapshots, ObjectMapper json) {
+            EvaluationScoreRepository scores, EvaluationSubmissionCriterionRepository snapshots, ObjectMapper json,
+            com.sims.student.StudentProfileRepository profiles, com.sims.files.StoredFileRepository storedFiles) {
         this.scope=scope; this.placements=placements; this.applications=applications; this.audit=audit; this.users=users; this.reports=reports;
         this.milestones=milestones; this.progress=progress; this.requests=requests; this.comments=comments; this.evaluations=evaluations;
-        this.scores=scores; this.snapshots=snapshots; this.json=json;
+        this.scores=scores; this.snapshots=snapshots; this.json=json; this.profiles=profiles; this.storedFiles=storedFiles;
     }
     public record Event(String id, String action, Instant at, String actor) { }
     private record Raw(String id, String action, Instant at, Long actor) { }
@@ -128,6 +131,68 @@ public class LifecycleService {
         users.findAllById(entries.stream().map(Raw::actor).filter(Objects::nonNull).distinct().toList()).forEach(u -> names.put(u.getId(),u.getFullName()));
         return entries.stream().map(e -> new Event(e.id(),e.action(),e.at(),e.actor()==null?"Hệ thống":names.get(e.actor()))).toList();
     }
+    public record StudentStep(String fullName, String studentCode, String className) { }
+    public record ApplicationStep(Instant submittedAt, Instant decidedAt, String decidedBy) { }
+    public record ApprovedStep(String code, Instant approvedAt, String approvedBy, String company, String posting,
+            String lecturer, java.time.LocalDate startDate, java.time.LocalDate plannedEndDate) { }
+    public record ProgressStep(int updates, int comments, int milestonesCompleted, int milestonesTotal) { }
+    public record ReportStep(Integer currentVersion, Instant submittedAt, Long fileId, String fileName) { }
+    public record EvaluationStep(String status, Instant submittedAt) { }
+    public record OutcomeStep(PlacementStatus status, Instant completedAt, Instant cancelledAt, String cancelledBy, String cancellationReason) { }
+    /**
+     * X-03 LifecycleTrace (FR-64, PAGE-LAYOUTS X-03): one entry per step, scoped on the server. A null step is not
+     * rendered. Company users get only the summary steps and their own evaluation; the Student, the assigned Lecturer
+     * and the Coordinator get every step. No step carries a score or an evaluation comment (PA-13).
+     */
+    public record Steps(StudentStep student, ApplicationStep application, ApprovedStep approved, ProgressStep progress,
+            ReportStep report, EvaluationStep companyEvaluation, EvaluationStep lecturerEvaluation, OutcomeStep outcome) { }
+
+    @Transactional(readOnly=true)
+    public Steps steps(SimsUserDetails user, Long id) {
+        Placement p=visible(user,id);
+        boolean company=user.role()==Role.COMPANY;
+        var app=applications.findById(p.getApplicationId()).orElse(null);
+        String posting=app==null?null:app.getPosting().getTitle();
+        String companyName=app==null?null:app.getPosting().getCompany().getName();
+        ApprovedStep approved=new ApprovedStep(p.getCode(),p.getApprovedAt(),name(p.getApprovedBy()),companyName,posting,
+                name(p.getLecturerId()),p.getStartDate(),p.getPlannedEndDate());
+        EvaluationStep companyEvaluation=evaluationStep(user,id,EvaluationType.COMPANY);
+        boolean cancelled=p.getStatus()==PlacementStatus.CANCELLED;
+        OutcomeStep outcome=new OutcomeStep(p.getStatus(),p.getCompletedAt(),p.getCancelledAt(),
+                company||!cancelled?null:name(p.getCancelledBy()),company||!cancelled?null:p.getCancellationReason());
+        if (company) return new Steps(null,null,approved,null,null,companyEvaluation,null,outcome);
+
+        var student=users.findById(p.getStudentId()).orElseThrow();
+        var profile=profiles.findById(p.getStudentId()).orElse(null);
+        StudentStep studentStep=new StudentStep(student.getFullName(),profile==null?null:profile.getStudentCode(),profile==null?null:profile.getClassName());
+        ApplicationStep application=app==null?null:new ApplicationStep(app.getSubmittedAt(),app.getDecidedAt(),name(app.getDecidedBy()));
+        var updates=progress.findByPlacementIdOrderByWeekStartDesc(id);
+        int commentCount=updates.isEmpty()?0:comments.findByProgressUpdateIdIn(updates.stream().map(ProgressUpdate::getId).toList()).size();
+        var items=milestones.findByPlacementIdOrderBySortOrderAscIdAsc(id);
+        ProgressStep progressStep=new ProgressStep(updates.size(),commentCount,(int) items.stream().filter(m -> m.getCompletedAt()!=null).count(),items.size());
+        ReportStep report=reports.findFirstByPlacementIdOrderByVersionDesc(id).map(r -> {
+            var file=storedFiles.findById(r.getStoredFileId()).orElse(null);
+            return new ReportStep(r.getVersion(),r.getSubmittedAt(),file==null?null:file.getId(),file==null?null:file.getOriginalName());
+        }).orElse(new ReportStep(null,null,null,null));
+        return new Steps(studentStep,application,approved,progressStep,report,companyEvaluation,evaluationStep(user,id,EvaluationType.LECTURER),outcome);
+    }
+
+    /**
+     * NONE, DRAFT or SUBMITTED. A Draft is shown only to the Coordinator and to the evaluating party itself; everyone
+     * else sees it as not submitted, because a Draft does not count as present (FR-55).
+     */
+    private EvaluationStep evaluationStep(SimsUserDetails user, Long id, EvaluationType type) {
+        var evaluation=evaluations.findByPlacementIdAndType(id,type).orElse(null);
+        if (evaluation==null) return new EvaluationStep("NONE",null);
+        if ("SUBMITTED".equals(evaluation.getStatus())) return new EvaluationStep("SUBMITTED",evaluation.getSubmittedAt());
+        boolean own=(type==EvaluationType.COMPANY && user.role()==Role.COMPANY) || (type==EvaluationType.LECTURER && user.role()==Role.LECTURER);
+        return new EvaluationStep(own || user.role()==Role.COORDINATOR ? "DRAFT" : "NONE",null);
+    }
+
+    private String name(Long userId) {
+        return userId==null?null:users.findById(userId).map(AppUser::getFullName).orElse(null);
+    }
+
     private Placement visible(SimsUserDetails user, Long id) {
         if (user!=null && user.role()==Role.STUDENT) {
             Placement p=placements.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,"NOT_FOUND"));

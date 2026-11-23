@@ -47,23 +47,23 @@ test('M19 · mọi màn hình theo vai trò: tiêu đề, axe và thời gian t�
   const posting = await first(page, '/api/v1/postings?size=1')
   await logout(page)
   await sweep(page, 'sv.2212358@sims.example.edu', ['/sv', '/sv/ho-so', '/sv/tin', `/sv/tin/${posting.id}`, '/sv/don',
-    '/sv/thuc-tap', '/sv/bao-cao', '/sv/bao-cao/moi', '/sv/tai-lieu', '/sv/ket-qua', `/thuc-tap/${running.id}/lich-su`], timings)
+    '/sv/thuc-tap', '/sv/bao-cao', '/sv/bao-cao/moi', '/sv/tai-lieu', '/sv/ket-qua', `/thuc-tap/${running.id}/truy-vet`], timings)
 
   await login(page, 'sv.2212349@sims.example.edu')
   const completed = (await (await page.request.get('/api/v1/placements?size=20')).json()).items.find((p) => p.status === 'COMPLETED')
   await logout(page)
   expect(completed, 'Chạy với dữ liệu seed mới (sv.2212349 đã hoàn thành)').toBeTruthy()
-  await sweep(page, 'sv.2212349@sims.example.edu', ['/sv/ket-qua', `/thuc-tap/${completed.id}/lich-su`], timings)
+  await sweep(page, 'sv.2212349@sims.example.edu', ['/sv/ket-qua', `/thuc-tap/${completed.id}/truy-vet`], timings)
 
   await login(page, 'dn.phan.quochuy@sims.example.edu')
   const own = await first(page, '/api/v1/postings?size=1')
   await logout(page)
   await sweep(page, 'dn.phan.quochuy@sims.example.edu', ['/dn', '/dn/tin', '/dn/tin/moi', `/dn/tin/${own.id}`, '/dn/sinh-vien',
-    `/dn/thuc-tap/${completed.id}/danh-gia`, `/thuc-tap/${completed.id}/lich-su`], timings)
+    `/dn/thuc-tap/${completed.id}/danh-gia`, `/thuc-tap/${completed.id}/truy-vet`], timings)
 
   await sweep(page, 'gv.nguyen.thimai@sims.example.edu', ['/gv', '/gv/sinh-vien', `/gv/thuc-tap/${completed.id}/moc`,
     `/gv/thuc-tap/${completed.id}/bao-cao`, `/gv/thuc-tap/${completed.id}/danh-gia`, `/sinh-vien/${completed.student.id}`,
-    `/thuc-tap/${completed.id}/lich-su`], timings)
+    `/thuc-tap/${completed.id}/truy-vet`], timings)
 
   await login(page, 'dpv.pham.thuha@sims.example.edu')
   const pending = await first(page, '/api/v1/postings?size=1')
@@ -71,7 +71,7 @@ test('M19 · mọi màn hình theo vai trò: tiêu đề, axe và thời gian t�
   await logout(page)
   await sweep(page, 'dpv.pham.thuha@sims.example.edu', ['/dpv', '/dpv/tin', `/dpv/tin/${pending.id}`, '/dpv/don',
     `/dpv/don/${application.id}`, '/dpv/thuc-tap', '/dpv/thuc-tap?nhom=can-chu-y', `/dpv/thuc-tap/${completed.id}`,
-    '/dpv/ky', '/dpv/ky/moi', '/dpv/mau-moc', `/thuc-tap/${completed.id}/lich-su`], timings)
+    '/dpv/ky', '/dpv/ky/moi', '/dpv/mau-moc', `/thuc-tap/${completed.id}/truy-vet`], timings)
 
   const sorted = timings.map((t) => t.ms).sort((a, b) => a - b)
   const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1]

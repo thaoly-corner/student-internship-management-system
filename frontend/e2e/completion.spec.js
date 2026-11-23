@@ -43,8 +43,8 @@ test('FR-59 · quyết định thời hạn có lý do, rồi trả về theo ng
   expect((await (await page.request.get(`/api/v1/placements/${running.id}/completion`)).json()).status).toBe('IN_PROGRESS')
 })
 
-test('FR-60 · cần chú ý → giảng viên nộp đánh giá → hoàn thành, X-03 và S-09 hiện kết quả', async ({ page }, info) => {
-  test.setTimeout(90000)
+test('FR-60 · cần chú ý → mở lại và nộp lại (C-01) → giảng viên nộp → hoàn thành, X-03 và S-09', async ({ page }, info) => {
+  test.setTimeout(120000)
   const [email, name] = info.project.name === 'chrome'
     ? ['sv.2212352@sims.example.edu', 'Đỗ Quang Huy'] : ['sv.2212355@sims.example.edu', 'Ngô Thanh Tùng']
   const placement = await ownPlacement(page, email, 'IN_PROGRESS')
@@ -59,6 +59,31 @@ test('FR-60 · cần chú ý → giảng viên nộp đánh giá → hoàn thàn
   await expect(row).toContainText('Đã hết đợt')
   await expect(row).toContainText('3/4 điều kiện')
   await expect(row).toContainText('Thiếu: đánh giá giảng viên')
+
+  // FR-56: the Coordinator reopens the Company evaluation with a reason, so it is due again for the Company.
+  await page.goto(`/dpv/thuc-tap/${placement.id}?muc=thao-tac`)
+  const evaluationRow = page.locator('div').filter({ has: page.getByText('Đánh giá của doanh nghiệp', { exact: true }) })
+    .filter({ has: page.getByRole('button', { name: 'Mở lại đánh giá' }) }).last()
+  await evaluationRow.getByRole('button', { name: 'Mở lại đánh giá' }).click()
+  const reopen = page.getByRole('dialog')
+  await reopen.getByLabel(/Lý do mở lại/).fill('Doanh nghiệp cần cập nhật điểm')
+  await reopen.getByRole('button', { name: 'Mở lại đánh giá' }).click()
+  await expect(page.getByText('Đã mở lại đánh giá.')).toBeVisible()
+  await logout(page)
+
+  // C-01 "Đánh giá cần nộp" (DEC-07) → C-05: the Company resubmits from its home panel.
+  await login(page, 'dn.phan.quochuy@sims.example.edu')
+  await page.goto('/dn')
+  await page.getByRole('region', { name: 'Đánh giá cần nộp' }).getByRole('link', { name: `Đánh giá ${name}` }).click()
+  await expect(page).toHaveURL(new RegExp(`/dn/thuc-tap/${placement.id}/danh-gia$`))
+  const companyFields = page.getByLabel('Điểm', { exact: true })
+  await expect(companyFields.first()).toBeEnabled()
+  for (const field of await companyFields.all()) await field.fill('8')
+  await page.getByRole('button', { name: 'Nộp đánh giá', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Nộp đánh giá' }).click()
+  await expect(page.getByText('Đã nộp đánh giá.')).toBeVisible()
+  await page.goto('/dn')
+  await expect(page.getByRole('region', { name: 'Đánh giá cần nộp' }).getByRole('link', { name: `Đánh giá ${name}` })).toHaveCount(0)
   await logout(page)
 
   // Before Completed the Student sees no scores and the server refuses them (PA-13).
@@ -84,26 +109,32 @@ test('FR-60 · cần chú ý → giảng viên nộp đánh giá → hoàn thàn
   await logout(page)
 
   // X-03 for the Coordinator: conditions, timeline and the result summary (FR-62–FR-64).
-  // Company mean 7,4 (seed) and Lecturer mean 8,0 → 7,7 (one decimal, PA-05).
+  // Company mean 8,0 (resubmitted) and Lecturer mean 8,0 → 8,0 (one decimal, PA-05).
   await login(page, 'dpv.pham.thuha@sims.example.edu')
-  await page.goto(`/thuc-tap/${placement.id}/lich-su`)
+  await page.goto(`/thuc-tap/${placement.id}/truy-vet`)
   await expect(page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' }).getByText('Giảng viên đã nộp đánh giá')).toBeVisible()
   await expect(page.getByRole('list', { name: 'Dòng thời gian thực tập' }).getByText('Hoàn thành thực tập')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Tổng hợp kết quả' }).getByRole('row', { name: 'Kết quả tổng hợp 7,7' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Tổng hợp kết quả' }).getByRole('row', { name: 'Kết quả tổng hợp 8,0' })).toBeVisible()
+  // LifecycleTrace (FR-64): eight steps; staff download the current final report from the report step (PA-11).
+  const trace = page.getByRole('list', { name: 'Các bước thực tập' })
+  await expect(trace.getByRole('listitem')).toHaveCount(8)
+  const download = trace.getByRole('link', { name: 'Tải xuống báo cáo cuối kỳ' })
+  expect((await page.request.get(await download.getAttribute('href'))).status()).toBe(200)
   await logout(page)
 
   // The Company gets the limited X-03 without scores (FR-64).
   await login(page, 'dn.phan.quochuy@sims.example.edu')
-  await page.goto(`/thuc-tap/${placement.id}/lich-su`)
+  await page.goto(`/thuc-tap/${placement.id}/truy-vet`)
   await expect(page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Tổng hợp kết quả' })).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Các bước thực tập' }).getByRole('listitem')).toHaveCount(3)
   expect((await page.request.get(`/api/v1/placements/${placement.id}/result`)).status()).toBe(403)
   await logout(page)
 
   // S-09: both evaluations with their scores, then the summary (FR-57).
   await login(page, email)
   await page.goto('/sv/ket-qua')
-  await expect(page.getByRole('region', { name: 'Đánh giá của doanh nghiệp' }).getByText('Cần kiểm tra kỹ hơn trước khi bàn giao.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Đánh giá của doanh nghiệp' }).getByRole('row', { name: /Kiến thức và kỹ năng chuyên môn.*8,0/ })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Đánh giá của giảng viên' }).getByRole('row', { name: /Tiến độ.*8,0/ })).toBeVisible()
-  await expect(page.getByRole('row', { name: 'Kết quả tổng hợp 7,7' })).toBeVisible()
+  await expect(page.getByRole('row', { name: 'Kết quả tổng hợp 8,0' })).toBeVisible()
 })

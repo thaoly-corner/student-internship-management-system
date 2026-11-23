@@ -783,6 +783,54 @@ class DocumentApiTest {
         mvc.perform(get(result).with(user(student))).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("RESULT_NOT_AVAILABLE"));
     }
 
+    /** X-03 LifecycleTrace steps (FR-64, PAGE-LAYOUTS X-03): every step for staff and the Student, a limited view for Company. */
+    @Test
+    void traceStepsAreScopedPerRoleAndNeverCarryScores() throws Exception {
+        ensureCriteria();
+        String steps = "/api/v1/placements/" + placement.getId() + "/trace/steps";
+        mvc.perform(get(steps)).andExpect(status().isUnauthorized());
+        var outsider = account("dn.steps", Role.COMPANY, companies.save(new Company("Công ty ngoài", null, null)).getId());
+        for (var unrelated : new SimsUserDetails[] { otherStudent, otherLecturer, outsider })
+            mvc.perform(get(steps).with(user(unrelated))).andExpect(status().isNotFound());
+
+        jdbc.update("update placement set start_date=current_date - 3, planned_end_date=current_date + 10, status='IN_PROGRESS' where id=?", placement.getId());
+        submitFinal(student, "steps.pdf", pdf(64)).andExpect(status().isCreated());
+        writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), false), false).andExpect(status().isOk()); // Draft
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk());
+
+        String asStudent = mvc.perform(get(steps).with(user(student))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.student.fullName").isNotEmpty())
+            .andExpect(jsonPath("$.application.submittedAt").isNotEmpty())
+            .andExpect(jsonPath("$.approved.code").value(placement.getCode()))
+            .andExpect(jsonPath("$.approved.lecturer").isNotEmpty())
+            .andExpect(jsonPath("$.progress.milestonesTotal").value(jdbc.queryForObject("select count(*) from milestone where placement_id=?", Integer.class, placement.getId())))
+            .andExpect(jsonPath("$.progress.updates").value(0))
+            .andExpect(jsonPath("$.report.currentVersion").value(1)).andExpect(jsonPath("$.report.fileName").value("steps.pdf"))
+            .andExpect(jsonPath("$.companyEvaluation.status").value("NONE")) // a Draft is not present (FR-55)
+            .andExpect(jsonPath("$.lecturerEvaluation.status").value("SUBMITTED"))
+            .andExpect(jsonPath("$.outcome.status").value("IN_PROGRESS"))
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(asStudent).doesNotContain("8.5", "Nhận xét chung", "score"); // PA-13
+        mvc.perform(get(steps).with(user(lecturer))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.companyEvaluation.status").value("NONE")).andExpect(jsonPath("$.lecturerEvaluation.status").value("SUBMITTED"));
+        mvc.perform(get(steps).with(user(coordinator))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.companyEvaluation.status").value("DRAFT")).andExpect(jsonPath("$.report.fileId").isNumber());
+        String asCompany = mvc.perform(get(steps).with(user(companyUser))).andExpect(status().isOk())
+            .andExpect(jsonPath("$.student").value(org.hamcrest.Matchers.nullValue())).andExpect(jsonPath("$.application").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.progress").value(org.hamcrest.Matchers.nullValue())).andExpect(jsonPath("$.report").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.lecturerEvaluation").value(org.hamcrest.Matchers.nullValue()))
+            .andExpect(jsonPath("$.companyEvaluation.status").value("DRAFT")) // its own Draft
+            .andExpect(jsonPath("$.approved.company").isNotEmpty())
+            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(asCompany).doesNotContain("steps.pdf", "8.5");
+
+        placementService.cancel(coordinator, placement.getId(), "Sinh viên chuyển kỳ", placementVersion());
+        mvc.perform(get(steps).with(user(coordinator))).andExpect(jsonPath("$.outcome.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.outcome.cancellationReason").value("Sinh viên chuyển kỳ")).andExpect(jsonPath("$.outcome.cancelledBy").isNotEmpty());
+        mvc.perform(get(steps).with(user(companyUser))).andExpect(jsonPath("$.outcome.status").value("CANCELLED"))
+            .andExpect(jsonPath("$.outcome.cancellationReason").value(org.hamcrest.Matchers.nullValue()));
+    }
+
     /** K-05 / K-01 attention (FR-62, FR-65, DEC-07) and C-01 / L-01 "Đánh giá cần nộp" (DEC-07) list filters. */
     @Test
     void listRowsCarryCompletionAndAttentionAndEvaluationDueFilters() throws Exception {

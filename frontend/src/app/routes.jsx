@@ -1,4 +1,4 @@
-import { LifecyclePage, StudentResultsPage } from '../features/placements/LifecyclePage.jsx'
+import { LegacyTraceRedirect, LifecyclePage, StudentResultsPage, StudentTracePage } from '../features/placements/LifecyclePage.jsx'
 import { EvaluationPage } from '../features/evaluations/EvaluationPage.jsx'
 import { LecturerProgressPage, ProgressDetailPage, ProgressFormPage, ProgressListPage } from '../features/progress/ProgressPages.jsx'
 import { MyInternshipPage } from '../features/milestones/MyInternshipPage.jsx'
@@ -47,6 +47,7 @@ export const routes = [
           { path: 'tin/:id', element: <StudentPostingPage /> },
           { path: 'don', element: <MyApplicationsPage /> },
           { path: 'thuc-tap', element: <MyInternshipPage /> },
+          { path: 'truy-vet', element: <StudentTracePage /> },
           { path: 'ket-qua', element: <StudentResultsPage /> },
           { path: 'bao-cao', element: <ProgressListPage /> },
           { path: 'bao-cao/moi', element: <ProgressFormPage /> },
@@ -90,7 +91,9 @@ export const routes = [
           { path: 'ky/:id/sua', element: <TermFormPage /> },
         ],
       },
-      { path: '/thuc-tap/:id/lich-su', element: <RequireRole roles={['STUDENT', 'COMPANY', 'LECTURER', 'COORDINATOR']} />, children: [{ index: true, element: <LifecyclePage /> }] },
+      // X-03 (PAGE-LAYOUTS): /thuc-tap/:id/truy-vet; the earlier /lich-su address redirects so old links keep working.
+      { path: '/thuc-tap/:id/truy-vet', element: <RequireRole roles={['STUDENT', 'COMPANY', 'LECTURER', 'COORDINATOR']} />, children: [{ index: true, element: <LifecyclePage /> }] },
+      { path: '/thuc-tap/:id/lich-su', element: <LegacyTraceRedirect /> },
       // X-04 is shared by two roles; the server further limits a Lecturer to their own students (FR-08).
       // X-05 is shared by three roles; the server limits it to the own / assigned / any placement (FR-42).
       {
