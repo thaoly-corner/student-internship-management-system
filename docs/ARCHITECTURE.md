@@ -144,7 +144,7 @@ Entities also keep the current-state audit columns the SRS names (`decided_by`, 
 - **Dates:** they are relative to a seed anchor of "today, Asia/Ho_Chi_Minh", so each scenario stays in the intended state whenever the seed is run. That makes it repeatable.
 - **Data set:**
   - **Terms:** one Open (HK1 2026–2027) and one Closed (HK2 2025–2026, readable).
-  - **Users:** 1 Coordinator, 3 Lecturers, 3 fictional companies with 1–2 users each (PA-28), and 15 students (the 15th, sv.2212358, was added in M13 for the running-placement demo).
+  - **Users:** 1 Coordinator, 3 Lecturers, 3 fictional companies with 1–2 users each (PA-28), and 15 students (the 15th, sv.2212358, was added in M13 for the running-placement demo). I4 adds one Completed placement (sv.2212349) and two ended placements waiting for their Lecturer evaluation (sv.2212352, sv.2212355), both on a back-dated Sông Xanh posting.
   - **Milestone template:** 5 items.
   - **Evaluation criteria:** the Appendix A proposal, 5 Company and 4 Lecturer criteria (OI-4).
   - **Postings in every status:** Pending, Published, Rejected (with a reason) and Closed, including one past its deadline.
