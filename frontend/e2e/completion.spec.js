@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
 
+// M17/M18 and the I4 gap items against the real stack. Each browser finishes its own seeded placement whose period
+// has ended by date, with a final report and a Submitted Company evaluation but only a Draft Lecturer evaluation
+// (SeedData.ATTENTION_STUDENTS), so the run never consumes data another spec needs. Needs a fresh seed.
 const password = process.env.SIMS_SEED_PASSWORD
 async function login(page, email) {
   await page.request.get('/api/v1/auth/csrf')
@@ -10,76 +13,97 @@ async function logout(page) {
   const token = decodeURIComponent((await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN').value)
   await page.request.post('/api/v1/auth/logout', { headers: { 'X-XSRF-TOKEN': token } })
 }
-async function scores(page) {
+async function ownPlacement(page, email, status) {
+  await login(page, email)
+  const data = await (await page.request.get('/api/v1/placements?size=20')).json()
+  await logout(page)
+  return data.items.find((p) => p.status === status)
+}
+async function setOverride(page, value, reason) {
+  await page.getByRole('combobox', { name: 'Quyết định thời hạn' }).selectOption(value)
+  await page.getByRole('button', { name: 'Cập nhật quyết định thời hạn' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel(/Lý do/).fill(reason)
+  await dialog.getByRole('button', { name: 'Xác nhận' }).click()
+  await expect(dialog).toBeHidden()
+}
+
+test('FR-59 · quyết định thời hạn có lý do, rồi trả về theo ngày kết thúc dự kiến', async ({ page }) => {
+  const running = await ownPlacement(page, 'sv.2212358@sims.example.edu', 'IN_PROGRESS')
+  expect(running, 'Chạy với dữ liệu seed mới cho sinh viên 2212358').toBeTruthy()
+  await login(page, 'dpv.pham.thuha@sims.example.edu')
+  await page.goto(`/dpv/thuc-tap/${running.id}`)
+  const panel = page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' })
+  await setOverride(page, 'ENDED', 'Kiểm thử thời gian thực tập')
+  await expect(panel.getByText('Thời gian thực tập đã kết thúc')).toBeVisible()
+  await expect(panel.getByText('Quyết định thời hạn: Đã kết thúc')).toBeVisible()
+  await setOverride(page, 'NONE', 'Trả về theo ngày kết thúc dự kiến')
+  await expect(panel.getByText('Thời gian thực tập chưa kết thúc')).toBeVisible()
+  // A report, a Draft or a missing evaluation keeps it In progress (FR-60).
+  expect((await (await page.request.get(`/api/v1/placements/${running.id}/completion`)).json()).status).toBe('IN_PROGRESS')
+})
+
+test('FR-60 · cần chú ý → giảng viên nộp đánh giá → hoàn thành, X-03 và S-09 hiện kết quả', async ({ page }, info) => {
+  test.setTimeout(90000)
+  const [email, name] = info.project.name === 'chrome'
+    ? ['sv.2212352@sims.example.edu', 'Đỗ Quang Huy'] : ['sv.2212355@sims.example.edu', 'Ngô Thanh Tùng']
+  const placement = await ownPlacement(page, email, 'IN_PROGRESS')
+  expect(placement, `Chạy với dữ liệu seed mới cho ${email}`).toBeTruthy()
+
+  // K-01 → K-05 "Cần chú ý" (FR-65, FR-62): the ended placement lists its missing condition.
+  await login(page, 'dpv.pham.thuha@sims.example.edu')
+  await page.goto('/dpv')
+  await page.getByRole('link', { name: /^Thực tập cần chú ý \d+ thực tập cần chú ý$/ }).click()
+  await expect(page.getByRole('link', { name: 'Cần chú ý' })).toHaveAttribute('aria-current', 'page')
+  const row = page.getByRole('table', { name: 'Danh sách thực tập' }).getByRole('row').filter({ hasText: name })
+  await expect(row).toContainText('Đã hết đợt')
+  await expect(row).toContainText('3/4 điều kiện')
+  await expect(row).toContainText('Thiếu: đánh giá giảng viên')
+  await logout(page)
+
+  // Before Completed the Student sees no scores and the server refuses them (PA-13).
+  await login(page, email)
+  await page.goto('/sv/thuc-tap')
+  await expect(page.getByText('Tổng hợp kết quả hiển thị khi thực tập hoàn thành.')).toBeVisible()
+  expect((await page.request.get(`/api/v1/placements/${placement.id}/result`)).status()).toBe(409)
+  await logout(page)
+
+  // L-01 "Đánh giá cần nộp" → L-04: the Draft counts as due (FR-55); submitting completes the placement.
+  await login(page, 'gv.nguyen.thimai@sims.example.edu')
+  await page.goto('/gv')
+  await page.getByRole('region', { name: 'Đánh giá cần nộp' }).getByRole('link', { name: `Đánh giá ${name}` }).click()
   const fields = page.getByLabel('Điểm', { exact: true })
   await expect(fields.first()).toBeVisible()
   for (const field of await fields.all()) await field.fill('8')
-}
-
-test('hoàn tất chỉ sau báo cáo và cả hai đánh giá', async ({ page }) => {
-  test.setTimeout(90000)
-  await login(page, 'sv.2212358@sims.example.edu')
-  const data = await (await page.request.get('/api/v1/placements?size=20')).json()
-  const placement = data.items.find((p) => p.status === 'IN_PROGRESS')
-  expect(placement, 'Chạy với dữ liệu seed mới cho sinh viên 2212358').toBeTruthy()
-  await logout(page)
-  await login(page, 'dpv.pham.thuha@sims.example.edu')
-  await page.goto(`/dpv/thuc-tap/${placement.id}`)
-  await page.getByRole('combobox', { name: 'Quyết định thời hạn' }).selectOption('ENDED')
-  await page.getByRole('button', { name: 'Cập nhật quyết định thời hạn' }).click()
-  let dialog = page.getByRole('dialog')
-  await dialog.getByLabel(/Lý do/).fill('Kiểm thử thời gian thực tập')
-  await dialog.getByRole('button', { name: 'Xác nhận' }).click()
-  await expect(page.getByText('Thời gian thực tập đã kết thúc')).toBeVisible()
-  await logout(page)
-  await login(page, 'sv.2212358@sims.example.edu')
-  await page.goto('/sv/thuc-tap')
-  await expect(page.getByText('Kết quả thực tập chưa được công bố.')).toBeVisible()
-  expect((await page.request.get(`/api/v1/placements/${placement.id}/result`)).status()).toBe(409)
-  await page.getByRole('link', { name: 'Xem lịch sử thực tập' }).click()
-  await expect(page.getByRole('list', { name: 'Dòng thời gian thực tập' })).toBeVisible()
-  await page.goto('/sv/tai-lieu')
-  const report = page.getByRole('region', { name: 'Báo cáo cuối kỳ', exact: true })
-  await report.locator('[data-file-input="bao-cao-cuoi-ky-tep"]').setInputFiles({ name: 'bao-cao.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.7\nTest') })
-  await report.getByRole('button', { name: 'Nộp báo cáo', exact: true }).click()
-  await expect(report.getByText('Đã nộp báo cáo cuối kỳ.')).toBeVisible()
-  await logout(page)
-  await login(page, 'dn.ly.ngochan@sims.example.edu')
-  await page.goto(`/dn/thuc-tap/${placement.id}/danh-gia`)
-  await scores(page)
   await page.getByRole('button', { name: 'Nộp đánh giá', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp đánh giá' }).click()
   await expect(page.getByText('Đã nộp đánh giá.')).toBeVisible()
-  await logout(page)
-  await login(page, 'gv.tran.quocbao@sims.example.edu')
-  await page.goto(`/gv/thuc-tap/${placement.id}/danh-gia`)
-  await scores(page)
-  await page.getByRole('button', { name: 'Lưu nháp' }).click()
-  await expect(page.getByText('Đã lưu bản nháp.')).toBeVisible()
-  await logout(page)
-  await login(page, 'dpv.pham.thuha@sims.example.edu')
-  await page.goto(`/dpv/thuc-tap/${placement.id}`)
-  await expect(page.getByText('Giảng viên chưa nộp đánh giá')).toBeVisible()
-  expect((await (await page.request.get(`/api/v1/placements/${placement.id}/completion`)).json()).status).toBe('IN_PROGRESS')
-  await logout(page)
-  await login(page, 'gv.tran.quocbao@sims.example.edu')
-  await page.goto(`/gv/thuc-tap/${placement.id}/danh-gia`)
-  await page.getByRole('button', { name: 'Nộp đánh giá', exact: true }).click()
-  dialog = page.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Nộp đánh giá' }).click()
-  await expect(page.getByText('Đã nộp đánh giá.')).toBeVisible()
   expect((await (await page.request.get(`/api/v1/placements/${placement.id}/completion`)).json()).status).toBe('COMPLETED')
+  await page.goto('/gv')
+  await expect(page.getByRole('region', { name: 'Đánh giá cần nộp' }).getByRole('link', { name: `Đánh giá ${name}` })).toHaveCount(0)
   await logout(page)
+
+  // X-03 for the Coordinator: conditions, timeline and the result summary (FR-62–FR-64).
+  // Company mean 7,4 (seed) and Lecturer mean 8,0 → 7,7 (one decimal, PA-05).
   await login(page, 'dpv.pham.thuha@sims.example.edu')
-  await page.goto(`/dpv/thuc-tap/${placement.id}`)
-  await expect(page.getByText('Giảng viên đã nộp đánh giá')).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Lịch sử thao tác' }).getByText('Hoàn tất thực tập')).toHaveCount(1)
-  await logout(page)
-  await login(page, 'sv.2212358@sims.example.edu')
-  await page.goto('/sv/thuc-tap')
-  await expect(page.getByText('Giảng viên đã nộp đánh giá')).toBeVisible()
-  await expect(page.getByText('Điểm tổng kết: 8.0')).toBeVisible()
-  await page.getByRole('link', { name: 'Xem lịch sử thực tập' }).click()
+  await page.goto(`/thuc-tap/${placement.id}/lich-su`)
+  await expect(page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' }).getByText('Giảng viên đã nộp đánh giá')).toBeVisible()
   await expect(page.getByRole('list', { name: 'Dòng thời gian thực tập' }).getByText('Hoàn thành thực tập')).toBeVisible()
-  expect((await (await page.request.get(`/api/v1/placements/${placement.id}/completion`)).json()).status).toBe('COMPLETED')
+  await expect(page.getByRole('region', { name: 'Tổng hợp kết quả' }).getByRole('row', { name: 'Kết quả tổng hợp 7,7' })).toBeVisible()
+  await logout(page)
+
+  // The Company gets the limited X-03 without scores (FR-64).
+  await login(page, 'dn.phan.quochuy@sims.example.edu')
+  await page.goto(`/thuc-tap/${placement.id}/lich-su`)
+  await expect(page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Tổng hợp kết quả' })).toHaveCount(0)
+  expect((await page.request.get(`/api/v1/placements/${placement.id}/result`)).status()).toBe(403)
+  await logout(page)
+
+  // S-09: both evaluations with their scores, then the summary (FR-57).
+  await login(page, email)
+  await page.goto('/sv/ket-qua')
+  await expect(page.getByRole('region', { name: 'Đánh giá của doanh nghiệp' }).getByText('Cần kiểm tra kỹ hơn trước khi bàn giao.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Đánh giá của giảng viên' }).getByRole('row', { name: /Tiến độ.*8,0/ })).toBeVisible()
+  await expect(page.getByRole('row', { name: 'Kết quả tổng hợp 7,7' })).toBeVisible()
 })
