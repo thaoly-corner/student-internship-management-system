@@ -186,6 +186,56 @@ class SeedRunnerTest {
         assertThat(jdbc.queryForObject("select count(*) from posting p join placement pl on pl.posting_id = p.id where pl.status = 'IN_PROGRESS' and p.status = 'CLOSED'", Long.class)).isEqualTo(3); // running + two Cần chú ý (I4)
     }
 
+    @Autowired com.sims.placement.CompletionService completion;
+    @Autowired com.sims.evaluation.EvaluationService evaluationService;
+
+    /**
+     * M19 · FR-69, NFR-10: every approval, rejection, override, reopening and submission carries its acting user and
+     * time. The seed goes through the real services (submissions, approvals, rejections); this test adds a period
+     * override, an end-date change and an evaluation reopening, then checks every row of those actions. It reseeds at
+     * the end so the other tests see the plain seed whatever their order.
+     */
+    @Tag("FR-69")
+    @Test
+    void everyListedActionCarriesItsActorAndTime() {
+        var coordinator = new com.sims.security.SimsUserDetails(users.findByEmailIgnoreCase("dpv.pham.thuha@sims.example.edu").orElseThrow());
+        String placementOf = "select pl.%s from placement pl join app_user u on u.id = pl.student_id where u.email = ?";
+        Long running = jdbc.queryForObject(placementOf.formatted("id"), Long.class, "sv.2212358@sims.example.edu");
+        LocalDate end = jdbc.queryForObject(placementOf.formatted("planned_end_date"), LocalDate.class, "sv.2212358@sims.example.edu");
+        completion.changeEndDate(coordinator, running, end.plusDays(7), "Gia hạn theo thỏa thuận",
+                jdbc.queryForObject("select version from placement where id = ?", Long.class, running));
+        completion.changeOverride(coordinator, running, com.sims.placement.PeriodOverride.NOT_ENDED, "Chờ xác nhận của doanh nghiệp",
+                jdbc.queryForObject("select version from placement where id = ?", Long.class, running));
+        Long waiting = jdbc.queryForObject(placementOf.formatted("id"), Long.class, "sv.2212352@sims.example.edu");
+        long evaluationVersion = jdbc.queryForObject("select version from evaluation where placement_id = ? and type = 'COMPANY'", Long.class, waiting);
+        evaluationService.reopen(coordinator, waiting, EvaluationType.COMPANY,
+                new com.sims.evaluation.EvaluationService.ReopenInput(evaluationVersion, "Bổ sung nhận xét"));
+        try {
+            List<String> listed = List.of(
+                    "POSTING_PUBLISHED", "APPLICATION_APPROVED",                                   // approvals
+                    "POSTING_REJECTED", "APPLICATION_REJECTED",                                    // rejections
+                    "PLACEMENT_PERIOD_OVERRIDE_CHANGED", "PLACEMENT_END_DATE_CHANGED",             // overrides
+                    "EVALUATION_REOPENED",                                                         // reopenings
+                    "POSTING_SUBMITTED", "APPLICATION_SUBMITTED", "PROGRESS_UPDATE_SUBMITTED",     // submissions
+                    "FINAL_REPORT_SUBMITTED", "EVALUATION_SUBMITTED");
+            for (String action : listed) {
+                assertThat(jdbc.queryForObject("select count(*) from audit_log where action = ?", Long.class, action))
+                        .as("%s is recorded", action).isPositive();
+                assertThat(jdbc.queryForObject("select count(*) from audit_log where action = ? and (actor_id is null or at is null)", Long.class, action))
+                        .as("%s rows without actor or time", action).isZero();
+            }
+            // Overrides and reopenings also keep the reason that FR-56 and FR-59 require (PA-14).
+            assertThat(jdbc.queryForObject("""
+                    select count(*) from audit_log where action in ('PLACEMENT_PERIOD_OVERRIDE_CHANGED', 'PLACEMENT_END_DATE_CHANGED',
+                    'EVALUATION_REOPENED', 'POSTING_REJECTED') and (reason is null or btrim(reason) = '')""", Long.class)).isZero();
+            // Only the date-driven transitions are recorded without a person, as the system (PA-22b).
+            assertThat(jdbc.queryForList("select distinct action from audit_log where actor_id is null order by 1", String.class))
+                    .isSubsetOf("PLACEMENT_COMPLETED", "PLACEMENT_STARTED");
+        } finally {
+            seed.run();
+        }
+    }
+
     @Tag("I4")
     @Test
     void seedsOneCompletedPlacementAndTwoEndedPlacementsWaitingForTheirLecturerEvaluation() {
