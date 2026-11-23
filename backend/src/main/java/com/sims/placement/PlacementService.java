@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sims.audit.AuditService;
+import com.sims.evaluation.EvaluationService;
 import com.sims.milestone.MilestoneService;
 import com.sims.placement.Placement.NewPlacement;
 import com.sims.common.error.ApiException;
@@ -38,15 +39,17 @@ public class PlacementService {
     private final Clock clock;
     private final AppUserRepository users;
     private final PostingRepository postings;
+    private final EvaluationService evaluations;
 
     public PlacementService(PlacementRepository placements, MilestoneService milestones, AuditService audit, Clock clock,
-            AppUserRepository users, PostingRepository postings) {
+            AppUserRepository users, PostingRepository postings, EvaluationService evaluations) {
         this.placements = placements;
         this.milestones = milestones;
         this.audit = audit;
         this.clock = clock;
         this.users = users;
         this.postings = postings;
+        this.evaluations = evaluations;
     }
 
     @Transactional
@@ -65,7 +68,7 @@ public class PlacementService {
 
     /**
      * FR-33 (Should): the Coordinator replaces the Lecturer. The previous Lecturer loses access at once (FR-31); their
-     * comments keep their author (PA-20). PA-20's voiding of a Draft evaluation applies once evaluations exist (M16).
+     * comments keep their author. A Draft Lecturer evaluation is archived in the audit and voided (PA-20).
      */
     @Transactional
     public Placement changeLecturer(SimsUserDetails user, Long id, Long lecturerId, long version) {
@@ -78,6 +81,7 @@ public class PlacementService {
         try { previous = p.changeLecturer(lecturerId); }
         catch (IllegalStateException ex) { throw new ApiException(HttpStatus.CONFLICT, ex.getMessage()); }
         catch (IllegalArgumentException ex) { throw FieldRuleException.of("lecturerId", ex.getMessage()); }
+        evaluations.voidLecturerDraft(id, user.id(), previous);
         placements.saveAndFlush(p);
         audit.record(user.id(), "LECTURER_CHANGED", "placement", id, null, Map.of("lecturerId", previous), Map.of("lecturerId", lecturerId));
         return p;

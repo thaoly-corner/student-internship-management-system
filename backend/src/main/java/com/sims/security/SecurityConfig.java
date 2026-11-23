@@ -106,6 +106,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, API + "/documents/*").hasRole("STUDENT")
                 .requestMatchers(HttpMethod.GET, API + "/placements/*/final-reports").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
                 .requestMatchers(HttpMethod.POST, API + "/placements/*/final-reports").hasRole("STUDENT")
+                .requestMatchers(HttpMethod.GET, API + "/placements/*/evaluations/*").hasAnyRole("COMPANY", "LECTURER", "COORDINATOR")
+                .requestMatchers(HttpMethod.PUT, API + "/placements/*/evaluations/*").hasAnyRole("COMPANY", "LECTURER")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/evaluations/*/submit").hasAnyRole("COMPANY", "LECTURER")
+                .requestMatchers(HttpMethod.POST, API + "/placements/*/evaluations/*/reopen").hasRole("COORDINATOR")
                 // M12: milestones (scope and assignment enforced in MilestoneService).
                 .requestMatchers(HttpMethod.GET, API + "/placements/*/milestones").hasAnyRole("STUDENT", "LECTURER", "COORDINATOR")
                 .requestMatchers(HttpMethod.POST, API + "/milestones/*/complete").hasRole("STUDENT")

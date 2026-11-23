@@ -16,3 +16,10 @@
 .inlineActions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .filterSelect { max-width: 280px; }
 @media (max-width: 1279px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+.coordinatorActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-lg);
+  align-items: start;
+}

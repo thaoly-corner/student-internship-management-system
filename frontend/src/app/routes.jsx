@@ -1,3 +1,4 @@
+import { EvaluationPage } from '../features/evaluations/EvaluationPage.jsx'
 import { LecturerProgressPage, ProgressDetailPage, ProgressFormPage, ProgressListPage } from '../features/progress/ProgressPages.jsx'
 import { MyInternshipPage } from '../features/milestones/MyInternshipPage.jsx'
 import { LecturerMilestonesPage } from '../features/milestones/LecturerMilestonesPage.jsx'
@@ -61,12 +62,14 @@ export const routes = [
           { path: 'tin/:id', element: <CompanyPostingPage /> },
           { path: 'tin/:id/sua', element: <PostingFormPage /> },
           { path: 'sinh-vien', element: <PlacementsListPage /> },
+          { path: 'thuc-tap/:id/danh-gia', element: <EvaluationPage /> },
         ],
       },
       { path: '/gv', element: <RequireRole role="LECTURER" />, children: [
         { index: true, element: <RoleHome /> }, { path: 'sinh-vien', element: <PlacementsListPage /> },
         { path: 'thuc-tap/:id/moc', element: <LecturerMilestonesPage /> },
         { path: 'thuc-tap/:id/bao-cao', element: <LecturerProgressPage /> },
+        { path: 'thuc-tap/:id/danh-gia', element: <EvaluationPage /> },
       ] },
       {
         path: '/dpv',

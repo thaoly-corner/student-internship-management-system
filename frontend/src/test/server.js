@@ -10,6 +10,7 @@ import { progressHandlers, seedProgress } from './progressFixture.js'
 import { cancellationHandlers } from './cancellationsFixture.js'
 import { postingHandlers, seedPostings } from './postingsFixture.js'
 import { applicationHandlers, seedApplications } from './applicationsFixture.js'
+import { evaluationHandlers } from './evaluationsFixture.js'
 
 export const PASSWORD = 'Thu-nghiem-2026'
 export const ACCOUNTS = {
@@ -33,7 +34,7 @@ export const state = {
   terms: seedTerms(),
   documents: seedDocuments(), finalReports: [], uploads: 0, serverRefusesType: false,
   milestones: seedMilestones(), template: seedTemplate(), completions: 0,
-  progress: seedProgress(), cancellations: [],
+  progress: seedProgress(), cancellations: [], evaluations: {},
 }
 
 const problem = (status, code, title, detail, fieldErrors) =>
@@ -91,6 +92,7 @@ handlers.push(
 handlers.push(...applicationHandlers(state), ...postingHandlers(state))
 
 handlers.push(...cancellationHandlers(state))
+handlers.push(...evaluationHandlers(state))
 handlers.push(...placementHandlers(state))
 handlers.push(...termHandlers(state))
 handlers.push(...documentHandlers(state))

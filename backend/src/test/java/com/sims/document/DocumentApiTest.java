@@ -363,4 +363,138 @@ class DocumentApiTest {
         } finally { executor.shutdownNow(); }
     }
 
+    @Autowired com.sims.evaluation.EvaluationCriterionRepository evaluationCriteria;
+    private void ensureCriteria() {
+        for (var type : com.sims.evaluation.EvaluationType.values()) {
+            if (evaluationCriteria.findByTypeAndActiveTrueOrderBySortOrderAsc(type).isEmpty()) {
+                evaluationCriteria.saveAndFlush(new com.sims.evaluation.EvaluationCriterion(type, "TEST_" + type, "Tiêu chí thử", 1));
+                evaluationCriteria.saveAndFlush(new com.sims.evaluation.EvaluationCriterion(type, "TEST_2_" + type, "Tiêu chí hai", 2));
+            }
+        }
+    }
+    private com.fasterxml.jackson.databind.JsonNode evaluation(SimsUserDetails who, String type) throws Exception {
+        return json.readTree(mvc.perform(get("/api/v1/placements/{id}/evaluations/{type}", placement.getId(), type).with(user(who)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+    }
+    private com.fasterxml.jackson.databind.node.ObjectNode evalInput(com.fasterxml.jackson.databind.JsonNode view, boolean complete) {
+        var input = json.createObjectNode(); input.set("id", view.get("id")); input.set("version", view.get("version"));
+        input.put("comments", "Nhận xét chung"); var items = input.putArray("scores"); int index = 0;
+        for (var criterion : view.get("criteria")) {
+            var score = items.addObject(); score.put("criterionId", criterion.get("id").asLong());
+            if (complete || index == 0) score.put("score", 8.5); else score.putNull("score");
+            score.put("comment", "Nhận xét"); index++;
+        }
+        return input;
+    }
+    private ResultActions writeEvaluation(SimsUserDetails who, String type, com.fasterxml.jackson.databind.JsonNode input, boolean submit) throws Exception {
+        String path = "/api/v1/placements/" + placement.getId() + "/evaluations/" + type + (submit ? "/submit" : "");
+        var request = submit ? post(path) : put(path);
+        return mvc.perform(request.with(user(who)).with(csrf()).contentType("application/json").content(json.writeValueAsBytes(input)));
+    }
+    private com.fasterxml.jackson.databind.JsonNode responseJson(ResultActions result) throws Exception {
+        return json.readTree(result.andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+    }
+    @Test
+    void evaluationsDraftSubmitLockReopenAndTwoTypes() throws Exception {
+        ensureCriteria();
+        var draft = responseJson(writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), false), false).andExpect(status().isOk()));
+        writeEvaluation(companyUser, "COMPANY", evalInput(draft, false), true).andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.fieldErrors[0].code").value("INCOMPLETE"));
+        var bad = evalInput(draft, true); ((com.fasterxml.jackson.databind.node.ObjectNode) bad.withArray("scores").get(0)).put("score", 10.1);
+        writeEvaluation(companyUser, "COMPANY", bad, false).andExpect(status().isUnprocessableEntity());
+        var submitted = responseJson(writeEvaluation(companyUser, "COMPANY", evalInput(draft, true), true).andExpect(status().isOk()));
+        writeEvaluation(companyUser, "COMPANY", evalInput(submitted, true), false).andExpect(status().isConflict());
+        writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select count(*) from evaluation where placement_id = ?", Long.class, placement.getId())).isEqualTo(2);
+        String url = "/api/v1/placements/" + placement.getId() + "/evaluations/COMPANY/reopen";
+        var reopen = json.createObjectNode().put("version", submitted.get("version").asLong()).put("reason", " ");
+        mvc.perform(post(url).with(user(coordinator)).with(csrf()).contentType("application/json").content(json.writeValueAsBytes(reopen))).andExpect(status().isUnprocessableEntity());
+        reopen.put("reason", "Cần bổ sung");
+        mvc.perform(post(url).with(user(coordinator)).with(csrf()).contentType("application/json").content(json.writeValueAsBytes(reopen)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("DRAFT")).andExpect(jsonPath("$.criteria[0].score").value(8.5));
+        assertThat(jdbc.queryForList("select action from audit_log where entity_type='placement' and entity_id=?", String.class, placement.getId()))
+                .contains("EVALUATION_DRAFT_CREATED", "EVALUATION_SUBMITTED", "EVALUATION_REOPENED");
+    }
+    @Test
+    void evaluationScopeCriteriaAndStaleVersion() throws Exception {
+        ensureCriteria();
+        mvc.perform(get("/api/v1/placements/{id}/evaluations/LECTURER", placement.getId()).with(user(otherLecturer))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/placements/{id}/evaluations/LECTURER", placement.getId()).with(user(companyUser))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/placements/{id}/evaluations/LECTURER", placement.getId()).with(user(student))).andExpect(status().isForbidden());
+        var otherCompany = companies.save(new Company("Doanh nghiệp khác", null, null));
+        var outsider = account("dn.b", Role.COMPANY, otherCompany.getId());
+        mvc.perform(get("/api/v1/placements/{id}/evaluations/COMPANY", placement.getId()).with(user(outsider))).andExpect(status().isNotFound());
+        var initial = evaluation(lecturer, "LECTURER"); var wrong = evalInput(initial, true);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) wrong.withArray("scores").get(0)).put("criterionId", evaluation(companyUser, "COMPANY").get("criteria").get(0).get("id").asLong());
+        writeEvaluation(lecturer, "LECTURER", wrong, false).andExpect(status().isUnprocessableEntity());
+        var duplicate = evalInput(initial, true); duplicate.withArray("scores").add(duplicate.withArray("scores").get(0).deepCopy());
+        writeEvaluation(lecturer, "LECTURER", duplicate, false).andExpect(status().isUnprocessableEntity());
+        var draft = responseJson(writeEvaluation(lecturer, "LECTURER", evalInput(initial, false), false).andExpect(status().isOk()));
+        var oldInput = evalInput(draft, false);
+        writeEvaluation(lecturer, "LECTURER", oldInput, false).andExpect(status().isOk());
+        writeEvaluation(lecturer, "LECTURER", oldInput, false).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STALE_STATE"));
+    }
+    @Test
+    void lecturerChangeRevokesOpenFormAndVoidsDraft() throws Exception {
+        ensureCriteria();
+        var draft = responseJson(writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), false), false).andExpect(status().isOk()));
+        var openForm = evalInput(draft, true);
+        placementService.changeLecturer(coordinator, placement.getId(), otherLecturer.id(), placement.getVersion());
+        writeEvaluation(lecturer, "LECTURER", openForm, false).andExpect(status().isNotFound());
+        assertThat(evaluation(otherLecturer, "LECTURER").get("id").isNull()).isTrue();
+        assertThat(jdbc.queryForObject("select count(*) from audit_log where entity_id=? and action='LECTURER_EVALUATION_DRAFT_VOIDED'", Long.class, placement.getId())).isEqualTo(1);
+    }
+    @Test
+    void completedPlacementCannotReopenEvaluation() throws Exception {
+        ensureCriteria();
+        var submitted = responseJson(writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk()));
+        jdbc.update("update placement set status='COMPLETED', completed_at=now() where id=?", placement.getId());
+        var body = json.createObjectNode().put("version", submitted.get("version").asLong()).put("reason", "Cần bổ sung");
+        mvc.perform(post("/api/v1/placements/{id}/evaluations/LECTURER/reopen", placement.getId()).with(user(coordinator)).with(csrf())
+                .contentType("application/json").content(json.writeValueAsBytes(body))).andExpect(status().isConflict());
+    }
+
+    @Autowired com.sims.evaluation.EvaluationService evaluationService;
+
+    @Test
+    void simultaneousDraftSavesRejectOneStaleWriter() throws Exception {
+        ensureCriteria();
+        var draft = responseJson(writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), false), false).andExpect(status().isOk()));
+        var payload = json.treeToValue(evalInput(draft, false), com.sims.evaluation.EvaluationService.Input.class);
+        var executor = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            var tasks = java.util.stream.IntStream.range(0, 2).mapToObj(i -> executor.submit(() -> {
+                start.await();
+                try { evaluationService.save(companyUser, placement.getId(), com.sims.evaluation.EvaluationType.COMPANY, payload, false); return "ok"; }
+                catch (org.springframework.dao.OptimisticLockingFailureException ex) { return "stale"; }
+            })).toList();
+            start.countDown();
+            assertThat(java.util.List.of(tasks.get(0).get(), tasks.get(1).get())).containsExactlyInAnyOrder("ok", "stale");
+        } finally { executor.shutdownNow(); }
+    }
+    @Test
+    void lecturerChangeKeepsSubmittedEvaluation() throws Exception {
+        ensureCriteria();
+        var submitted = responseJson(writeEvaluation(lecturer, "LECTURER", evalInput(evaluation(lecturer, "LECTURER"), true), true).andExpect(status().isOk()));
+        placementService.changeLecturer(coordinator, placement.getId(), otherLecturer.id(), placement.getVersion());
+        var kept = evaluation(otherLecturer, "LECTURER");
+        assertThat(kept.get("id").asLong()).isEqualTo(submitted.get("id").asLong());
+        assertThat(kept.get("status").asText()).isEqualTo("SUBMITTED");
+        writeEvaluation(lecturer, "LECTURER", evalInput(submitted, true), false).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void databaseEnforcesEvaluationUniquenessAndReopenReason() throws Exception {
+        ensureCriteria();
+        var saved = responseJson(writeEvaluation(companyUser, "COMPANY", evalInput(evaluation(companyUser, "COMPANY"), true), false).andExpect(status().isOk()));
+        long id = saved.get("id").asLong();
+        assertThatThrownBy(() -> jdbc.update("insert into evaluation (placement_id,type,status,evaluator_id,edit_token) select placement_id,type,status,evaluator_id,'test' from evaluation where id = ?", id))
+                .hasMessageContaining("ux_evaluation_placement_type");
+        assertThatThrownBy(() -> jdbc.update("insert into evaluation_score (evaluation_id,criterion_id,score) select evaluation_id,criterion_id,score from evaluation_score where evaluation_id = ? limit 1", id))
+                .hasMessageContaining("ux_evaluation_score_criterion");
+        assertThatThrownBy(() -> jdbc.update("update evaluation set reopened_at=now(), reopened_by=?, reopen_reason=null where id=?", coordinator.id(), id))
+                .hasMessageContaining("ck_evaluation_reopen");
+    }
+
 }

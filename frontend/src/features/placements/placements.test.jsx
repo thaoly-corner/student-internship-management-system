@@ -25,20 +25,21 @@ describe('M09 · placements', () => {
 
   it('K-06 expands the assignment form, saves it and refreshes the dossier and audit (FR-75)', async () => {
     const user = userEvent.setup()
-    renderApp('/dpv/thuc-tap/501')
+    renderApp('/dpv/thuc-tap/501?muc=thao-tac')
     await user.click(await screen.findByRole('button', { name: 'Phân công', exact: true }))
     expect(screen.getByRole('button', { name: 'Phân công', exact: true })).toHaveAttribute('aria-expanded', 'true')
-    await user.selectOptions(screen.getByLabelText(/Giảng viên hướng dẫn/), '21')
+    await user.selectOptions(screen.getByRole('combobox', { name: /Giảng viên hướng dẫn/ }), '21')
     await user.click(screen.getByRole('button', { name: 'Lưu phân công' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Đã phân công giảng viên hướng dẫn.')
     expect(screen.queryByRole('button', { name: 'Phân công', exact: true })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Lịch sử thao tác' }))
     expect(await within(screen.getByRole('list', { name: 'Lịch sử thao tác' })).findByText('Phân công giảng viên')).toBeInTheDocument()
     expect(state.placements[0].lecturer.id).toBe(21)
   })
 
   it('K-06 requires a cancellation reason, then becomes read-only with actor/date/history (FR-32)', async () => {
     const user = userEvent.setup()
-    renderApp('/dpv/thuc-tap/501')
+    renderApp('/dpv/thuc-tap/501?muc=thao-tac')
     await user.click(await screen.findByRole('button', { name: 'Hủy thực tập…' }))
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Hủy thực tập', exact: true }))
@@ -54,7 +55,7 @@ describe('M09 · placements', () => {
 
   it('K-06 shows stale-server refusals inside the cancellation dialog', async () => {
     const user = userEvent.setup()
-    renderApp('/dpv/thuc-tap/501')
+    renderApp('/dpv/thuc-tap/501?muc=thao-tac')
     await user.click(await screen.findByRole('button', { name: 'Hủy thực tập…' }))
     state.placements[0].version = 9
     const dialog = screen.getByRole('dialog')

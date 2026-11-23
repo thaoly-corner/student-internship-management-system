@@ -1,5 +1,6 @@
+import { CoordinatorEvaluations } from '../evaluations/EvaluationPage.jsx'
 import { CoordinatorRequests } from './CancellationRequests.jsx'
-import { useSearchParams } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import { DocumentsTab, MilestonesTab, ProgressTab } from './DossierTabs.jsx'
 import { useState } from 'react'
 import { useParams } from 'react-router'
@@ -41,6 +42,7 @@ function Placement({ id }) {
   const [cancelling, setCancelling] = useState(false)
   const p = query.data
   const mutable = p && ['APPROVED', 'IN_PROGRESS'].includes(p.status)
+  if (tab === 'danh-gia') return <Navigate to={`/dpv/thuc-tap/${id}?muc=thao-tac`} replace />
   if (query.isError && query.error instanceof ApiError && query.error.status === 404) return <ErrorPage code="404" />
   async function refresh() {
     await Promise.all(['placements', 'applications'].map((key) => client.invalidateQueries({ queryKey: [key] })))
@@ -72,29 +74,21 @@ function Placement({ id }) {
       <PageHeader title="Quản lý thực tập" subline={p.code} />
       {notice && <Notice tone="success">{notice}</Notice>}
       {p.cancellation && <Notice tone="info"><p>Thực tập đã hủy · {p.cancellation.by} · {formatDateTime(p.cancellation.at)}.</p><p className={styles.reason}>Lý do: {p.cancellation.reason}</p></Notice>}
-      <div className={styles.split}>
-        <div className={styles.main}>
+      <div className={styles.main}>
           <DossierCover placement={p} />
           <Tabs label="Nội dung hồ sơ" items={[
             { to: `/dpv/thuc-tap/${id}?muc=tien-do`, label: 'Tiến độ' },
             { to: `/dpv/thuc-tap/${id}?muc=moc`, label: 'Mốc công việc' },
             { to: `/dpv/thuc-tap/${id}?muc=tai-lieu`, label: 'Tài liệu và báo cáo' },
+            { to: `/dpv/thuc-tap/${id}?muc=thao-tac`, label: 'Thao tác điều phối' },
             { to: `/dpv/thuc-tap/${id}`, label: 'Lịch sử thao tác' }]} />
           {tab === 'tien-do' && <ProgressTab placementId={id} />}
           {tab === 'moc' && <MilestonesTab placementId={id} />}
           {tab === 'tai-lieu' && <DocumentsTab placementId={id} />}
-          {!['tien-do', 'moc', 'tai-lieu'].includes(tab) && <section aria-labelledby="lich-su-thuc-tap">
-            <h2 id="lich-su-thuc-tap" className={styles.panelTitle}>Lịch sử thao tác</h2>
-            {history.isPending && <Skeleton width="80%" />}
-            {history.isError && <BlockError message="Không tải được lịch sử thao tác." onRetry={() => history.refetch()} />}
-            {history.data && <AuditList items={history.data} />}
-          </section>}
-        </div>
-        <aside className={styles.rail}>
+          {tab === 'thao-tac' && <div className={styles.coordinatorActions}>
           <section className={styles.panel} aria-labelledby="thao-tac-dpv">
-            <h2 id="thao-tac-dpv" className={styles.panelTitle}>Thao tác của điều phối viên</h2>
+            <h2 id="thao-tac-dpv" className={styles.panelTitle}>Giảng viên hướng dẫn</h2>
             {!mutable ? <ReadOnlyBanner>Thực tập đã hoàn thành hoặc đã hủy · chỉ xem.</ReadOnlyBanner> : <>
-              <p><strong>Giảng viên hướng dẫn</strong></p>
               <p>{p.lecturer?.name ?? 'Chưa phân công'}</p>
               {<>
                 {p.lecturerNeeded && <p className={styles.meta}>Sinh viên chưa thể gửi báo cáo tiến độ hoặc hoàn thành mốc công việc khi chưa có giảng viên.</p>}
@@ -116,7 +110,14 @@ function Placement({ id }) {
             </>}
           </section>
           <CoordinatorRequests key={p.version} placement={p} onDecided={async (message) => { setNotice(message); await refresh(); await history.refetch() }} />
-        </aside>
+          <CoordinatorEvaluations placementId={id} />
+          </div>}
+          {!['tien-do', 'moc', 'tai-lieu', 'thao-tac'].includes(tab) && <section aria-labelledby="lich-su-thuc-tap">
+            <h2 id="lich-su-thuc-tap" className={styles.panelTitle}>Lịch sử thao tác</h2>
+            {history.isPending && <Skeleton width="80%" />}
+            {history.isError && <BlockError message="Không tải được lịch sử thao tác." onRetry={() => history.refetch()} />}
+            {history.data && <AuditList items={history.data} />}
+          </section>}
       </div>
       <ConfirmDialog open={cancelling} title={`Hủy thực tập của ${p.student.fullName}?`} danger reasonLabel="Lý do hủy" reasonRequired
         confirmLabel="Hủy thực tập" busyLabel="Đang hủy…" onConfirm={cancel} onClose={() => setCancelling(false)}>
