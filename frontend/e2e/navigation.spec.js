@@ -80,3 +80,46 @@ test('NFR-12 · mọi màn hình Must trong tối đa 3 lần bấm từ trang c
   await info.attach('nfr-12-clicks.json', { body: JSON.stringify(audit, null, 2), contentType: 'application/json' })
   console.log(`[${info.project.name}] NFR-12: ${audit.length} đường đi, nhiều nhất ${Math.max(...audit.map((a) => a.clicks))} lần bấm`)
 })
+
+async function apiLogin(page, email) {
+  await page.request.get('/api/v1/auth/csrf')
+  const token = decodeURIComponent((await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN').value)
+  expect((await page.request.post('/api/v1/auth/login', { headers: { 'X-XSRF-TOKEN': token }, data: { email, password } })).status()).toBe(200)
+}
+async function apiLogout(page) {
+  const token = decodeURIComponent((await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN').value)
+  await page.request.post('/api/v1/auth/logout', { headers: { 'X-XSRF-TOKEN': token } })
+}
+
+test('FR-04 · bản ghi ngoài phạm vi hiện X-02; C-04 và L-02 có cột điều kiện hoàn tất (FR-62)', async ({ page }) => {
+  await apiLogin(page, 'dpv.pham.thuha@sims.example.edu')
+  const all = (await (await page.request.get('/api/v1/placements?size=50')).json()).items
+  await apiLogout(page)
+  const byStudent = (code) => all.find((p) => p.student.studentCode === code)
+  const completed = byStudent('2212349') // Sông Xanh, TS. Nguyễn Thị Mai
+  const running = byStudent('2212358') // Mây Trắng, ThS. Trần Quốc Bảo
+
+  // Another student's trace, a Lecturer's non-assigned evaluation, another company's trace: X-02, no data.
+  for (const [email, path] of [
+    ['sv.2212358@sims.example.edu', `/thuc-tap/${completed.id}/truy-vet`],
+    ['gv.tran.quocbao@sims.example.edu', `/gv/thuc-tap/${completed.id}/danh-gia`],
+    ['dn.nguyen.vantai@sims.example.edu', `/thuc-tap/${running.id}/truy-vet`],
+  ]) {
+    await apiLogin(page, email)
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: 'Không tìm thấy trang' }), `${email} → ${path}`).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Các bước thực tập' })).toHaveCount(0)
+    await apiLogout(page)
+  }
+
+  // C-04 and L-02 rows carry CompletionMini (FR-62).
+  await apiLogin(page, 'dn.phan.quochuy@sims.example.edu')
+  await page.goto('/dn/sinh-vien')
+  await expect(page.getByRole('table', { name: 'Sinh viên thực tập tại công ty' }).getByRole('row').filter({ hasText: 'Phạm Ngọc Ánh' })).toContainText('4/4 điều kiện')
+  await apiLogout(page)
+  await apiLogin(page, 'gv.tran.quocbao@sims.example.edu')
+  await page.goto('/gv/sinh-vien')
+  const row = page.getByRole('table', { name: 'Sinh viên hướng dẫn' }).getByRole('row').filter({ hasText: 'Phan Minh Châu' })
+  await expect(row).toContainText(/\d\/4 điều kiện/)
+  await expect(row).toContainText('Thiếu:')
+})

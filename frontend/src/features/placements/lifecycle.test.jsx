@@ -74,6 +74,12 @@ describe('X-03 LifecycleTrace (FR-64)', () => {
     expect(limited.map((item) => item.querySelector('strong').textContent)).toEqual(['Thực tập đã duyệt', 'Đánh giá của doanh nghiệp', 'Hoàn thành'])
   })
 
+  it("FR-04: another student's placement shows X-02, not an empty trace", async () => {
+    renderApp('/thuc-tap/502/truy-vet')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy trang' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Các bước thực tập' })).not.toBeInTheDocument()
+  })
+
   it('the Student sidebar item opens the trace of the own placement', async () => {
     const user = userEvent.setup()
     renderApp('/sv')

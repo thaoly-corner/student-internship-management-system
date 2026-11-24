@@ -14,6 +14,7 @@ import { BlockError, ReadOnlyBanner, Skeleton } from '../../components/States.js
 import { TextArea } from '../../components/TextArea.jsx'
 import { TextField } from '../../components/TextField.jsx'
 import { formatDateTime } from '../../lib/format.js'
+import { ErrorPage } from '../errors/ErrorPage.jsx'
 import styles from './evaluations.module.css'
 
 const labels = { COMPANY: 'Đánh giá của doanh nghiệp', LECTURER: 'Đánh giá của giảng viên' }
@@ -23,8 +24,11 @@ export function EvaluationPage() {
   const { id } = useParams()
   const { user } = useSession()
   const type = user.role === 'COMPANY' ? 'COMPANY' : 'LECTURER'
-  const query = useQuery({ queryKey: ['evaluation', id, type], queryFn: () => getEvaluation(id, type) })
-  const placement = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id) })
+  const query = useQuery({ queryKey: ['evaluation', id, type], queryFn: () => getEvaluation(id, type), retry: false })
+  const placement = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id), retry: false })
+  // FR-04: a record outside the caller's scope (404) or role (403) shows X-02, not a broken page.
+  const denied = [query, placement].map((q) => q.error).find((e) => e instanceof ApiError && (e.status === 403 || e.status === 404))
+  if (denied) return <ErrorPage code={String(denied.status)} />
   const back = user.role === 'COMPANY' ? '/dn/sinh-vien' : '/gv/sinh-vien'
   return <div className={styles.page}>
     <Breadcrumb items={[{ to: back, label: user.role === 'COMPANY' ? 'Sinh viên thực tập' : 'Sinh viên hướng dẫn' }]} current={placement.data?.student.fullName ?? 'Đánh giá'} />

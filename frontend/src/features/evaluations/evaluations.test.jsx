@@ -7,6 +7,13 @@ import { ACCOUNTS, state } from '../../test/server.js'
 beforeEach(() => { state.session = ACCOUNTS['dn.test@sims.example.edu'] })
 
 describe('Đánh giá thực tập', () => {
+  it('FR-04: a Lecturer opening a placement that is not assigned to them gets X-02, not the form', async () => {
+    state.session = ACCOUNTS['gv.test@sims.example.edu']
+    renderApp('/gv/thuc-tap/501/danh-gia')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy trang' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nộp đánh giá' })).not.toBeInTheDocument()
+  })
+
   it('saves an incomplete draft, refuses incomplete and invalid submissions, then submits and locks', async () => {
     const user = userEvent.setup()
     renderApp('/dn/thuc-tap/501/danh-gia')

@@ -36,13 +36,52 @@ class PersistenceAcrossRestartTest {
         DB.stop();
     }
 
-    private static ConfigurableApplicationContext boot() {
+    private static ConfigurableApplicationContext boot(String... extra) {
         // Command-line arguments outrank application.properties (${DB_URL}), unlike builder defaults.
-        return new SpringApplicationBuilder(SimsApplication.class).run(
+        var args = new java.util.ArrayList<>(java.util.List.of(
                 "--spring.datasource.url=" + DB.getJdbcUrl(),
                 "--spring.datasource.username=" + DB.getUsername(),
                 "--spring.datasource.password=" + DB.getPassword(),
-                "--spring.main.web-application-type=none");
+                "--spring.main.web-application-type=none",
+                "--sims.storage.root=target/test-files/restart"));
+        args.addAll(java.util.List.of(extra));
+        return new SpringApplicationBuilder(SimsApplication.class).run(args.toArray(String[]::new));
+    }
+
+    /** Row counts and the key states of every business table, read through a fresh application context. */
+    private static java.util.Map<String, Object> snapshot(ConfigurableApplicationContext context) {
+        var jdbc = context.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+        var result = new java.util.TreeMap<String, Object>();
+        for (String table : java.util.List.of("term", "company", "app_user", "student_profile", "posting", "application", "placement",
+                "milestone", "progress_update", "lecturer_comment", "stored_file", "document", "final_report", "evaluation",
+                "evaluation_score", "evaluation_submission_criterion", "cancellation_request", "audit_log"))
+            result.put(table, jdbc.queryForObject("select count(*) from " + table, Long.class));
+        result.put("placement states", jdbc.queryForList("select code || ':' || status || ':' || period_override from placement order by code", String.class));
+        result.put("evaluation states", jdbc.queryForList("select placement_id || ':' || type || ':' || status from evaluation order by 1", String.class));
+        result.put("final reports", jdbc.queryForList("select placement_id || ':v' || version from final_report order by 1", String.class));
+        return result;
+    }
+
+    /**
+     * Every kind of record (I1–I4: terms, postings, applications, placements, milestones, progress updates and
+     * comments, files, final reports, evaluations with their criteria snapshot, audit rows) survives a restart.
+     * The first run loads the seed through the real services; the second run only reads.
+     */
+    @Tag("NFR-03")
+    @Tag("FR-67")
+    @Test
+    void theWholeSeedSurvivesARestart() {
+        java.util.Map<String, Object> before;
+        try (ConfigurableApplicationContext first = boot("--spring.profiles.active=seed", "--SIMS_SEED_PASSWORD=Thu-nghiem-seed-2026",
+                "--spring.flyway.clean-disabled=false")) {
+            before = snapshot(first);
+        }
+        assertThat((Long) before.get("final_report")).isPositive();
+        assertThat((Long) before.get("evaluation_submission_criterion")).isPositive();
+        assertThat((Long) before.get("progress_update")).isPositive();
+        try (ConfigurableApplicationContext second = boot()) {
+            assertThat(snapshot(second)).isEqualTo(before);
+        }
     }
 
     @Tag("NFR-03")

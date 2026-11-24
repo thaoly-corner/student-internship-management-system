@@ -1,6 +1,8 @@
 import { Link, Navigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { fileUrl } from '../../api/documents.js'
+import { ApiError } from '../../api/http.js'
+import { ErrorPage } from '../errors/ErrorPage.jsx'
 import { getPlacement, getResult, getResultEvaluations, getTrace, getTraceSteps, myResultPlacements } from '../../api/placements.js'
 import { useSession } from '../../app/session.jsx'
 import { Breadcrumb } from '../../components/Breadcrumb.jsx'
@@ -94,10 +96,13 @@ export function LifecycleTrace({ steps, staff }) {
 export function LifecyclePage() {
   const { id } = useParams()
   const { user } = useSession()
-  const placement = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id) })
-  const steps = useQuery({ queryKey: ['placements', 'trace-steps', id], queryFn: () => getTraceSteps(id) })
-  const query = useQuery({ queryKey: ['placements', 'trace', id], queryFn: () => getTrace(id) })
+  const placement = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id), retry: false })
+  const steps = useQuery({ queryKey: ['placements', 'trace-steps', id], queryFn: () => getTraceSteps(id), retry: false })
+  const query = useQuery({ queryKey: ['placements', 'trace', id], queryFn: () => getTrace(id), retry: false })
   const p = placement.data
+  // FR-04: a placement outside the caller's scope (404) shows X-02, not an empty dossier.
+  const denied = [placement, steps].map((q) => q.error).find((e) => e instanceof ApiError && (e.status === 403 || e.status === 404))
+  if (denied) return <ErrorPage code={String(denied.status)} />
   return <div className={styles.page}>
     <Breadcrumb items={[]} current={TITLE} />
     <PageHeader title={TITLE} />
