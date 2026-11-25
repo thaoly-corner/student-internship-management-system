@@ -10,6 +10,7 @@ import { Button } from '../../components/Button.jsx'
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx'
 import { Notice } from '../../components/Notice.jsx'
 import { PageHeader } from '../../components/PageHeader.jsx'
+import { useInDossier } from '../../components/Dossier.jsx'
 import { BlockError, ReadOnlyBanner, Skeleton } from '../../components/States.jsx'
 import { TextArea } from '../../components/TextArea.jsx'
 import { TextField } from '../../components/TextField.jsx'
@@ -24,6 +25,7 @@ export function EvaluationPage() {
   const { id } = useParams()
   const { user } = useSession()
   const type = user.role === 'COMPANY' ? 'COMPANY' : 'LECTURER'
+  const inDossier = useInDossier()
   const query = useQuery({ queryKey: ['evaluation', id, type], queryFn: () => getEvaluation(id, type), retry: false })
   const placement = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id), retry: false })
   // FR-04: a record outside the caller's scope (404) or role (403) shows X-02, not a broken page.
@@ -32,7 +34,7 @@ export function EvaluationPage() {
   const back = user.role === 'COMPANY' ? '/dn/sinh-vien' : '/gv/sinh-vien'
   return <div className={styles.page}>
     <Breadcrumb items={[{ to: back, label: user.role === 'COMPANY' ? 'Sinh viên thực tập' : 'Sinh viên hướng dẫn' }]} current={placement.data?.student.fullName ?? 'Đánh giá'} />
-    <PageHeader title={labels[type]} subline={placement.data ? `${placement.data.student.fullName} · ${placement.data.code}` : undefined} />
+    <PageHeader title={labels[type]} subline={placement.data && !inDossier ? `${placement.data.student.fullName} · ${placement.data.code}` : undefined} />
     {(query.isPending || placement.isPending) && <div aria-busy="true"><Skeleton width="60%" height={32} /></div>}
     {(query.isError || placement.isError) && <BlockError message={failureMessage(query.error ?? placement.error)} onRetry={() => { query.refetch(); placement.refetch() }} />}
     {query.data && placement.data && <EvaluationForm key={`${query.data.id}-${query.data.version}`} placementId={id} evaluation={query.data} />}

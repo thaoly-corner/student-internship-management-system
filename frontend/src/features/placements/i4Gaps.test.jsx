@@ -72,7 +72,7 @@ describe('X-03 điều kiện và tổng hợp kết quả (FR-62, FR-63)', () =
     state.placements[1].status = 'COMPLETED'
     server.use(http.get('/api/v1/placements/502/result', () => HttpResponse.json({ companyMean: 7.0, lecturerMean: 7.5, overall: 7.3 })))
     renderApp('/thuc-tap/502/truy-vet')
-    expect(await screen.findByRole('region', { name: 'Điều kiện hoàn tất thực tập' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Tiến trình thực tập' })).toBeInTheDocument()
     const summary = await screen.findByRole('region', { name: 'Tổng hợp kết quả' })
     const table = await within(summary).findByRole('table', { name: 'Tổng hợp kết quả thực tập' })
     expect(within(table).getByRole('row', { name: 'Kết quả tổng hợp 7,3' })).toBeInTheDocument()
@@ -85,16 +85,19 @@ describe('X-03 điều kiện và tổng hợp kết quả (FR-62, FR-63)', () =
     let called = false
     server.use(http.get('/api/v1/placements/502/result', () => { called = true; return HttpResponse.json({}) }))
     renderApp('/thuc-tap/502/truy-vet')
-    const summary = await screen.findByRole('region', { name: 'Tổng hợp kết quả' })
-    expect(within(summary).getByText('Tổng hợp kết quả hiển thị khi thực tập hoàn thành.')).toBeInTheDocument()
+    // Before Completed the Tổng quan of the dossier has no result panel and asks for no scores (PA-13).
+    expect(await screen.findByRole('region', { name: 'Tiến trình thực tập' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Tổng hợp kết quả' })).not.toBeInTheDocument()
     expect(called).toBe(false)
   })
 
   it('gives the company the limited view without the result summary', async () => {
     state.session = ACCOUNTS['dn.test@sims.example.edu']
     state.placements[1].status = 'COMPLETED'
+    // The old address leads to the Tổng quan of the Company dossier, which holds the chain (DEC-17).
     renderApp('/thuc-tap/502/lich-su')
-    expect(await screen.findByRole('region', { name: 'Điều kiện hoàn tất thực tập' })).toBeInTheDocument()
+    expect(await screen.findByRole('list', { name: 'Các bước thực tập' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Tiến trình thực tập' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Tổng hợp kết quả' })).not.toBeInTheDocument()
   })
 })

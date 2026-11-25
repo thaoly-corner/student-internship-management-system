@@ -58,10 +58,10 @@ test('M19 · mọi màn hình theo vai trò: tiêu đề, axe và thời gian t�
   await login(page, 'dn.phan.quochuy@sims.example.edu')
   const own = await first(page, '/api/v1/postings?size=1')
   await logout(page)
-  await sweep(page, 'dn.phan.quochuy@sims.example.edu', ['/dn', '/dn/tin', '/dn/tin/moi', `/dn/tin/${own.id}`, '/dn/sinh-vien',
+  await sweep(page, 'dn.phan.quochuy@sims.example.edu', ['/dn', '/dn/tin', '/dn/tin/moi', `/dn/tin/${own.id}`, '/dn/sinh-vien', `/dn/thuc-tap/${completed.id}`,
     `/dn/thuc-tap/${completed.id}/danh-gia`, `/thuc-tap/${completed.id}/truy-vet`], timings)
 
-  await sweep(page, 'gv.nguyen.thimai@sims.example.edu', ['/gv', '/gv/sinh-vien', `/gv/thuc-tap/${completed.id}/moc`,
+  await sweep(page, 'gv.nguyen.thimai@sims.example.edu', ['/gv', '/gv/sinh-vien', `/gv/thuc-tap/${completed.id}`, `/gv/thuc-tap/${completed.id}/moc`,
     `/gv/thuc-tap/${completed.id}/bao-cao`, `/gv/thuc-tap/${completed.id}/danh-gia`, `/sinh-vien/${completed.student.id}`,
     `/thuc-tap/${completed.id}/truy-vet`], timings)
 

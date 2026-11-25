@@ -1,8 +1,7 @@
-import { LegacyTraceRedirect, LifecyclePage, StudentResultsPage, StudentTracePage } from '../features/placements/LifecyclePage.jsx'
+import { LegacyTraceRedirect, LifecyclePage, StudentResultsPage } from '../features/placements/LifecyclePage.jsx'
 import { EvaluationPage } from '../features/evaluations/EvaluationPage.jsx'
-import { LecturerProgressPage, ProgressDetailPage, ProgressFormPage, ProgressListPage } from '../features/progress/ProgressPages.jsx'
+import { ProgressDetailPage, ProgressFormPage } from '../features/progress/ProgressPages.jsx'
 import { MyInternshipPage } from '../features/milestones/MyInternshipPage.jsx'
-import { LecturerMilestonesPage } from '../features/milestones/LecturerMilestonesPage.jsx'
 import { TemplatePage } from '../features/milestones/TemplatePage.jsx'
 import { DocumentsPage } from '../features/documents/DocumentsPage.jsx'
 import { RequireRole, RequireSession, RootRedirect, SharedShell } from './guards.jsx'
@@ -23,6 +22,7 @@ import { DecisionPage } from '../features/applications/DecisionPage.jsx'
 import { StudentProfilePage } from '../features/students/StudentProfilePage.jsx'
 import { PlacementsListPage } from '../features/placements/PlacementsListPage.jsx'
 import { PlacementPage } from '../features/placements/PlacementPage.jsx'
+import { CompanyDossierLayout, LecturerDossierLayout, LecturerProgressTab, MilestoneTabRedirect, PlacementOverview, StudentDossierLayout, StudentProgressTab, TraceTabRedirect } from '../features/placements/RoleDossiers.jsx'
 import { TermsPage } from '../features/terms/TermsPage.jsx'
 import { TermFormPage } from '../features/terms/TermFormPage.jsx'
 
@@ -46,13 +46,19 @@ export const routes = [
           { path: 'tin', element: <BrowsePostingsPage /> },
           { path: 'tin/:id', element: <StudentPostingPage /> },
           { path: 'don', element: <MyApplicationsPage /> },
-          { path: 'thuc-tap', element: <MyInternshipPage /> },
-          { path: 'truy-vet', element: <StudentTracePage /> },
-          { path: 'ket-qua', element: <StudentResultsPage /> },
-          { path: 'bao-cao', element: <ProgressListPage /> },
-          { path: 'bao-cao/moi', element: <ProgressFormPage /> },
-          { path: 'bao-cao/:updateId/sua', element: <ProgressFormPage /> },
-          { path: 'tai-lieu', element: <DocumentsPage /> },
+          // DEC-16: the placement dossier. Each inventory screen keeps its address and is one tab of it.
+          {
+            element: <StudentDossierLayout />,
+            children: [
+              { path: 'thuc-tap', element: <MyInternshipPage /> },
+              { path: 'bao-cao', element: <StudentProgressTab /> },
+              { path: 'bao-cao/moi', element: <ProgressFormPage /> },
+              { path: 'bao-cao/:updateId/sua', element: <ProgressFormPage /> },
+              { path: 'tai-lieu', element: <DocumentsPage /> },
+              { path: 'truy-vet', element: <TraceTabRedirect /> },
+              { path: 'ket-qua', element: <StudentResultsPage /> },
+            ],
+          },
         ],
       },
       {
@@ -65,14 +71,30 @@ export const routes = [
           { path: 'tin/:id', element: <CompanyPostingPage /> },
           { path: 'tin/:id/sua', element: <PostingFormPage /> },
           { path: 'sinh-vien', element: <PlacementsListPage /> },
-          { path: 'thuc-tap/:id/danh-gia', element: <EvaluationPage /> },
+          {
+            path: 'thuc-tap/:id',
+            element: <CompanyDossierLayout />,
+            children: [
+              { index: true, element: <PlacementOverview /> },
+              { path: 'danh-gia', element: <EvaluationPage /> },
+              { path: 'truy-vet', element: <TraceTabRedirect /> },
+            ],
+          },
         ],
       },
       { path: '/gv', element: <RequireRole role="LECTURER" />, children: [
         { index: true, element: <RoleHome /> }, { path: 'sinh-vien', element: <PlacementsListPage /> },
-        { path: 'thuc-tap/:id/moc', element: <LecturerMilestonesPage /> },
-        { path: 'thuc-tap/:id/bao-cao', element: <LecturerProgressPage /> },
-        { path: 'thuc-tap/:id/danh-gia', element: <EvaluationPage /> },
+        {
+          path: 'thuc-tap/:id',
+          element: <LecturerDossierLayout />,
+          children: [
+            { index: true, element: <PlacementOverview withProfile /> },
+            { path: 'bao-cao', element: <LecturerProgressTab /> },
+            { path: 'moc', element: <MilestoneTabRedirect /> },
+            { path: 'danh-gia', element: <EvaluationPage /> },
+            { path: 'truy-vet', element: <TraceTabRedirect /> },
+          ],
+        },
       ] },
       {
         path: '/dpv',
@@ -91,7 +113,8 @@ export const routes = [
           { path: 'ky/:id/sua', element: <TermFormPage /> },
         ],
       },
-      // X-03 (PAGE-LAYOUTS): /thuc-tap/:id/truy-vet; the earlier /lich-su address redirects so old links keep working.
+      // X-03 (PAGE-LAYOUTS): the Student's full page for any own placement; other roles go to their dossier's Tổng quan (DEC-17).
+      // The earlier /lich-su address redirects so old links keep working.
       { path: '/thuc-tap/:id/truy-vet', element: <RequireRole roles={['STUDENT', 'COMPANY', 'LECTURER', 'COORDINATOR']} />, children: [{ index: true, element: <LifecyclePage /> }] },
       { path: '/thuc-tap/:id/lich-su', element: <LegacyTraceRedirect /> },
       // X-04 is shared by two roles; the server further limits a Lecturer to their own students (FR-08).

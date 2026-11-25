@@ -20,6 +20,8 @@ All templates live inside `AppShell` (232px sidebar, then the white sheet inset 
 
 ## 2. Navigation per role
 
+> **Superseded in part by DEC-16, DEC-17 and DEC-18 (2026-11-25):** milestones and weekly reports share one "Tiến độ" tab (DEC-18). X-03 is the "Tiến trình thực tập" panel on each dossier's Tổng quan (DEC-17). the screens of one placement are now tabs of one dossier page per role (Student: "Kỳ thực tập của tôi" with S-06, S-07, S-08, X-03, S-09; Coordinator: K-06 with a Truy vết tab; Lecturer and Company: `/gv|/dn/thuc-tap/:id`). See [DECISION_LOG.md](DECISION_LOG.md).
+
 These follow the inventory §3 navigation. Indented items are reached from their parent screen, not from the sidebar. Every Must function is within 3 clicks of home (NFR-12).
 
 **Sinh viên** (Student)

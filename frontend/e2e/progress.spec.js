@@ -28,8 +28,9 @@ const nav = (page, name) => page.getByRole('navigation', { name: 'Điều hướ
 test('M13 · Student reports this week, the Lecturer comments, the Student sees the comment', async ({ page }, info) => {
   const work = `Tối ưu truy vấn báo cáo (${info.project.name} ${Date.now()})`
   await login(page, STUDENT, '/sv')
-  await nav(page, 'Báo cáo tiến độ').click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Báo cáo tiến độ' })).toBeVisible()
+  await nav(page, 'Kỳ thực tập của tôi').click()
+  await page.getByRole('navigation', { name: 'Nội dung thực tập' }).getByRole('link', { name: 'Tiến độ' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Báo cáo tiến độ' })).toBeVisible()
   await expect(page.getByRole('table', { name: 'Báo cáo tiến độ' }).getByText(/\d+ nhận xét/).first()).toBeVisible()
   await a11y(page)
 

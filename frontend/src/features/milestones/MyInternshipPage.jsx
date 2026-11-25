@@ -5,13 +5,11 @@ import { listPlacements } from '../../api/placements.js'
 import { listMilestones } from '../../api/milestones.js'
 import { reportingWeeks } from '../../api/progress.js'
 import { Notice } from '../../components/Notice.jsx'
-import { PageHeader } from '../../components/PageHeader.jsx'
 import { BlockError, EmptyState, ReadOnlyBanner, Skeleton } from '../../components/States.jsx'
-import { Tabs } from '../../components/Tabs.jsx'
 import { FlagChip } from '../../components/StatusPill.jsx'
 import { formatDate, formatDateTime, weekLabel } from '../../lib/format.js'
-import { LifecycleLink, ResultSummary } from '../placements/LifecyclePage.jsx'
 import { CompletionSummary } from '../placements/CompletionSummary.jsx'
+import { TraceLog } from '../placements/LifecyclePage.jsx'
 import { DossierCover } from '../placements/DossierCover.jsx'
 import { pickOwnPlacement } from '../documents/DocumentsPage.jsx'
 import { MilestoneList } from './MilestoneList.jsx'
@@ -22,15 +20,16 @@ import styles from './milestones.module.css'
 const NO_LECTURER = 'Chưa có giảng viên hướng dẫn. Bạn chưa thể đánh dấu hoàn thành mốc công việc hoặc gửi báo cáo tiến độ.'
 
 /**
- * S-06 Kỳ thực tập của tôi (FR-38, FR-39 S, FR-76). Cover, then the milestones; the rail lists what is next.
- * The progress-report tab joins with M13, the cancellation request with M14 and the trace link with I4 (DEC-06).
+ * S-06 Kỳ thực tập của tôi (FR-39 S, FR-76): the Tổng quan tab of the Student dossier (DEC-16). Cover, the
+ * "Tiến trình thực tập" panel (X-03 with the four completion conditions, DEC-17) and the folded log; the rail lists
+ * what is next. The milestones and the weekly reports are the "Tiến độ" tab (DEC-18); documents and the result are
+ * the dossier's other tabs.
  */
 export function MyInternshipPage() {
   const placements = useQuery({ queryKey: ['placements', 'own'], queryFn: () => listPlacements({ size: 20 }) })
   const placement = pickOwnPlacement(placements.data?.items)
   return (
     <div className={styles.page}>
-      <PageHeader title="Kỳ thực tập của tôi" />
       {placements.isPending && <div aria-busy="true"><Skeleton height={120} /></div>}
       {placements.isError && <BlockError message="Không tải được thông tin thực tập." onRetry={() => placements.refetch()} />}
       {placements.isSuccess && !placement && (
@@ -42,50 +41,30 @@ export function MyInternshipPage() {
 }
 
 function Dossier({ placement: p }) {
-  const client = useQueryClient()
-  const key = ['milestones', p.id]
-  const milestones = useQuery({ queryKey: key, queryFn: () => listMilestones(p.id) })
-  const [notice, setNotice] = useState('')
+  const milestones = useQuery({ queryKey: ['milestones', p.id], queryFn: () => listMilestones(p.id) })
   const active = p.status === 'APPROVED' || p.status === 'IN_PROGRESS'
   const next = nextMilestone(milestones.data?.items)
-
-  async function changed(message) {
-    await client.invalidateQueries({ queryKey: key })
-    await client.invalidateQueries({ queryKey: ['milestones', 'home'] })
-    setNotice(message)
-  }
 
   return (
     <div className={styles.split}>
       <div className={styles.main}>
         {active && p.lecturerNeeded && <Notice tone="warning">{NO_LECTURER}</Notice>}
-        {notice && <Notice tone="success">{notice}</Notice>}
         <DossierCover placement={p} />
         <CompletionSummary placement={p} />
-        <LifecycleLink id={p.id} />
-        <ResultSummary placementId={p.id} status={p.status} />
+        {p.status === 'COMPLETED' && <p>Thực tập đã hoàn thành. <Link to="/sv/ket-qua">Xem kết quả thực tập</Link></p>}
         {p.cancellation && (
           <ReadOnlyBanner>
             Đã hủy ngày {formatDateTime(p.cancellation.at)} · chỉ xem. <span className={styles.cancelNote}>Lý do: {p.cancellation.reason}</span>
           </ReadOnlyBanner>
         )}
-        <Tabs label="Nội dung thực tập" items={[{ to: '/sv/thuc-tap', label: 'Mốc công việc' }, { to: '/sv/bao-cao', label: 'Báo cáo tiến độ' }, { to: '/sv/tai-lieu', label: 'Tài liệu' }]} />
-        <section className={styles.section} aria-labelledby="moc-cong-viec">
-          <h2 id="moc-cong-viec" className={styles.sectionTitle}>Mốc công việc</h2>
-          {milestones.isPending && <div aria-busy="true"><Skeleton height={64} /></div>}
-          {milestones.isError && <BlockError message="Không tải được mốc công việc." onRetry={() => milestones.refetch()} />}
-          {milestones.data && (
-            <MilestoneList listing={milestones.data} onChanged={changed}
-              onStale={() => { setNotice(''); client.invalidateQueries({ queryKey: key }) }} />
-          )}
-        </section>
+        <TraceLog placementId={p.id} />
       </div>
       <aside className={styles.rail} aria-label="Việc cần làm">
         <section className={styles.panel} aria-labelledby="viec-can-lam">
           <h2 id="viec-can-lam" className={styles.panelTitle}>Việc cần làm</h2>
           <ul className={styles.todo}>
             <li>
-              <span className={styles.meta}>Mốc công việc tiếp theo</span>
+              <span className={styles.meta}>Mốc công việc tiếp theo · <Link to="/sv/bao-cao">Xem tiến độ</Link></span>
               {milestones.isPending ? <Skeleton width="70%" />
                 : next ? <span>{next.title} · hạn <span className="num">{formatDate(next.dueDate)}</span> {next.overdue && <FlagChip tone="negative">Quá hạn</FlagChip>}</span>
                   : <span>{milestones.data?.items.length ? 'Đã hoàn thành tất cả mốc công việc.' : 'Chưa có mốc công việc.'}</span>}
@@ -100,6 +79,37 @@ function Dossier({ placement: p }) {
         {(active || p.status === 'CANCELLED') && <StudentRequest placementId={p.id} />}
       </aside>
     </div>
+  )
+}
+
+/**
+ * The Student's milestones (FR-38, FR-39; S-06 content), the first part of the dossier's "Tiến độ" tab (DEC-18): the plan
+ * with its due dates; marking one done needs evidence and an assigned Lecturer (FR-76).
+ */
+export function StudentMilestonesSection() {
+  const client = useQueryClient()
+  const placements = useQuery({ queryKey: ['placements', 'own'], queryFn: () => listPlacements({ size: 20 }) })
+  const p = pickOwnPlacement(placements.data?.items)
+  const key = ['milestones', p?.id]
+  const milestones = useQuery({ queryKey: key, queryFn: () => listMilestones(p.id), enabled: Boolean(p) })
+  const [notice, setNotice] = useState('')
+  if (!p) return null
+  async function changed(message) {
+    await client.invalidateQueries({ queryKey: key })
+    await client.invalidateQueries({ queryKey: ['milestones', 'home'] })
+    setNotice(message)
+  }
+  return (
+    <section className={styles.section} aria-labelledby="moc-cong-viec">
+      <h2 id="moc-cong-viec" className={styles.sectionTitle}>Mốc công việc</h2>
+      {notice && <Notice tone="success">{notice}</Notice>}
+      {milestones.isPending && <div aria-busy="true"><Skeleton height={64} /></div>}
+      {milestones.isError && <BlockError message="Không tải được mốc công việc." onRetry={() => milestones.refetch()} />}
+      {milestones.data && (
+        <MilestoneList listing={milestones.data} onChanged={changed}
+          onStale={() => { setNotice(''); client.invalidateQueries({ queryKey: key }) }} />
+      )}
+    </section>
   )
 }
 

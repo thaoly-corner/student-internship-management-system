@@ -20,7 +20,8 @@ describe('M13 · S-07 Báo cáo tiến độ (FR-40, FR-41, FR-76)', () => {
     state.session = KHANG
     const user = userEvent.setup()
     renderApp('/sv')
-    await user.click(await screen.findByRole('link', { name: 'Báo cáo tiến độ' }).then(() => nav('Báo cáo tiến độ')))
+    await user.click(await screen.findByRole('link', { name: 'Kỳ thực tập của tôi' }).then(() => nav('Kỳ thực tập của tôi')))
+    await user.click(await screen.findByRole('link', { name: 'Tiến độ' }))
     const week1 = (await screen.findByRole('link', { name: 'Tuần 1 · 02/11 – 08/11/2026' })).closest('tr')
     expect(within(week1).getByText('1 nhận xét')).toBeInTheDocument()
     expect(within(week1).getByRole('link', { name: 'Xem báo cáo tuần 1' })).toBeInTheDocument()
@@ -102,11 +103,21 @@ describe('M13 · X-05, L-01, L-02, K-06 (FR-42, FR-43, FR-46)', () => {
     expect(screen.getByLabelText(/Nhận xét của giảng viên/)).toHaveValue('')
   })
 
-  it('L-02 shows the awaiting count and the report and milestone links', async () => {
+  it('L-02 shows the awaiting count and opens the dossier with one Tiến độ tab (DEC-16, DEC-18)', async () => {
     state.session = ACCOUNTS['gv.test@sims.example.edu']
+    const user = userEvent.setup()
     renderApp('/gv/sinh-vien')
     expect(await screen.findByRole('link', { name: '1 báo cáo chờ nhận xét của Lê Minh Khang' })).toHaveAttribute('href', '/thuc-tap/502/bao-cao/2')
-    expect(screen.getByRole('link', { name: 'Báo cáo tiến độ của Lê Minh Khang' })).toHaveAttribute('href', '/gv/thuc-tap/502/bao-cao')
+    await user.click(screen.getByRole('link', { name: 'Lê Minh Khang' }))
+    const tabs = await screen.findByRole('navigation', { name: 'Nội dung hồ sơ thực tập' })
+    expect(within(tabs).getAllByRole('link').map((link) => link.textContent)).toEqual(['Tổng quan', 'Tiến độ', 'Đánh giá'])
+    expect(within(tabs).getByRole('link', { name: 'Tiến độ' })).toHaveAttribute('href', '/gv/thuc-tap/502/bao-cao')
+    expect(within(tabs).getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('aria-current', 'page')
+    await user.click(within(tabs).getByRole('link', { name: 'Tiến độ' }))
+    // Milestones (the plan) above the weekly reports (the journal).
+    const headings = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent)
+    expect(headings.indexOf('Mốc công việc')).toBeGreaterThan(-1)
+    expect(headings.indexOf('Mốc công việc')).toBeLessThan(headings.indexOf('Báo cáo tiến độ'))
   })
 
   it('K-06 tabs show progress, milestones and documents read-only to the Coordinator', async () => {
@@ -115,9 +126,10 @@ describe('M13 · X-05, L-01, L-02, K-06 (FR-42, FR-43, FR-46)', () => {
     const user = userEvent.setup()
     renderApp('/dpv/thuc-tap/502')
     await user.click(await screen.findByRole('link', { name: 'Tiến độ' }))
+    // DEC-18: one Tiến độ tab holds the milestones and the weekly reports.
     expect(await screen.findByRole('link', { name: 'Tuần 2 · 09/11 – 15/11/2026' })).toHaveAttribute('href', '/thuc-tap/502/bao-cao/2')
-    await user.click(screen.getByRole('link', { name: 'Mốc công việc' }))
     expect(await screen.findByRole('heading', { level: 3, name: 'Demo sản phẩm' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mốc công việc' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Sửa|Xóa|Đánh dấu/ })).not.toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Tài liệu và báo cáo' }))
     expect(await screen.findByRole('link', { name: 'Tải xuống Hợp đồng thực tập' })).toBeInTheDocument()

@@ -46,9 +46,10 @@ describe('Đánh giá thực tập', () => {
     state.evaluations['501-COMPANY'] = { id: 10, version: 1, status: 'SUBMITTED', submittedAt: '2026-11-13T03:00:00Z', criteria: [] }
     const user = userEvent.setup()
     renderApp('/dpv/thuc-tap/501')
-    expect(await screen.findByRole('heading', { name: 'Lịch sử thao tác' })).toBeInTheDocument()
+    expect(await screen.findByText('Lịch sử thao tác', { selector: 'summary *' })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Thao tác điều phối', exact: true }))
-    expect(screen.queryByRole('heading', { name: 'Lịch sử thao tác' })).not.toBeInTheDocument()
+    // DEC-17: the folded history stays above the tabs on every tab.
+    expect(screen.getByText('Lịch sử thao tác', { selector: 'summary *' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Đánh giá', exact: true })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Giảng viên hướng dẫn' })).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Mở lại đánh giá' }))

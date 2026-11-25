@@ -32,7 +32,7 @@ describe('M09 · placements', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu phân công' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Đã phân công giảng viên hướng dẫn.')
     expect(screen.queryByRole('button', { name: 'Phân công', exact: true })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('link', { name: 'Lịch sử thao tác' }))
+    // DEC-17: the audited history is folded under the progress panel, above the tabs.
     expect(await within(screen.getByRole('list', { name: 'Lịch sử thao tác' })).findByText('Phân công giảng viên')).toBeInTheDocument()
     expect(state.placements[0].lecturer.id).toBe(21)
   })
@@ -65,12 +65,16 @@ describe('M09 · placements', () => {
     expect(state.placements[0].status).toBe('APPROVED')
   })
 
-  it('C-04 is scoped and L-02 links to the existing read-only student profile', async () => {
+  it('L-02 is scoped and its row opens the dossier, whose Tổng quan shows the read-only student profile (DEC-16)', async () => {
     state.session = ACCOUNTS['gv.test@sims.example.edu']
+    const user = userEvent.setup()
     renderApp('/gv/sinh-vien')
-    expect(await screen.findByRole('link', { name: 'Lê Minh Khang' })).toHaveAttribute('href', '/sinh-vien/11')
+    expect(await screen.findByRole('link', { name: 'Lê Minh Khang' })).toHaveAttribute('href', '/gv/thuc-tap/502')
     expect(screen.queryByText('Trần Thị Bảo Ngọc')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hủy thực tập…' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Lê Minh Khang' }))
+    expect(await screen.findByRole('region', { name: 'Hồ sơ sinh viên' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Tiến trình thực tập' })).toBeInTheDocument()
   })
 
   it('home counts use the same scope and lead to the right placement list', async () => {

@@ -1,4 +1,3 @@
-import { LifecycleLink } from './LifecyclePage.jsx'
 import { CompletionMini, PeriodEndedFlag } from './CompletionSummary.jsx'
 import { awaitingComment } from '../../api/progress.js'
 import { Link, useSearchParams } from 'react-router'
@@ -55,8 +54,8 @@ export function PlacementsListPage() {
   }
   const columns = [
     { key: 'student', header: 'Sinh viên', render: (p) => <span className={styles.titleCell}>
-      {coordinator ? <Link to={`/dpv/thuc-tap/${p.id}`}>{p.student.fullName}</Link>
-        : lecturer ? <Link to={`/sinh-vien/${p.student.id}`}>{p.student.fullName}</Link> : p.student.fullName}
+      {/* DEC-16: the name opens the placement dossier of the role (K-06, the Lecturer's or the Company's). */}
+      <Link to={`${coordinator ? '/dpv' : lecturer ? '/gv' : '/dn'}/thuc-tap/${p.id}`}>{p.student.fullName}</Link>
       <span className={`${styles.sub} num`}>{p.student.studentCode ?? '—'} · {p.code}</span>
     </span> },
     { key: 'posting', header: 'Doanh nghiệp / vị trí', render: (p) => <span className={styles.titleCell}>{p.company.name}<span className={styles.sub}>{p.posting.name}</span></span> },
@@ -74,14 +73,7 @@ export function PlacementsListPage() {
           ? <Link to={`/thuc-tap/${p.id}/bao-cao/${waiting[0].weekNumber}`} aria-label={`${waiting.length} báo cáo chờ nhận xét của ${p.student.fullName}`}>{waiting.length}</Link>
           : '0'
       } },
-      { key: 'links', header: 'Thao tác', align: 'end', render: (p) => (
-        <span className={styles.inlineActions}>
-          <Link to={`/gv/thuc-tap/${p.id}/moc`} aria-label={`Mốc công việc của ${p.student.fullName}`}>Mốc công việc</Link>
-          <Link to={`/gv/thuc-tap/${p.id}/bao-cao`} aria-label={`Báo cáo tiến độ của ${p.student.fullName}`}>Báo cáo</Link>
-          <LifecycleLink id={p.id} name={p.student.fullName} />
-          <Link to={`/gv/thuc-tap/${p.id}/danh-gia`} aria-label={`Đánh giá ${p.student.fullName}`}>Đánh giá</Link>
-        </span>) }] : []),
-    ...(!coordinator && !lecturer ? [{ key: 'evaluation', header: 'Thao tác', align: 'end', render: (p) => <span className={styles.inlineActions}><Link to={`/dn/thuc-tap/${p.id}/danh-gia`} aria-label={`Đánh giá ${p.student.fullName}`}>Đánh giá</Link><LifecycleLink id={p.id} name={p.student.fullName} /></span> }] : []),
+    ] : []),
   ]
   return <div className={styles.page}>
     <PageHeader title={coordinator ? 'Danh sách thực tập' : lecturer ? 'Sinh viên hướng dẫn' : 'Sinh viên thực tập tại công ty'} />

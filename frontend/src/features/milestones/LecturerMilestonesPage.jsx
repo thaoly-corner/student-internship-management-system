@@ -8,6 +8,7 @@ import { Breadcrumb } from '../../components/Breadcrumb.jsx'
 import { Button } from '../../components/Button.jsx'
 import { Notice } from '../../components/Notice.jsx'
 import { PageHeader } from '../../components/PageHeader.jsx'
+import { useInDossier } from '../../components/Dossier.jsx'
 import { BlockError, ReadOnlyBanner, Skeleton } from '../../components/States.jsx'
 import { ErrorPage } from '../errors/ErrorPage.jsx'
 import { MilestoneForm, MilestoneList } from './MilestoneList.jsx'
@@ -24,6 +25,7 @@ export function LecturerMilestonesPage() {
   const milestones = useQuery({ queryKey: ['milestones', Number(id)], queryFn: () => listMilestones(id) })
   const [adding, setAdding] = useState(false)
   const [notice, setNotice] = useState('')
+  const inDossier = useInDossier()
 
   if (placement.isError && placement.error instanceof ApiError && placement.error.status === 404) return <ErrorPage code="404" />
   if (placement.isPending) return <div aria-busy="true"><Skeleton height={32} width="60%" /></div>
@@ -39,8 +41,8 @@ export function LecturerMilestonesPage() {
   return (
     <div className={styles.page}>
       <Breadcrumb items={[{ to: '/gv/sinh-vien', label: 'Sinh viên hướng dẫn' }]} current="Mốc công việc" />
-      <PageHeader title={`Mốc công việc · ${p.student.fullName}`}
-        subline={<span><span className="num">{p.student.studentCode ?? '—'} · {p.code}</span> · {p.company.name} · {p.posting.name}</span>}
+      <PageHeader title={inDossier ? 'Mốc công việc' : `Mốc công việc · ${p.student.fullName}`}
+        subline={inDossier ? undefined : <span><span className="num">{p.student.studentCode ?? '—'} · {p.code}</span> · {p.company.name} · {p.posting.name}</span>}
         actions={milestones.data?.canEdit && !adding
           ? <Button variant="primary" onClick={() => { setNotice(''); setAdding(true) }} aria-expanded={false} aria-controls="moc-moi">Thêm mốc công việc</Button>
           : undefined} />

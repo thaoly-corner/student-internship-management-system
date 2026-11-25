@@ -67,7 +67,7 @@ export const handlers = [
   http.get('/api/v1/placements/:id/completion', ({ params }) => {
     const p = state.placements.find((item) => item.id === Number(params.id))
     return p ? HttpResponse.json({ status: p.status, plannedEndDate: p.plannedEndDate, periodOverride: 'NONE',
-      periodEnded: false, finalReport: false, companyEvaluation: false, lecturerEvaluation: false }) : new HttpResponse(null, { status: 404 })
+      periodEnded: false, finalReport: false, companyEvaluation: false, lecturerEvaluation: false, ...p.completion }) : new HttpResponse(null, { status: 404 })
   }),
   http.get('/api/v1/auth/csrf', () => {
     document.cookie = 'XSRF-TOKEN=test-token; path=/'

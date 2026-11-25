@@ -10,6 +10,8 @@ async function login(page, email) {
   expect((await page.request.post('/api/v1/auth/login', { headers: { 'X-XSRF-TOKEN': token }, data: { email, password } })).status()).toBe(200)
 }
 async function logout(page) {
+  // Leave the app first, so its background refetches cannot rotate the CSRF token while the next user signs in.
+  await page.goto('about:blank')
   const token = decodeURIComponent((await page.context().cookies()).find((c) => c.name === 'XSRF-TOKEN').value)
   await page.request.post('/api/v1/auth/logout', { headers: { 'X-XSRF-TOKEN': token } })
 }
@@ -33,7 +35,7 @@ test('FR-59 · quyết định thời hạn có lý do, rồi trả về theo ng
   expect(running, 'Chạy với dữ liệu seed mới cho sinh viên 2212358').toBeTruthy()
   await login(page, 'dpv.pham.thuha@sims.example.edu')
   await page.goto(`/dpv/thuc-tap/${running.id}`)
-  const panel = page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' })
+  const panel = page.getByRole('region', { name: 'Tiến trình thực tập' })
   await setOverride(page, 'ENDED', 'Kiểm thử thời gian thực tập')
   await expect(panel.getByText('Thời gian thực tập đã kết thúc')).toBeVisible()
   await expect(panel.getByText('Quyết định thời hạn: Đã kết thúc')).toBeVisible()
@@ -89,7 +91,8 @@ test('FR-60 · cần chú ý → mở lại và nộp lại (C-01) → giảng v
   // Before Completed the Student sees no scores and the server refuses them (PA-13).
   await login(page, email)
   await page.goto('/sv/thuc-tap')
-  await expect(page.getByText('Tổng hợp kết quả hiển thị khi thực tập hoàn thành.')).toBeVisible()
+  await page.goto('/sv/ket-qua') // DEC-16: the result is the Kết quả tab of the dossier
+  await expect(page.getByText('Kết quả hiển thị sau khi thực tập hoàn thành.')).toBeVisible()
   expect((await page.request.get(`/api/v1/placements/${placement.id}/result`)).status()).toBe(409)
   await logout(page)
 
@@ -112,10 +115,13 @@ test('FR-60 · cần chú ý → mở lại và nộp lại (C-01) → giảng v
   // Company mean 8,0 (resubmitted) and Lecturer mean 8,0 → 8,0 (one decimal, PA-05).
   await login(page, 'dpv.pham.thuha@sims.example.edu')
   await page.goto(`/thuc-tap/${placement.id}/truy-vet`)
-  await expect(page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' }).getByText('Giảng viên đã nộp đánh giá')).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Dòng thời gian thực tập' }).getByText('Hoàn thành thực tập')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Tiến trình thực tập' }).getByText('Giảng viên đã nộp đánh giá')).toBeVisible()
+  // DEC-17: the shared address opens K-06, where the chain sits above the tabs and the audited history is folded.
+  await expect(page).toHaveURL(new RegExp(`/dpv/thuc-tap/${placement.id}\\?muc=tien-do$`))
+  await page.getByText('Lịch sử thao tác', { exact: true }).click() // folded by default
+  await expect(page.getByRole('list', { name: 'Lịch sử thao tác' }).getByText('Hoàn thành thực tập')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Tổng hợp kết quả' }).getByRole('row', { name: 'Kết quả tổng hợp 8,0' })).toBeVisible()
-  // LifecycleTrace (FR-64): eight steps; staff download the current final report from the report step (PA-11).
+  // One chain (FR-64): eight steps, four of them the conditions; staff download the final report there (PA-11).
   const trace = page.getByRole('list', { name: 'Các bước thực tập' })
   await expect(trace.getByRole('listitem')).toHaveCount(8)
   const download = trace.getByRole('link', { name: 'Tải xuống báo cáo cuối kỳ' })
@@ -124,10 +130,14 @@ test('FR-60 · cần chú ý → mở lại và nộp lại (C-01) → giảng v
 
   // The Company gets the limited X-03 without scores (FR-64).
   await login(page, 'dn.phan.quochuy@sims.example.edu')
-  await page.goto(`/thuc-tap/${placement.id}/truy-vet`)
-  await expect(page.getByRole('region', { name: 'Điều kiện hoàn tất thực tập' })).toBeVisible()
+  await page.goto(`/dn/thuc-tap/${placement.id}`) // Company dossier, Tổng quan
+  await expect(page.getByRole('region', { name: 'Tiến trình thực tập' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Tổng hợp kết quả' })).toHaveCount(0)
-  await expect(page.getByRole('list', { name: 'Các bước thực tập' }).getByRole('listitem')).toHaveCount(3)
+  // Limited chain: no application or progress step, and no report file (FR-64, PA-11).
+  await expect(page.getByRole('list', { name: 'Các bước thực tập' }).getByRole('listitem')).toHaveCount(6)
+  await expect(page.getByRole('link', { name: 'Tải xuống báo cáo cuối kỳ' })).toHaveCount(0)
+  await page.goto(`/thuc-tap/${placement.id}/truy-vet`) // the shared address leads to the Company dossier
+  await expect(page).toHaveURL(new RegExp(`/dn/thuc-tap/${placement.id}$`))
   expect((await page.request.get(`/api/v1/placements/${placement.id}/result`)).status()).toBe(403)
   await logout(page)
 

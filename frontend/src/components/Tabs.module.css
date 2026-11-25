@@ -1,5 +1,5 @@
 .tabs { border-bottom: 1px solid var(--rule); }
-.list { list-style: none; display: flex; gap: var(--space-xl); }
+.list { list-style: none; display: flex; flex-wrap: wrap; column-gap: var(--space-xl); }
 .tab {
   display: inline-flex;
   align-items: center;

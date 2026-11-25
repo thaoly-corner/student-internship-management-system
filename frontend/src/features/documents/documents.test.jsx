@@ -40,8 +40,11 @@ describe('M11 · S-08 Tài liệu liên quan (FR-45, PA-30)', () => {
   it('lists documents with an authorized download link, reachable from the sidebar', async () => {
     const user = userEvent.setup()
     renderApp('/sv')
-    await user.click(await screen.findByRole('link', { name: 'Báo cáo cuối kỳ' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Báo cáo cuối kỳ và tài liệu liên quan' })).toBeInTheDocument()
+    // DEC-16: S-08 is a tab of the "Kỳ thực tập của tôi" dossier.
+    await user.click(await screen.findByRole('link', { name: 'Kỳ thực tập của tôi' }))
+    await user.click(await screen.findByRole('link', { name: 'Tài liệu và báo cáo cuối kỳ' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kỳ thực tập của tôi' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Báo cáo cuối kỳ và tài liệu liên quan' })).toBeInTheDocument()
     const row = (await screen.findByText('Hợp đồng thực tập')).closest('tr')
     expect(within(row).getByText('hop-dong-thuc-tap.pdf')).toBeInTheDocument()
     expect(within(row).getByText('471 KB')).toBeInTheDocument()

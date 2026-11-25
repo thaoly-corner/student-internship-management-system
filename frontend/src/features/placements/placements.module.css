@@ -43,3 +43,4 @@
 .traceStep:first-child { border-top: 0; }
 .traceMarker { color: var(--tone-done-ink); line-height: var(--lh-body); }
 .traceMuted .traceMarker, .traceMuted strong { color: var(--ink-muted); }
+.conditionTag { font-weight: 400; color: var(--ink-muted); font-size: var(--fs-meta); }

@@ -79,7 +79,8 @@ test('M14 · change Lecturer, cancellation request declined then accepted', asyn
   await page.getByRole('link', { name: /Yêu cầu hủy đang mở/ }).click()
   await expect(page).toHaveURL(/nhom=yeu-cau-huy/)
   await page.goto(`/dpv/thuc-tap/${placementId}?muc=thao-tac`)
-  await expect(page.getByText('Lý do: Gia đình chuyển nơi ở (kiểm thử).')).toBeVisible()
+  // The reason is in the notice and also in the folded history (DEC-17): check the one that is shown.
+  await expect(page.getByText('Lý do: Gia đình chuyển nơi ở (kiểm thử).').filter({ visible: true })).toBeVisible()
   await page.getByRole('button', { name: 'Từ chối yêu cầu' }).click()
   const dialog = page.getByRole('dialog', { name: /Từ chối yêu cầu hủy/ })
   await dialog.getByLabel(/Ghi chú từ chối/).fill('Còn ít tuần, nên hoàn thành.')

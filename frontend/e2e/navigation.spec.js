@@ -35,32 +35,39 @@ test('NFR-12 · mọi màn hình Must trong tối đa 3 lần bấm từ trang c
   await reach(page, '/sv', 'S-04', /\/sv\/tin\/\d+$/, [(p) => nav(p).getByRole('link', { name: 'Tin thực tập', exact: true }),
     (p) => p.locator('main a[href^="/sv/tin/"]')], audit)
   await reach(page, '/sv', 'S-05', /\/sv\/don$/, [(p) => nav(p).getByRole('link', { name: 'Đơn ứng tuyển của tôi' })], audit)
-  await reach(page, '/sv', 'S-06', /\/sv\/thuc-tap$/, [(p) => nav(p).getByRole('link', { name: 'Kỳ thực tập của tôi' })], audit)
-  await reach(page, '/sv', 'S-07', /\/sv\/bao-cao$/, [(p) => nav(p).getByRole('link', { name: 'Báo cáo tiến độ' })], audit)
-  await reach(page, '/sv', 'X-05', /\/thuc-tap\/\d+\/bao-cao\/\d+$/, [(p) => nav(p).getByRole('link', { name: 'Báo cáo tiến độ' }),
+  const dossier = (p) => nav(p).getByRole('link', { name: 'Kỳ thực tập của tôi' })
+  const tab = (name) => (p) => p.getByRole('navigation', { name: 'Nội dung thực tập' }).getByRole('link', { name, exact: true })
+  // X-03 is the "Tiến trình thực tập" panel of each Tổng quan (DEC-17), so reaching Tổng quan reaches it.
+  await reach(page, '/sv', 'S-06 + X-03', /\/sv\/thuc-tap$/, [dossier], audit)
+  await reach(page, '/sv', 'S-07 + mốc', /\/sv\/bao-cao$/, [dossier, tab('Tiến độ')], audit)
+  await reach(page, '/sv', 'X-05', /\/thuc-tap\/\d+\/bao-cao\/\d+$/, [dossier, tab('Tiến độ'),
     (p) => p.locator('main a[href^="/thuc-tap/"][href*="/bao-cao/"]')], audit)
-  await reach(page, '/sv', 'S-08', /\/sv\/tai-lieu$/, [(p) => nav(p).getByRole('link', { name: 'Báo cáo cuối kỳ' })], audit)
-  await reach(page, '/sv', 'X-03', /\/thuc-tap\/\d+\/truy-vet$/, [(p) => nav(p).getByRole('link', { name: 'Truy vết quá trình' })], audit)
+  await reach(page, '/sv', 'S-08', /\/sv\/tai-lieu$/, [dossier, tab('Tài liệu và báo cáo cuối kỳ')], audit)
+  await reach(page, '/sv', 'S-09', /\/sv\/ket-qua$/, [dossier, tab('Kết quả')], audit)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
 
   await signIn(page, 'dn.phan.quochuy@sims.example.edu', '/dn')
   await reach(page, '/dn', 'C-02', /\/dn\/tin$/, [(p) => nav(p).getByRole('link', { name: 'Tin thực tập của tôi' })], audit)
   await reach(page, '/dn', 'C-03', /\/dn\/tin\/moi$/, [(p) => p.getByRole('main').getByRole('link', { name: 'Tạo tin thực tập' })], audit)
   await reach(page, '/dn', 'C-04', /\/dn\/sinh-vien$/, [(p) => nav(p).getByRole('link', { name: 'Sinh viên thực tập' })], audit)
-  await reach(page, '/dn', 'C-05', /\/dn\/thuc-tap\/\d+\/danh-gia$/, [(p) => nav(p).getByRole('link', { name: 'Sinh viên thực tập' }),
-    (p) => p.getByRole('table').getByRole('link', { name: /^Đánh giá / })], audit)
-  await reach(page, '/dn', 'X-03 (DN)', /\/thuc-tap\/\d+\/truy-vet$/, [(p) => nav(p).getByRole('link', { name: 'Sinh viên thực tập' }),
-    (p) => p.getByRole('table').getByRole('link', { name: /^Xem truy vết / })], audit)
+  const interns = (p) => nav(p).getByRole('link', { name: 'Sinh viên thực tập' })
+  const row = (p) => p.getByRole('table').getByRole('link', { name: 'Phạm Ngọc Ánh' })
+  const dnTab = (name) => (p) => p.getByRole('navigation', { name: 'Nội dung hồ sơ thực tập' }).getByRole('link', { name, exact: true })
+  await reach(page, '/dn', 'C-04 hồ sơ + X-03', /\/dn\/thuc-tap\/\d+$/, [interns, row], audit)
+  await reach(page, '/dn', 'C-05', /\/dn\/thuc-tap\/\d+\/danh-gia$/, [interns, row, dnTab('Đánh giá')], audit)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
 
   await signIn(page, 'gv.tran.quocbao@sims.example.edu', '/gv')
   const students = (p) => nav(p).getByRole('link', { name: 'Sinh viên hướng dẫn' })
   await reach(page, '/gv', 'L-02', /\/gv\/sinh-vien$/, [students], audit)
-  await reach(page, '/gv', 'X-04', /\/sinh-vien\/\d+$/, [students, (p) => p.getByRole('table').getByRole('link', { name: 'Phan Minh Châu' })], audit)
-  await reach(page, '/gv', 'L-04', /\/gv\/thuc-tap\/\d+\/danh-gia$/, [students, (p) => p.getByRole('link', { name: 'Đánh giá Phan Minh Châu' })], audit)
+  const chau = (p) => p.getByRole('table').getByRole('link', { name: 'Phan Minh Châu' })
+  const gvTab = (name) => (p) => p.getByRole('navigation', { name: 'Nội dung hồ sơ thực tập' }).getByRole('link', { name, exact: true })
+  await reach(page, '/gv', 'X-04 + X-03 (Tổng quan)', /\/gv\/thuc-tap\/\d+$/, [students, chau], audit)
+  // DEC-18: L-03 and the weekly reports share the Tiến độ tab.
+  await reach(page, '/gv', 'L-03 + báo cáo', /\/gv\/thuc-tap\/\d+\/bao-cao$/, [students, chau, gvTab('Tiến độ')], audit)
+  await reach(page, '/gv', 'L-04', /\/gv\/thuc-tap\/\d+\/danh-gia$/, [students, chau, gvTab('Đánh giá')], audit)
   await reach(page, '/gv', 'X-05 (GV)', /\/thuc-tap\/\d+\/bao-cao\/\d+$/, [students,
-    (p) => p.getByRole('link', { name: 'Báo cáo tiến độ của Phan Minh Châu' }), (p) => p.locator('main a[href^="/thuc-tap/"][href*="/bao-cao/"]')], audit)
-  await reach(page, '/gv', 'X-03 (GV)', /\/thuc-tap\/\d+\/truy-vet$/, [students, (p) => p.getByRole('link', { name: 'Xem truy vết Phan Minh Châu' })], audit)
+    (p) => p.getByRole('link', { name: /báo cáo chờ nhận xét của Phan Minh Châu$/ })], audit)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
 
   await signIn(page, 'dpv.pham.thuha@sims.example.edu', '/dpv')
@@ -71,10 +78,8 @@ test('NFR-12 · mọi màn hình Must trong tối đa 3 lần bấm từ trang c
   await reach(page, '/dpv', 'K-04', /\/dpv\/don\/\d+$/, [(p) => nav(p).getByRole('link', { name: /^Đơn ứng tuyển/ }),
     (p) => p.locator('main a[href^="/dpv/don/"]')], audit)
   await reach(page, '/dpv', 'K-05', /\/dpv\/thuc-tap(\?.*)?$/, [(p) => nav(p).getByRole('link', { name: 'Danh sách thực tập' })], audit)
-  await reach(page, '/dpv', 'K-06', /\/dpv\/thuc-tap\/\d+$/, [(p) => nav(p).getByRole('link', { name: 'Danh sách thực tập' }),
+  await reach(page, '/dpv', 'K-06 + X-03', /\/dpv\/thuc-tap\/\d+(\?.*)?$/, [(p) => nav(p).getByRole('link', { name: 'Danh sách thực tập' }),
     (p) => p.getByRole('table').getByRole('link', { name: 'Phan Minh Châu' })], audit)
-  await reach(page, '/dpv', 'X-03 (ĐPV)', /\/thuc-tap\/\d+\/truy-vet$/, [(p) => nav(p).getByRole('link', { name: 'Danh sách thực tập' }),
-    (p) => p.getByRole('table').getByRole('link', { name: 'Phan Minh Châu' }), (p) => p.getByRole('main').getByRole('link', { name: 'Xem truy vết' })], audit)
   await reach(page, '/dpv', 'K-08', /\/dpv\/ky$/, [(p) => nav(p).getByRole('link', { name: 'Kỳ thực tập' })], audit)
 
   await info.attach('nfr-12-clicks.json', { body: JSON.stringify(audit, null, 2), contentType: 'application/json' })
