@@ -38,6 +38,7 @@ test('M12 · BR8: without a Lecturer the Student sees the notice and completion 
   await login(page, NO_LECTURER_STUDENT, '/sv')
   await nav(page, 'Kỳ thực tập của tôi').click()
   await expect(page.getByText('Chưa có giảng viên hướng dẫn. Bạn chưa thể đánh dấu hoàn thành mốc công việc hoặc gửi báo cáo tiến độ.')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Nội dung thực tập' }).getByRole('link', { name: 'Tiến độ' }).click() // DEC-18: milestones are in Tiến độ
   const buttons = page.getByRole('button', { name: 'Đánh dấu hoàn thành' })
   await expect(buttons.first()).toBeDisabled()
   await a11y(page)
@@ -56,8 +57,10 @@ test('M12 · Lecturer adds a milestone (L-03), Student completes it with evidenc
   const title = `Mốc E2E ${info.project.name} ${Date.now()}`
   await login(page, LECTURER, '/gv')
   await nav(page, 'Sinh viên hướng dẫn').click()
-  await page.getByRole('link', { name: 'Mốc công việc của Trần Thị Bảo Ngọc' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Mốc công việc · Trần Thị Bảo Ngọc' })).toBeVisible()
+  await page.getByRole('table').getByRole('link', { name: 'Trần Thị Bảo Ngọc' }).click()
+  await page.getByRole('navigation', { name: 'Nội dung hồ sơ thực tập' }).getByRole('link', { name: 'Tiến độ' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Trần Thị Bảo Ngọc' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Mốc công việc', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Thêm mốc công việc' }).click()
   const form = page.getByRole('form', { name: 'Thêm mốc công việc' })
   await form.getByLabel(/Tiêu đề/).fill(title)
@@ -72,6 +75,7 @@ test('M12 · Lecturer adds a milestone (L-03), Student completes it with evidenc
   await login(page, STUDENT, '/sv')
   await expect(page.getByRole('heading', { name: 'Mốc công việc tiếp theo' })).toBeVisible()
   await nav(page, 'Kỳ thực tập của tôi').click()
+  await page.getByRole('navigation', { name: 'Nội dung thực tập' }).getByRole('link', { name: 'Tiến độ' }).click()
   const row = milestone(page, title)
   await expect(row.getByText('01/02/2027')).toBeVisible()
   await row.getByRole('button', { name: 'Đánh dấu hoàn thành' }).click()
@@ -89,11 +93,12 @@ test('M12 · Lecturer adds a milestone (L-03), Student completes it with evidenc
   // The Lecturer sees the evidence and can no longer edit or remove the completed milestone.
   await login(page, LECTURER, '/gv')
   await page.goto('/gv/sinh-vien')
-  await page.getByRole('link', { name: 'Mốc công việc của Trần Thị Bảo Ngọc' }).click()
+  await page.getByRole('table').getByRole('link', { name: 'Trần Thị Bảo Ngọc' }).click()
+  await page.getByRole('navigation', { name: 'Nội dung hồ sơ thực tập' }).getByRole('link', { name: 'Tiến độ' }).click()
   const done = milestone(page, title)
   await expect(done.getByRole('link', { name: 'Tải xuống minh chứng minh-chung.pdf' })).toBeVisible()
   await expect(done.getByRole('button')).toHaveCount(0)
-  const placementId = page.url().match(/thuc-tap\/(\d+)\/moc/)[1]
+  const placementId = page.url().match(/thuc-tap\/(\d+)\/bao-cao/)[1] // DEC-18: milestones are in the Tiến độ tab
   const listing = await (await page.request.get(`/api/v1/placements/${placementId}/milestones`)).json()
   const record = listing.items.find((m) => m.title === title)
   expect((await api(page, 'PUT', `/milestones/${record.id}`, { title: 'Đổi', dueDate: '2027-02-02', version: record.version })).status()).toBe(409)

@@ -1,0 +1,8 @@
+.dossier { display: flex; flex-direction: column; gap: var(--space-lg); min-width: 0; }
+.header { display: flex; flex-direction: column; }
+.title { font: 600 var(--fs-title) / var(--lh-title) var(--font); letter-spacing: -0.01em; }
+.subline { margin-top: 2px; color: var(--ink-muted); }
+.body { display: flex; flex-direction: column; gap: var(--space-xl); min-width: 0; }
+/* Inside a dossier a page's own header is a section heading. */
+.sectionHeader { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-xl); }
+.sectionTitle { font: 600 var(--fs-section) / var(--lh-section) var(--font); }

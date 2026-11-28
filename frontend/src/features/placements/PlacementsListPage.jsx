@@ -1,3 +1,4 @@
+import { CompletionMini, PeriodEndedFlag } from './CompletionSummary.jsx'
 import { awaitingComment } from '../../api/progress.js'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -30,7 +31,7 @@ export function PlacementsListPage() {
   const tab = params.get('nhom') ?? ''
   const filters = { termId: params.get('ky') ?? '', companyId: params.get('dn') ?? '', lecturerId: params.get('gv') ?? '',
     q: params.get('q') ?? '', status: tab === 'da-huy' ? 'CANCELLED' : (lecturer ? params.get('tt') ?? '' : undefined),
-    lecturerNeeded: tab === 'can-phan-cong', openRequest: tab === 'yeu-cau-huy',
+    lecturerNeeded: tab === 'can-phan-cong', openRequest: tab === 'yeu-cau-huy', attention: coordinator && tab === 'can-chu-y',
     className: lecturer ? params.get('lop') ?? '' : '', overdue: lecturer && params.get('qua-han') === '1',
     sort: lecturer ? params.get('sx') ?? '' : '', page: pageFromParams(params), size: 20 }
   const classes = useQuery({ queryKey: ['placements', 'classes'], queryFn: lecturerClasses, enabled: lecturer })
@@ -53,8 +54,8 @@ export function PlacementsListPage() {
   }
   const columns = [
     { key: 'student', header: 'Sinh viên', render: (p) => <span className={styles.titleCell}>
-      {coordinator ? <Link to={`/dpv/thuc-tap/${p.id}`}>{p.student.fullName}</Link>
-        : lecturer ? <Link to={`/sinh-vien/${p.student.id}`}>{p.student.fullName}</Link> : p.student.fullName}
+      {/* DEC-16: the name opens the placement dossier of the role (K-06, the Lecturer's or the Company's). */}
+      <Link to={`${coordinator ? '/dpv' : lecturer ? '/gv' : '/dn'}/thuc-tap/${p.id}`}>{p.student.fullName}</Link>
       <span className={`${styles.sub} num`}>{p.student.studentCode ?? '—'} · {p.code}</span>
     </span> },
     { key: 'posting', header: 'Doanh nghiệp / vị trí', render: (p) => <span className={styles.titleCell}>{p.company.name}<span className={styles.sub}>{p.posting.name}</span></span> },
@@ -62,7 +63,9 @@ export function PlacementsListPage() {
     { key: 'lecturer', header: 'Giảng viên hướng dẫn', render: (p) => p.lecturer?.name ?? (p.status === 'CANCELLED' ? '—' : <FlagChip tone="waiting">Cần phân công giảng viên</FlagChip>) },
     { key: 'date', header: coordinator ? 'Ngày kết thúc dự kiến' : 'Thời gian', numeric: true,
       render: (p) => coordinator ? formatDate(p.plannedEndDate) : formatDateRange(p.startDate, p.plannedEndDate) },
-    { key: 'status', header: 'Trạng thái', render: (p) => <span className={styles.status}><StatusPill tone={PLACEMENT_STATUS[p.status].tone}>{PLACEMENT_STATUS[p.status].label}</StatusPill>{p.overdueMilestones && <FlagChip tone="negative">Quá hạn</FlagChip>}</span> },
+    { key: 'status', header: 'Trạng thái', render: (p) => <span className={styles.status}><StatusPill tone={PLACEMENT_STATUS[p.status].tone}>{PLACEMENT_STATUS[p.status].label}</StatusPill><PeriodEndedFlag placement={p} />{p.overdueMilestones && <FlagChip tone="negative">Quá hạn</FlagChip>}</span> },
+    // FR-62: which of the four completion conditions are missing, per row (K-05, L-02, C-04).
+    { key: 'completion', header: 'Điều kiện hoàn tất', render: (p) => <CompletionMini placement={p} /> },
     ...(lecturer ? [
       { key: 'awaiting', header: 'Báo cáo chờ nhận xét', numeric: true, render: (p) => {
         const waiting = awaiting.data?.filter((a) => a.placementId === p.id) ?? []
@@ -70,15 +73,11 @@ export function PlacementsListPage() {
           ? <Link to={`/thuc-tap/${p.id}/bao-cao/${waiting[0].weekNumber}`} aria-label={`${waiting.length} báo cáo chờ nhận xét của ${p.student.fullName}`}>{waiting.length}</Link>
           : '0'
       } },
-      { key: 'links', header: 'Thao tác', align: 'end', render: (p) => (
-        <span className={styles.inlineActions}>
-          <Link to={`/gv/thuc-tap/${p.id}/moc`} aria-label={`Mốc công việc của ${p.student.fullName}`}>Mốc công việc</Link>
-          <Link to={`/gv/thuc-tap/${p.id}/bao-cao`} aria-label={`Báo cáo tiến độ của ${p.student.fullName}`}>Báo cáo</Link>
-        </span>) }] : []),
+    ] : []),
   ]
   return <div className={styles.page}>
     <PageHeader title={coordinator ? 'Danh sách thực tập' : lecturer ? 'Sinh viên hướng dẫn' : 'Sinh viên thực tập tại công ty'} />
-    {coordinator && <Tabs label="Nhóm thực tập" items={[{ to: tabTo(''), label: 'Tất cả' }, { to: tabTo('can-phan-cong'), label: 'Cần phân công giảng viên' }, { to: tabTo('yeu-cau-huy'), label: 'Yêu cầu hủy đang mở' }, { to: tabTo('da-huy'), label: 'Đã hủy' }]} />}
+    {coordinator && <Tabs label="Nhóm thực tập" items={[{ to: tabTo(''), label: 'Tất cả' }, { to: tabTo('can-phan-cong'), label: 'Cần phân công giảng viên' }, { to: tabTo('can-chu-y'), label: 'Cần chú ý' }, { to: tabTo('yeu-cau-huy'), label: 'Yêu cầu hủy đang mở' }, { to: tabTo('da-huy'), label: 'Đã hủy' }]} />}
     <form onSubmit={(event) => { event.preventDefault(); change('q', new FormData(event.currentTarget).get('q').trim()) }}>
       <FilterBar countLabel={query.data ? `${query.data.total} thực tập` : undefined} canReset={filtered} onReset={reset}>
         <Select label="Kỳ thực tập" value={filters.termId} placeholder="Tất cả các kỳ" options={(terms.data ?? []).map((t) => ({ value: String(t.id), label: t.name }))}

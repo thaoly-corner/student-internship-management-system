@@ -50,7 +50,7 @@ test('M14 · change Lecturer, cancellation request declined then accepted', asyn
 
   // FR-33: the Coordinator changes the Lecturer in K-06; the previous Lecturer loses access (PA-20).
   await login(page, 'dpv.pham.thuha@sims.example.edu', '/dpv')
-  await page.goto(`/dpv/thuc-tap/${placementId}`)
+  await page.goto(`/dpv/thuc-tap/${placementId}?muc=thao-tac`)
   await page.getByRole('button', { name: 'Đổi', exact: true }).click()
   await page.getByLabel(/Giảng viên mới/).selectOption({ label: 'TS. Nguyễn Thị Mai' })
   await page.getByRole('button', { name: 'Lưu thay đổi' }).click()
@@ -78,8 +78,9 @@ test('M14 · change Lecturer, cancellation request declined then accepted', asyn
   await login(page, 'dpv.pham.thuha@sims.example.edu', '/dpv')
   await page.getByRole('link', { name: /Yêu cầu hủy đang mở/ }).click()
   await expect(page).toHaveURL(/nhom=yeu-cau-huy/)
-  await page.goto(`/dpv/thuc-tap/${placementId}`)
-  await expect(page.getByText('Lý do: Gia đình chuyển nơi ở (kiểm thử).')).toBeVisible()
+  await page.goto(`/dpv/thuc-tap/${placementId}?muc=thao-tac`)
+  // The reason is in the notice and also in the folded history (DEC-17): check the one that is shown.
+  await expect(page.getByText('Lý do: Gia đình chuyển nơi ở (kiểm thử).').filter({ visible: true })).toBeVisible()
   await page.getByRole('button', { name: 'Từ chối yêu cầu' }).click()
   const dialog = page.getByRole('dialog', { name: /Từ chối yêu cầu hủy/ })
   await dialog.getByLabel(/Ghi chú từ chối/).fill('Còn ít tuần, nên hoàn thành.')
@@ -98,7 +99,7 @@ test('M14 · change Lecturer, cancellation request declined then accepted', asyn
   await logout(page)
 
   await login(page, 'dpv.pham.thuha@sims.example.edu', '/dpv')
-  await page.goto(`/dpv/thuc-tap/${placementId}`)
+  await page.goto(`/dpv/thuc-tap/${placementId}?muc=thao-tac`)
   await page.getByRole('button', { name: 'Hủy thực tập theo yêu cầu' }).click()
   await page.getByRole('dialog', { name: /theo yêu cầu/ }).getByRole('button', { name: 'Hủy thực tập' }).click()
   await expect(page.getByText('Đã hủy thực tập theo yêu cầu của sinh viên.')).toBeVisible()

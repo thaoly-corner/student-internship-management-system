@@ -21,6 +21,20 @@ export function documentHandlers(state) {
   const active = (p) => ['APPROVED', 'IN_PROGRESS'].includes(p.status)
   const withoutPlacement = ({ placementId: _ignored, ...rest }) => rest
   return [
+    http.get('/api/v1/placements/:id/final-reports', ({ params }) => {
+      const p = placement(params.id)
+      return HttpResponse.json({ items: state.finalReports, canManage: state.session?.role === 'STUDENT' && active(p) })
+    }),
+    http.post('/api/v1/placements/:id/final-reports', async ({ request, params }) => {
+      const p = placement(params.id)
+      if (!active(p)) return problem(409, 'FINAL_REPORT_READ_ONLY', 'Thực tập đã kết thúc.')
+      if (state.serverRefusesType) return problem(422, 'VALIDATION', 'Dữ liệu chưa hợp lệ.', [{ field: 'file', code: 'FILE_TYPE', message: 'Chỉ chấp nhận tệp PDF hoặc DOCX.' }])
+      const name = FILE_PART.exec(await request.text())?.[1] ?? ''
+      const version = state.finalReports.length + 1
+      const report = { id: version, version, submittedAt: '2026-11-13T03:00:00Z', file: { id: 9200 + version, name, sizeBytes: 100 } }
+      state.finalReports.unshift(report)
+      return HttpResponse.json(report, { status: 201 })
+    }),
     http.get('/api/v1/placements/:id/documents', ({ params }) => {
       const p = placement(params.id)
       const items = state.documents.filter((d) => d.placementId === p.id).map(withoutPlacement)

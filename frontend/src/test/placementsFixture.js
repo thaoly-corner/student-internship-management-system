@@ -5,9 +5,10 @@ export function seedPlacements() {
   const base = { company: { id: 1, name: 'Công ty TNHH Công nghệ Lá Me' }, posting: { id: 3, name: 'Thực tập sinh Web' },
     term: { id: 10, name: 'HK1 2026–2027', status: 'OPEN' }, startDate: '2026-11-15', plannedEndDate: '2027-02-15',
     status: 'APPROVED', approvedAt: '2026-11-05T03:00:00Z', cancellation: null, version: 0 }
+  const completion = () => ({ periodEnded: false, finalReport: false, companyEvaluation: false, lecturerEvaluation: false })
   return [
-    { ...base, id: 501, code: 'TT-2026-0501', student: { id: 1, fullName: 'Trần Thị Bảo Ngọc', studentCode: '2212345', className: 'MT22KH03' }, lecturer: null, lecturerNeeded: true },
-    { ...base, id: 502, code: 'TT-2026-0502', student: { id: 11, fullName: 'Lê Minh Khang', studentCode: '2212346', className: 'MT22KH03' }, lecturer: { id: 21, name: 'TS. Lê Hoàng Phúc' }, lecturerNeeded: false },
+    { ...base, id: 501, code: 'TT-2026-0501', student: { id: 1, fullName: 'Trần Thị Bảo Ngọc', studentCode: '2212345', className: 'MT22KH03' }, lecturer: null, lecturerNeeded: true, completion: completion() },
+    { ...base, id: 502, code: 'TT-2026-0502', student: { id: 11, fullName: 'Lê Minh Khang', studentCode: '2212346', className: 'MT22KH03' }, lecturer: { id: 21, name: 'TS. Lê Hoàng Phúc' }, lecturerNeeded: false, completion: completion() },
   ]
 }
 const problem = (code, detail) => HttpResponse.json({ status: 409, code, detail }, { status: 409 })
@@ -27,6 +28,9 @@ export function placementHandlers(state) {
         (!params.get('companyId') || p.company.id === Number(params.get('companyId'))) &&
         (!params.get('lecturerId') || p.lecturer?.id === Number(params.get('lecturerId'))) &&
         (params.get('lecturerNeeded') !== 'true' || p.lecturerNeeded && ['APPROVED', 'IN_PROGRESS'].includes(p.status)) &&
+        (params.get('attention') !== 'true' || p.completion.periodEnded && ['APPROVED', 'IN_PROGRESS'].includes(p.status)) &&
+        (params.get('evaluationDue') !== 'true' || ['APPROVED', 'IN_PROGRESS'].includes(p.status) &&
+          !p.completion[state.session?.role === 'COMPANY' ? 'companyEvaluation' : 'lecturerEvaluation']) &&
         (!params.get('q') || `${p.student.fullName} ${p.student.studentCode} ${p.code} ${p.posting.name}`.toLowerCase().includes(params.get('q').toLowerCase())))
       const page = Number(params.get('page') ?? 0), size = Number(params.get('size') ?? 20)
       return HttpResponse.json({ items: items.slice(page * size, (page + 1) * size), total: items.length, page, size })

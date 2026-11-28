@@ -55,7 +55,7 @@ public class PlacementQueryService {
 
     public Page<View> list(SimsUserDetails user, Long termId, Long companyId, Long lecturerId,
             PlacementStatus status, boolean lecturerNeeded, String q, int page, int size) {
-        return list(user, new Filter(termId, companyId, lecturerId, status, lecturerNeeded, q, null, false, false, null), page, size);
+        return list(user, new Filter(termId, companyId, lecturerId, status, lecturerNeeded, q, null, false, false, null, false, false), page, size);
     }
 
     /** M14 adds the L-02 filters and sorts (FR-74: class, status, overdue) and the K-05 open-request filter (FR-77). */
@@ -74,9 +74,22 @@ public class PlacementQueryService {
                 f.q() == null || f.q().isBlank() ? null : f.q().strip(),
                 f.className() == null || f.className().isBlank() ? null : f.className().strip(),
                 f.overdue(), LocalDate.now(clock), f.openRequest() && user.role() == Role.COORDINATOR,
+                f.attention(), f.evaluationDue() ? dueType(user) : null,
                 PageRequest.of(Math.max(0, page), Math.clamp(size, 1, 100), sort));
         Map<Long, View> views = views(result.getContent());
         return result.map(p -> views.get(p.getId()));
+    }
+
+    /**
+     * C-01 / L-01 "Đánh giá cần nộp" (DEC-07): the evaluation type is the caller's own, never a parameter, so a Company
+     * user cannot list placements that wait for a Lecturer evaluation and vice versa.
+     */
+    private static com.sims.evaluation.EvaluationType dueType(SimsUserDetails user) {
+        return switch (user.role()) {
+            case COMPANY -> com.sims.evaluation.EvaluationType.COMPANY;
+            case LECTURER -> com.sims.evaluation.EvaluationType.LECTURER;
+            default -> throw forbidden();
+        };
     }
 
     /** L-02 class filter choices: the classes of the Lecturer's own assigned students only. */
@@ -138,7 +151,12 @@ public class PlacementQueryService {
         var postingMap = byId(postings.findAllById(items.stream().map(Placement::getPostingId).toList()), Posting::getId);
         var companyMap = byId(companies.findAllById(items.stream().map(Placement::getCompanyId).toList()), Company::getId);
         var termMap = byId(terms.findAllById(items.stream().map(Placement::getTermId).toList()), Term::getId);
-        var overdue = new HashSet<>(placements.withOverdueMilestones(items.stream().map(Placement::getId).toList(), LocalDate.now(clock)));
+        var placementIds = items.stream().map(Placement::getId).toList();
+        LocalDate today = LocalDate.now(clock);
+        var overdue = new HashSet<>(placements.withOverdueMilestones(placementIds, today));
+        var reported = new HashSet<>(placements.withFinalReport(placementIds));
+        var submitted = new HashSet<String>();
+        placements.submittedEvaluations(placementIds).forEach(row -> submitted.add(row[0] + ":" + row[1]));
         return items.stream().collect(Collectors.toMap(Placement::getId, p -> {
             var profile = studentProfiles.get(p.getStudentId());
             var student = accounts.get(p.getStudentId());
@@ -153,7 +171,8 @@ public class PlacementQueryService {
                     lecturer == null ? null : new Ref(lecturer.getId(), lecturer.getFullName()),
                     p.isLecturerNeeded(), p.getStatus(), p.getStartDate(), p.getPlannedEndDate(), p.getApprovedAt(),
                     p.getCancelledAt() == null ? null : new Cancellation(p.getCancelledAt(), cancelledBy == null ? null : cancelledBy.getFullName(), p.getCancellationReason()),
-                    overdue.contains(p.getId()), p.getVersion());
+                    overdue.contains(p.getId()), new Completion(p.isPeriodEnded(today), reported.contains(p.getId()),
+                            submitted.contains(p.getId() + ":COMPANY"), submitted.contains(p.getId() + ":LECTURER")), p.getVersion());
         }));
     }
 
@@ -171,7 +190,9 @@ public class PlacementQueryService {
     public record History(Long id, Instant at, String action, String actor, String reason) { }
     public record View(Long id, String code, StudentRef student, Ref company, Ref posting, TermRef term, Ref lecturer,
             boolean lecturerNeeded, PlacementStatus status, LocalDate startDate, LocalDate plannedEndDate,
-            Instant approvedAt, Cancellation cancellation, boolean overdueMilestones, long version) { }
+            Instant approvedAt, Cancellation cancellation, boolean overdueMilestones, Completion completion, long version) { }
+    /** FR-62: the four completion conditions of FR-60, as list rows need them (K-05, C-04, L-02). */
+    public record Completion(boolean periodEnded, boolean finalReport, boolean companyEvaluation, boolean lecturerEvaluation) { }
     public record Filter(Long termId, Long companyId, Long lecturerId, PlacementStatus status, boolean lecturerNeeded, String q,
-            String className, boolean overdue, boolean openRequest, String sort) { }
+            String className, boolean overdue, boolean openRequest, String sort, boolean attention, boolean evaluationDue) { }
 }

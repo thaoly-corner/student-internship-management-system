@@ -60,7 +60,7 @@
 - Project-owner decision DEC-04 (2026-11-03, not client-confirmed):
   - Criterion scores are decimals.
   - Evaluation comments are optional.
-  - The overall result is rounded to the nearest 0.5 point.
+  - The overall result is rounded to the nearest 0.5 point. **Superseded by the project owner on 2026-11-23:** one decimal place, ties rounded up (`docs/DECISION_LOG.md`, "Confirmation for PA-05").
   - Still open: the criteria list, the scale and the weights (OI-4).
 - Completion requires all four: (1) period ended, (2) current final report exists, (3) Submitted Company Evaluation exists, (4) Submitted Lecturer Evaluation exists.
 - Completion does not depend on minimum score or pass/fail.

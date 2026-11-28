@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sims.common.error.ApiException;
+import com.sims.finalreport.FinalReportRepository;
 import com.sims.placement.PlacementQueryService;
 import com.sims.security.SimsUserDetails;
 import com.sims.user.Role;
@@ -25,14 +26,16 @@ import com.sims.user.Role;
 public class FileService {
 
     private final StoredFileRepository files;
+    private final FinalReportRepository finalReports;
     private final FileValidator validator;
     private final FileStorage storage;
     private final PlacementQueryService placements;
     private final Clock clock;
 
     public FileService(StoredFileRepository files, FileValidator validator, FileStorage storage,
-            PlacementQueryService placements, Clock clock) {
+            PlacementQueryService placements, Clock clock, FinalReportRepository finalReports) {
         this.files = files;
+        this.finalReports = finalReports;
         this.validator = validator;
         this.storage = storage;
         this.placements = placements;
@@ -60,6 +63,11 @@ public class FileService {
         if (user == null || user.role() == Role.COMPANY) throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN");
         StoredFile file = files.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND"));
         placements.requireVisible(user, file.getPlacementId());
+        finalReports.findByStoredFileId(id).ifPresent(report -> {
+            var current = finalReports.findFirstByPlacementIdOrderByVersionDesc(report.getPlacementId());
+            if (current.isEmpty() || !current.get().getId().equals(report.getId()))
+                throw new ApiException(HttpStatus.NOT_FOUND, "NOT_FOUND");
+        });
         return new Download(file, storage.read(file.getStorageKey()));
     }
 

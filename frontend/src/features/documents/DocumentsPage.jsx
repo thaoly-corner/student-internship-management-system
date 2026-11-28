@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { FileText, UploadCloud } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { listPlacements } from '../../api/placements.js'
 import { deleteDocument, fileUrl, listDocuments, uploadDocument } from '../../api/documents.js'
@@ -8,16 +9,17 @@ import { Button } from '../../components/Button.jsx'
 import { ConfirmDialog } from '../../components/ConfirmDialog.jsx'
 import { DataTable } from '../../components/DataTable.jsx'
 import { ErrorSummary } from '../../components/ErrorSummary.jsx'
-import { FileField } from '../../components/FileField.jsx'
 import { Notice } from '../../components/Notice.jsx'
 import { PageHeader } from '../../components/PageHeader.jsx'
 import { BlockError, EmptyState, ReadOnlyBanner, Skeleton } from '../../components/States.jsx'
 import { TextField } from '../../components/TextField.jsx'
-import { checkFile } from '../../lib/files.js'
+import { checkFile, FILE_ACCEPT } from '../../lib/files.js'
 import { formatDateTime, formatFileSize } from '../../lib/format.js'
 import { useUnsavedGuard } from '../../lib/useUnsavedGuard.jsx'
 import { vi } from '../../strings/vi.js'
 import styles from './documents.module.css'
+import uploadStyles from './finalReport.module.css'
+import { FinalReport } from './FinalReport.jsx'
 
 const TITLE_MAX = 200
 const FIELD_IDS = { documentTitle: 'tai-lieu-tieu-de', file: 'tai-lieu-tep' }
@@ -28,8 +30,7 @@ export function pickOwnPlacement(items = []) {
 }
 
 /**
- * S-08 Tài liệu và báo cáo cuối kỳ, I3 part: "Tài liệu liên quan" (FR-45, FR-44, PA-30). The final-report section
- * is I4 (FR-47, FR-48) and is not rendered until then (PAGE-LAYOUTS: no placeholder).
+ * S-08 Tài liệu và báo cáo cuối kỳ: related documents and separately versioned final reports.
  */
 export function DocumentsPage() {
   const placements = useQuery({ queryKey: ['placements', 'own'], queryFn: () => listPlacements({ size: 20 }) })
@@ -37,7 +38,7 @@ export function DocumentsPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title="Tài liệu và báo cáo cuối kỳ"
+      <PageHeader title="Báo cáo cuối kỳ và tài liệu liên quan"
         subline={placement ? <span>{placement.posting.name} · {placement.company.name} · {placement.term.name}</span> : undefined} />
       {placements.isPending && <div aria-busy="true"><Skeleton height={20} width="40%" /></div>}
       {placements.isError && <BlockError message="Không tải được thông tin thực tập." onRetry={() => placements.refetch()} />}
@@ -46,7 +47,7 @@ export function DocumentsPage() {
           Bạn chưa có thực tập được duyệt trong kỳ đang mở.
         </EmptyState>
       )}
-      {placement && <RelatedDocuments placement={placement} />}
+      {placement && <><FinalReport placementId={placement.id} student /><RelatedDocuments placement={placement} /></>}
     </div>
   )
 }
@@ -97,7 +98,13 @@ function RelatedDocuments({ placement }) {
 
   return (
     <section className={styles.section} aria-labelledby="tai-lieu-lien-quan">
-      <h2 id="tai-lieu-lien-quan" className={styles.sectionTitle}>Tài liệu liên quan</h2>
+      <div className={styles.sectionHeading}>
+        <div>
+          <h2 id="tai-lieu-lien-quan" className={styles.sectionTitle}>Tài liệu liên quan</h2>
+          <p className={styles.sectionIntro}>Lưu các giấy tờ liên quan đến kỳ thực tập của bạn.</p>
+        </div>
+        {documents.data && <span className={styles.count}>{documents.data.items.length} tài liệu</span>}
+      </div>
       {notice && <Notice tone="success">{notice}</Notice>}
       {documents.isSuccess && !canManage && (
         <ReadOnlyBanner>
@@ -110,6 +117,9 @@ function RelatedDocuments({ placement }) {
           setNotice(`Đã tải lên tài liệu “${doc.title}”.`)
         }} onStarted={() => setNotice('')} onRefusedReadOnly={() => documents.refetch()} />
       )}
+      <div className={styles.listHeading}>
+        <h3>Danh sách tài liệu</h3>
+      </div>
       <DataTable
         caption="Tài liệu liên quan"
         columns={columns}
@@ -119,6 +129,7 @@ function RelatedDocuments({ placement }) {
         error={documents.isError ? 'Không tải được danh sách tài liệu.' : undefined}
         onRetry={() => documents.refetch()}
         emptyMessage="Chưa có tài liệu nào."
+        emptyAlign="center"
       />
       <ConfirmDialog open={Boolean(deleting)} title={deleting ? `Xóa tài liệu “${deleting.title}”?` : ''}
         confirmLabel="Xóa tài liệu" busyLabel="Đang xóa…" danger onConfirm={confirmDelete} onClose={() => setDeleting(null)}>
@@ -131,6 +142,8 @@ function RelatedDocuments({ placement }) {
 function UploadForm({ placementId, onUploaded, onStarted, onRefusedReadOnly }) {
   const [title, setTitle] = useState('')
   const [file, setFile] = useState(null)
+  const [dragging, setDragging] = useState(false)
+  const replacementInput = useRef(null)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const [progress, setProgress] = useState(null)
@@ -149,6 +162,19 @@ function UploadForm({ placementId, onUploaded, onStarted, onRefusedReadOnly }) {
       const problem = next ? checkFile(next) : null
       return problem ? { ...rest, file: problem } : rest
     })
+  }
+
+  function dropFile(event) {
+    event.preventDefault()
+    setDragging(false)
+    if (busy) return
+    const files = event.dataTransfer.files
+    if (files.length !== 1) {
+      setFile(null)
+      setErrors((previous) => ({ ...previous, file: 'Vui lòng chọn một tệp tài liệu.' }))
+      return
+    }
+    choose(files[0])
   }
 
   async function submit(event) {
@@ -196,10 +222,51 @@ function UploadForm({ placementId, onUploaded, onStarted, onRefusedReadOnly }) {
           title={errorList.length === 1 && message ? 'Chưa tải lên được.' : `Chưa tải lên được. Vui lòng sửa ${errorList.length} lỗi:`} />
       )}
       <TextField id={FIELD_IDS.documentTitle} label="Tiêu đề" required value={title} maxLength={TITLE_MAX}
+        placeholder="Ví dụ: Hợp đồng thực tập"
         error={errors.documentTitle} disabled={busy}
         onChange={(e) => { setTitle(e.target.value); setErrors((x) => { const r = { ...x }; delete r.documentTitle; return r }) }} />
-      <FileField id={FIELD_IDS.file} label="Tệp đính kèm" required file={file} onChange={choose}
-        error={errors.file} progress={progress} disabled={busy} />
+      <div className={`${uploadStyles.dropZone} ${file && !errors.file ? uploadStyles.hasFile : ''} ${dragging ? uploadStyles.dragging : ''} ${busy ? uploadStyles.dropDisabled : ''}`}
+        role="group" aria-label="Khu vực chọn hoặc kéo thả tệp tài liệu"
+        onClick={(event) => {
+          if (!file && !busy && !event.target.closest('button, input'))
+            event.currentTarget.querySelector('input[type="file"]')?.click()
+        }}
+        onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true) }}
+        onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false) }}
+        onDrop={dropFile}>
+        {file && !errors.file ? (
+          <ul className={uploadStyles.selectedList} aria-label="Tệp đã chọn"><li className={uploadStyles.selected}>
+            <span className={uploadStyles.fileIcon}><FileText size={21} aria-hidden="true" /></span>
+            <div className={uploadStyles.selectedDetails}>
+              <p className={uploadStyles.selectedLabel}>Tệp đã chọn</p>
+              <p className={uploadStyles.fileName}>{file.name}</p>
+              <p className={uploadStyles.meta}>{formatFileSize(file.size)} · Chưa tải lên</p>
+              {busy && <progress className={uploadStyles.selectedProgress} max={1} value={progress}
+                aria-label={`Đang tải lên ${file.name}`} aria-valuetext={`${Math.round(progress * 100)}%`} />}
+            </div>
+            {!busy && <div className={uploadStyles.selectedActions}>
+              <Button onClick={() => replacementInput.current?.click()}>Đổi tệp</Button>
+              <Button variant="tertiary" onClick={() => choose(null)}>Bỏ chọn</Button>
+            </div>}
+            <input ref={replacementInput} type="file" accept={FILE_ACCEPT} className="visually-hidden" tabIndex={-1}
+              aria-hidden="true" disabled={busy} data-file-input="tai-lieu-tep-thay"
+              onChange={(event) => { choose(event.target.files?.[0] ?? null); event.target.value = '' }} />
+          </li></ul>
+        ) : <>
+          <UploadCloud className={uploadStyles.uploadIcon} size={24} aria-hidden="true" />
+          <p className={uploadStyles.dropTitle}>Kéo và thả tệp vào đây</p>
+          <p className={uploadStyles.dropHint}>hoặc chọn tệp từ thiết bị của bạn</p>
+          <p id="tai-lieu-tep-constraint" className={uploadStyles.dropConstraint}>PDF hoặc DOCX, tối đa 10 MB</p>
+          <button type="button" id={FIELD_IDS.file} className={uploadStyles.dropTrigger} aria-label="Tệp đính kèm — chọn tệp"
+            aria-describedby={errors.file ? 'tai-lieu-tep-constraint tai-lieu-tep-error' : 'tai-lieu-tep-constraint'}
+            aria-invalid={Boolean(errors.file) || undefined} disabled={busy}
+            onClick={(event) => event.currentTarget.nextElementSibling?.click()} />
+          <input type="file" accept={FILE_ACCEPT} className="visually-hidden" tabIndex={-1} aria-hidden="true"
+            data-file-input={FIELD_IDS.file} disabled={busy}
+            onChange={(event) => { choose(event.target.files?.[0] ?? null); event.target.value = '' }} />
+          {errors.file && <p id="tai-lieu-tep-error" className={uploadStyles.dropError}>{errors.file}</p>}
+        </>}
+      </div>
       <div className={styles.formActions}>
         <Button type="submit" variant="primary" busy={busy} busyLabel="Đang tải lên…">Tải lên</Button>
       </div>

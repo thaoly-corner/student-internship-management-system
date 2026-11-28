@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, ClipboardCheck, FileText, FolderOpen, House, Inbox, ListChecks, NotebookPen, Search, Send, UserRound } from 'lucide-react'
+import { BriefcaseBusiness, ClipboardCheck, FileText, House, Inbox, ListChecks, Search, Send, UserRound } from 'lucide-react'
 import { vi } from '../strings/vi.js'
 
 // Role sections and their sidebar destinations (PAGE-LAYOUTS §2). Only screens that are built are listed
@@ -15,9 +15,9 @@ export const ROLE_NAV = {
     { to: '/sv', label: vi.nav.home, icon: House, end: true },
     { to: '/sv/tin', label: vi.nav.browsePostings, icon: Search, end: false },
     { to: '/sv/don', label: vi.nav.myApplications, icon: Send, end: true },
-    { to: '/sv/thuc-tap', label: vi.nav.myInternship, icon: BriefcaseBusiness, end: true },
-    { to: '/sv/bao-cao', label: vi.nav.progress, icon: NotebookPen, end: false },
-    { to: '/sv/tai-lieu', label: vi.nav.documents, icon: FolderOpen, end: true },
+    // DEC-16/17: one dossier for the placement. S-06 (with X-03), S-07, S-08 and S-09 are its tabs, so they share one item.
+    { to: '/sv/thuc-tap', label: vi.nav.myInternship, icon: BriefcaseBusiness, end: false,
+      match: ['/sv/bao-cao', '/sv/tai-lieu', '/sv/ket-qua'] },
     { to: '/sv/ho-so', label: vi.nav.profile, icon: UserRound, end: true },
   ],
   COMPANY: [

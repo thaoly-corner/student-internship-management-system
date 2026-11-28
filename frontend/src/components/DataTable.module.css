@@ -36,3 +36,5 @@ th:last-child, td:last-child { padding-right: 0; }
 
 .message { padding: var(--space-md) 0; }
 .empty { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); color: var(--ink-muted); }
+
+.emptyCenter { justify-content: center; text-align: center; }

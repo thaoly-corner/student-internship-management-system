@@ -22,6 +22,7 @@ async function a11y(page) {
 const after = (days) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10)
 
 test('M09 · assign a Lecturer, check scoped homes/lists, cancel with reason and retain audit/history', async ({ page }, info) => {
+  test.setTimeout(90000) // four roles, axe passes and screenshots in one scenario
   const title = `M09 ${info.project.name} ${Date.now()}`
   await loginApi(page, 'dn.nguyen.vantai@sims.example.edu')
   const terms = await (await page.request.get('/api/v1/terms')).json()
@@ -48,12 +49,14 @@ test('M09 · assign a Lecturer, check scoped homes/lists, cancel with reason and
   await page.getByLabel('Tìm thực tập').fill('2212357')
   await page.getByRole('button', { name: 'Tìm kiếm', exact: true }).click()
   await page.getByRole('link', { name: 'Dương Minh Trí', exact: true }).click()
-  await expect(page).toHaveURL(`/dpv/thuc-tap/${placementId}`)
+  await expect(page).toHaveURL(`/dpv/thuc-tap/${placementId}?muc=tien-do`) // DEC-17: K-06 opens on Tiến độ
   await a11y(page)
+  await page.getByRole('link', { name: 'Thao tác điều phối' }).click()
   await page.getByRole('button', { name: 'Phân công', exact: true }).click()
-  await page.getByLabel(/Giảng viên hướng dẫn/).selectOption({ label: 'TS. Nguyễn Thị Mai' })
+  await page.getByRole('combobox', { name: /Giảng viên hướng dẫn/ }).selectOption({ label: 'TS. Nguyễn Thị Mai' })
   await page.getByRole('button', { name: 'Lưu phân công' }).click()
   await expect(page.getByRole('status')).toContainText('Đã phân công giảng viên hướng dẫn.')
+  await page.getByText('Lịch sử thao tác', { exact: true }).click() // folded by default
   await expect(page.getByRole('list', { name: 'Lịch sử thao tác' })).toContainText('Phân công giảng viên')
   await page.reload()
   await expect(page.getByRole('button', { name: 'Phân công', exact: true })).toHaveCount(0)
@@ -76,7 +79,7 @@ test('M09 · assign a Lecturer, check scoped homes/lists, cancel with reason and
   await expect(page.getByRole('region', { name: 'Thực tập trong kỳ đang mở' })).toContainText(title)
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
   await login(page, 'dpv.pham.thuha@sims.example.edu', '/dpv')
-  await page.goto(`/dpv/thuc-tap/${placementId}`)
+  await page.goto(`/dpv/thuc-tap/${placementId}?muc=thao-tac`)
   await page.getByRole('button', { name: 'Hủy thực tập…' }).click()
   await a11y(page)
   const dialog = page.getByRole('dialog')
@@ -86,6 +89,7 @@ test('M09 · assign a Lecturer, check scoped homes/lists, cancel with reason and
   await dialog.getByRole('button', { name: 'Hủy thực tập', exact: true }).click()
   await expect(page.getByText('Thực tập đã hoàn thành hoặc đã hủy · chỉ xem.')).toBeVisible()
   await page.reload()
+  await page.getByText('Lịch sử thao tác', { exact: true }).click() // folded by default
   await expect(page.getByRole('list', { name: 'Lịch sử thao tác' })).toContainText('Sinh viên thay đổi kế hoạch thực tập.')
   await expect(page.getByRole('button', { name: 'Hủy thực tập…' })).toHaveCount(0)
   await a11y(page)

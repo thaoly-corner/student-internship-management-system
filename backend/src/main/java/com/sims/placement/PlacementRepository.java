@@ -40,13 +40,30 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
                    and m.status = 'OPEN' and m.dueDate < :today))
               and (:openRequest = false or exists (select r.id from CancellationRequest r where r.placementId = p.id
                    and r.status = 'OPEN'))
+              and (:attention = false or (p.status in
+                   (com.sims.placement.PlacementStatus.APPROVED, com.sims.placement.PlacementStatus.IN_PROGRESS)
+                   and (p.periodOverride = com.sims.placement.PeriodOverride.ENDED
+                        or (p.periodOverride = com.sims.placement.PeriodOverride.NONE and p.plannedEndDate <= :today))))
+              and (:dueType is null or (p.status in
+                   (com.sims.placement.PlacementStatus.APPROVED, com.sims.placement.PlacementStatus.IN_PROGRESS)
+                   and not exists (select e.id from Evaluation e where e.placementId = p.id and e.type = :dueType
+                   and e.status = 'SUBMITTED')))
             """)
     Page<Placement> search(@Param("studentId") Long studentId, @Param("scopeCompany") Long scopeCompany,
             @Param("scopeLecturer") Long scopeLecturer, @Param("openOnly") boolean openOnly,
             @Param("termId") Long termId, @Param("companyId") Long companyId, @Param("lecturerId") Long lecturerId,
             @Param("status") PlacementStatus status, @Param("needed") boolean needed, @Param("q") String q,
             @Param("className") String className, @Param("overdue") boolean overdue, @Param("today") java.time.LocalDate today,
-            @Param("openRequest") boolean openRequest, Pageable pageable);
+            @Param("openRequest") boolean openRequest, @Param("attention") boolean attention,
+            @Param("dueType") com.sims.evaluation.EvaluationType dueType, Pageable pageable);
+
+    /** FR-62 batch read for list rows: which of these placements have a current final report. */
+    @Query("select distinct r.placementId from FinalReport r where r.placementId in :ids")
+    List<Long> withFinalReport(@Param("ids") Collection<Long> ids);
+
+    /** FR-62 batch read for list rows: (placementId, type) of each Submitted evaluation; a Draft does not count (FR-55). */
+    @Query("select e.placementId, e.type from Evaluation e where e.placementId in :ids and e.status = 'SUBMITTED'")
+    List<Object[]> submittedEvaluations(@Param("ids") Collection<Long> ids);
 
     /** L-02 flag (FR-39/FR-74): which of these placements have an Open milestone past its due date. */
     @Query("select distinct m.placementId from Milestone m where m.placementId in :ids and m.status = 'OPEN' and m.dueDate < :today")
@@ -60,6 +77,9 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Placement p where p.id = :id")
     Optional<Placement> lockById(@Param("id") Long id);
+
+    @Query("select p.id from Placement p where p.status in (com.sims.placement.PlacementStatus.APPROVED, com.sims.placement.PlacementStatus.IN_PROGRESS)")
+    List<Long> activeIds();
 
     /** BR2 / FR-27: the student's valid (not Cancelled) placement in a term, if any. */
     @Query("""
@@ -82,6 +102,8 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
             where p.postingId = :postingId and p.status <> com.sims.placement.PlacementStatus.CANCELLED
             """)
     long countActiveForPosting(@Param("postingId") Long postingId);
+
+    List<Placement> findByStudentIdOrderByApprovedAtDescIdDesc(Long studentId);
 
     Optional<Placement> findByApplicationId(Long applicationId);
 

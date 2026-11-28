@@ -30,6 +30,7 @@ afterEach(() => {
   state.placementHistory = {}
   state.terms = seedTerms()
   state.documents = seedDocuments()
+  state.finalReports = []
   state.uploads = 0
   state.serverRefusesType = false
   state.milestones = seedMilestones()
@@ -37,6 +38,7 @@ afterEach(() => {
   state.completions = 0
   state.progress = seedProgress()
   state.cancellations = []
+  state.evaluations = {}
   document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
 })
 afterAll(() => server.close())

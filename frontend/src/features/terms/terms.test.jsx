@@ -93,7 +93,8 @@ describe('M10 · terms and closing postings', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Đóng tin', exact: true }))
     expect(await screen.findByRole('status')).toHaveTextContent('Đã đóng tin')
     expect(state.postings.find((p) => p.id === 3).status).toBe('CLOSED')
-    expect(screen.queryByRole('button', { name: 'Đóng tin Thực tập sinh Web' })).not.toBeInTheDocument()
+    // The row updates after the list refetch, which can land just after the notice.
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Đóng tin Thực tập sinh Web' })).not.toBeInTheDocument())
   })
 
   it('close-posting stale errors remain inside the confirmation dialog', async () => {

@@ -28,8 +28,9 @@ const nav = (page, name) => page.getByRole('navigation', { name: 'Điều hướ
 test('M13 · Student reports this week, the Lecturer comments, the Student sees the comment', async ({ page }, info) => {
   const work = `Tối ưu truy vấn báo cáo (${info.project.name} ${Date.now()})`
   await login(page, STUDENT, '/sv')
-  await nav(page, 'Báo cáo tiến độ').click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Báo cáo tiến độ' })).toBeVisible()
+  await nav(page, 'Kỳ thực tập của tôi').click()
+  await page.getByRole('navigation', { name: 'Nội dung thực tập' }).getByRole('link', { name: 'Tiến độ' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Báo cáo tiến độ' })).toBeVisible()
   await expect(page.getByRole('table', { name: 'Báo cáo tiến độ' }).getByText(/\d+ nhận xét/).first()).toBeVisible()
   await a11y(page)
 
@@ -64,7 +65,8 @@ test('M13 · Student reports this week, the Lecturer comments, the Student sees 
   await expect(panel.getByRole('link', { name: /Phan Minh Châu · Tuần \d+/ }).first()).toBeVisible()
   await page.goto(new URL(reportUrl).pathname)
   await expect(page.getByText(work)).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Tài liệu và báo cáo cuối kỳ' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Tài liệu liên quan' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Báo cáo cuối kỳ' })).toBeVisible()
   const comment = `Đề nghị ghi rõ số liệu trước/sau (${info.project.name})`
   await page.getByLabel(/Nhận xét của giảng viên/).fill(comment)
   await page.getByRole('button', { name: 'Gửi nhận xét' }).click()

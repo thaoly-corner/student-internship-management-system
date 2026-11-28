@@ -23,6 +23,7 @@ describe('M12 · S-06 Kỳ thực tập của tôi (FR-38, FR-39, FR-76)', () =>
     renderApp('/sv')
     await user.click(await screen.findByRole('link', { name: 'Kỳ thực tập của tôi' }))
     expect(await screen.findByText('Chưa có giảng viên hướng dẫn. Bạn chưa thể đánh dấu hoàn thành mốc công việc hoặc gửi báo cáo tiến độ.')).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Tiến độ' })) // DEC-18: milestones and reports in one tab
     await screen.findByRole('heading', { level: 3, name: 'Nộp kế hoạch thực tập' })
     const buttons = screen.getAllByRole('button', { name: 'Đánh dấu hoàn thành' })
     expect(buttons).toHaveLength(2)
@@ -32,21 +33,24 @@ describe('M12 · S-06 Kỳ thực tập của tôi (FR-38, FR-39, FR-76)', () =>
 
   it('shows due dates, status and the Quá hạn flag, and the next milestone in the rail', async () => {
     asStudent()
-    renderApp('/sv/thuc-tap')
+    const tab = renderApp('/sv/bao-cao')
     const first = await screen.findByRole('heading', { level: 3, name: 'Nộp kế hoạch thực tập' })
     const row = first.closest('li')
     expect(within(row).getByText('Quá hạn')).toBeInTheDocument()
     expect(within(row).getByText('10/11/2026')).toBeInTheDocument()
     expect(within(row).getByText('Chưa hoàn thành')).toBeInTheDocument()
     expect(within(item('Báo cáo giữa kỳ')).queryByText('Quá hạn')).not.toBeInTheDocument()
-    const rail = screen.getByRole('complementary', { name: 'Việc cần làm' })
+    tab.unmount()
+    renderApp('/sv/thuc-tap') // the next milestone stays in the Tổng quan rail
+    const rail = await screen.findByRole('complementary', { name: 'Việc cần làm' })
+    await within(rail).findByText(/Nộp kế hoạch thực tập · hạn/)
     expect(within(rail).getByText(/Nộp kế hoạch thực tập · hạn/)).toBeInTheDocument()
   })
 
   it('completes a milestone with evidence text and file; it then shows the evidence and no action', async () => {
     asStudent(); withLecturer()
     const user = userEvent.setup({ applyAccept: false }) // the OS picker's filter can be bypassed; the field still refuses
-    renderApp('/sv/thuc-tap')
+    renderApp('/sv/bao-cao')
     await screen.findByRole('heading', { level: 3, name: 'Nộp kế hoạch thực tập' })
     expect(screen.queryByText(/Chưa có giảng viên hướng dẫn\. Bạn chưa thể/)).not.toBeInTheDocument()
     await user.click(within(item('Nộp kế hoạch thực tập')).getByRole('button', { name: 'Đánh dấu hoàn thành' }))
@@ -70,7 +74,7 @@ describe('M12 · S-06 Kỳ thực tập của tôi (FR-38, FR-39, FR-76)', () =>
   it('shows the server refusal inside the form and refreshes when the milestone changed meanwhile', async () => {
     asStudent(); withLecturer()
     const user = userEvent.setup()
-    renderApp('/sv/thuc-tap')
+    renderApp('/sv/bao-cao')
     await screen.findByRole('heading', { level: 3, name: 'Báo cáo giữa kỳ' })
     await user.click(within(item('Báo cáo giữa kỳ')).getByRole('button', { name: 'Đánh dấu hoàn thành' }))
     state.milestones[1].status = 'COMPLETED'
@@ -80,7 +84,7 @@ describe('M12 · S-06 Kỳ thực tập của tôi (FR-38, FR-39, FR-76)', () =>
 
   it('shows the empty state when there is no placement', async () => {
     asStudent(); state.placements = []
-    renderApp('/sv/thuc-tap')
+    renderApp('/sv/bao-cao')
     expect(await screen.findByText('Bạn chưa có thực tập được duyệt trong kỳ đang mở.')).toBeInTheDocument()
   })
 
@@ -88,8 +92,10 @@ describe('M12 · S-06 Kỳ thực tập của tôi (FR-38, FR-39, FR-76)', () =>
     asStudent()
     state.placements[0].status = 'CANCELLED'
     state.placements[0].cancellation = { at: '2026-11-12T03:00:00Z', by: 'ThS. Phạm Thu Hà', reason: 'Sinh viên chuyển kỳ.' }
-    renderApp('/sv/thuc-tap')
+    const overview = renderApp('/sv/thuc-tap')
     expect(await screen.findByText(/Lý do: Sinh viên chuyển kỳ\./)).toBeInTheDocument()
+    overview.unmount()
+    renderApp('/sv/bao-cao') // DEC-18: the milestones are in the Tiến độ tab
     await screen.findByRole('heading', { level: 3, name: 'Nộp kế hoạch thực tập' })
     expect(screen.queryByRole('button', { name: 'Đánh dấu hoàn thành' })).not.toBeInTheDocument()
   })
@@ -109,8 +115,11 @@ describe('M12 · L-03 Quản lý mốc công việc (FR-37)', () => {
     state.session = ACCOUNTS['gv.test@sims.example.edu']
     const user = userEvent.setup()
     renderApp('/gv/sinh-vien')
-    await user.click(await screen.findByRole('link', { name: 'Mốc công việc của Lê Minh Khang' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mốc công việc · Lê Minh Khang' })).toBeInTheDocument()
+    // DEC-16/18: the row opens the Lecturer's dossier; L-03 is the first part of its "Tiến độ" tab.
+    await user.click(await screen.findByRole('link', { name: 'Lê Minh Khang' }))
+    await user.click(await screen.findByRole('link', { name: 'Tiến độ' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Lê Minh Khang' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Mốc công việc' })).toBeInTheDocument()
     const completed = (await screen.findAllByRole('heading', { level: 3, name: 'Nộp kế hoạch thực tập' }))[0].closest('li')
     expect(within(completed).queryByRole('button')).not.toBeInTheDocument()
     expect(within(completed).getByText('Đã gửi kế hoạch qua email.')).toBeInTheDocument()

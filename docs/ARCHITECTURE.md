@@ -97,7 +97,7 @@ Scores are never read (FR-61). When all four hold, the placement is set to `COMP
 
 **Triggers:**
 - **After the commit** of a final-report submission, an evaluation submit or reopen, a period override, or a planned-end-date change. These run synchronously, inside the same request after the main change.
-- **A daily scheduled job** at 00:05 Asia/Ho_Chi_Minh. It covers placements whose period ends purely by date, and it moves Approved placements to In progress on their start date (PA-15).
+- **A daily scheduled job** at 00:05 Asia/Ho_Chi_Minh, also run once when the application starts (not under the seed profile). It covers placements whose period ends purely by date, and it moves Approved placements to In progress on their start date (PA-15).
 
 Completed is final: reopening an evaluation is refused after Completed (PA-22b).
 
@@ -144,7 +144,7 @@ Entities also keep the current-state audit columns the SRS names (`decided_by`, 
 - **Dates:** they are relative to a seed anchor of "today, Asia/Ho_Chi_Minh", so each scenario stays in the intended state whenever the seed is run. That makes it repeatable.
 - **Data set:**
   - **Terms:** one Open (HK1 2026–2027) and one Closed (HK2 2025–2026, readable).
-  - **Users:** 1 Coordinator, 3 Lecturers, 3 fictional companies with 1–2 users each (PA-28), and 15 students (the 15th, sv.2212358, was added in M13 for the running-placement demo).
+  - **Users:** 1 Coordinator, 3 Lecturers, 3 fictional companies with 1–2 users each (PA-28), and 15 students (the 15th, sv.2212358, was added in M13 for the running-placement demo). I4 adds one Completed placement (sv.2212349) and two ended placements waiting for their Lecturer evaluation (sv.2212352, sv.2212355), both on a back-dated Sông Xanh posting.
   - **Milestone template:** 5 items.
   - **Evaluation criteria:** the Appendix A proposal, 5 Company and 4 Lecturer criteria (OI-4).
   - **Postings in every status:** Pending, Published, Rejected (with a reason) and Closed, including one past its deadline.
@@ -218,7 +218,7 @@ Every row of SRS §5.2 becomes a parameterized MockMvc test (§9.2), with each r
 | postings | `GET /postings?status=&termId=&companyId=&q=&workMode=`, `GET /postings/{id}`, `POST /postings`, `PUT /postings/{id}`, `POST /postings/{id}/publish`, `POST /postings/{id}/reject {reason}`, `POST /postings/{id}/close` | FR-09–17, FR-80 |
 | applications | `POST /postings/{id}/applications`, `GET /applications?status=&termId=&postingId=&student=`, `GET /applications/{id}`, `GET /applications/{id}/eligibility`, `POST /applications/{id}/withdraw`, `POST /applications/{id}/approve {lecturerId?, note?}`, `POST /applications/{id}/reject {note?}` | FR-18–30 |
 | lecturers | `GET /lecturers`: for the assign select (Coordinator) | FR-75 |
-| placements | `GET /placements?termId=&status=&lecturerNeeded=&attention=&companyId=&lecturerId=&class=&overdue=`, `GET /placements/{id}`, `PUT /placements/{id}/lecturer {lecturerId}`, `PUT /placements/{id}/planned-end-date {date, reason}`, `PUT /placements/{id}/period-override {value, reason}`, `POST /placements/{id}/cancel {reason}`, `GET /placements/{id}/audit`, `GET /placements/{id}/trace` | FR-31–33, FR-58–59, FR-62–64, FR-74–75, FR-80 |
+| placements | `GET /placements?termId=&status=&lecturerNeeded=&attention=&companyId=&lecturerId=&class=&overdue=`, `GET /placements/{id}`, `PUT /placements/{id}/lecturer {lecturerId}`, `PUT /placements/{id}/planned-end-date {date, reason}`, `PUT /placements/{id}/period-override {value, reason}`, `POST /placements/{id}/cancel {reason}`, `GET /placements/{id}/audit`, `GET /placements/{id}/trace`, `GET /placements/{id}/trace/steps` (X-03 LifecycleTrace, scoped per role) | FR-31–33, FR-58–59, FR-62–64, FR-74–75, FR-80 |
 | cancellation | `POST /placements/{id}/cancellation-requests {reason}`, `GET /cancellation-requests?status=OPEN`, `POST /cancellation-requests/{id}/accept {reason}`, `POST /cancellation-requests/{id}/decline {note}` | FR-77, FR-32 |
 | milestones | `GET /placements/{id}/milestones`, `POST /milestones/{id}/complete` (multipart: `evidenceText?`, `file?`), `POST /placements/{id}/milestones`, `PUT /milestones/{id}`, `DELETE /milestones/{id}`; template: `GET/POST /milestone-template/items`, `PUT/DELETE /milestone-template/items/{id}` | FR-34–39, FR-76 |
 | progress | `GET /placements/{id}/progress-updates`, `POST /placements/{id}/progress-updates` (multipart), `GET /progress-updates/{id}`, `PUT /progress-updates/{id}`, `POST /progress-updates/{id}/comments {text}`, `GET /placements/{id}/reporting-weeks` | FR-40–43, FR-76 |
@@ -355,7 +355,7 @@ The table names are English; the UI is Vietnamese.
 - overdue milestones;
 - the completion-condition set;
 - the Company and Lecturer means;
-- the overall result (0.5 × Company mean + 0.5 × Lecturer mean, rounded to the nearest 0,5 with halves rounded up; DEC-04, PA-05).
+- the overall result (0.5 × Company mean + 0.5 × Lecturer mean, rounded to one decimal place with halves rounded up; PA-05 as confirmed by the project owner on 2026-11-23, which supersedes the 0,5 rounding of DEC-04).
 
 ## 9. Testing strategy
 

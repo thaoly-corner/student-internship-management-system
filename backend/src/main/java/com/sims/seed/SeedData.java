@@ -149,6 +149,11 @@ final class SeedData {
                     "Theo dõi hiệu năng và sao lưu cơ sở dữ liệu PostgreSQL của hệ thống học trực tuyến.",
                     "SQL, PostgreSQL cơ bản.", 1, "TP. Thử Nghiệm",
                     com.sims.posting.WorkMode.ONSITE, 3, 8, 92, SeedDecision.PUBLISHED, null),
+            // I4 demo: the posting of the two finished placements (SeedRunner.simulateFinishedPlacements back-dates it).
+            new SeedPosting("song-xanh", true, SeedData.FINISHED_POSTING,
+                    "Viết kiểm thử tự động cho API và giao diện của hệ thống bán hàng; tích hợp vào quy trình CI.",
+                    "Java hoặc JavaScript; hiểu biết cơ bản về kiểm thử phần mềm.", 3, "TP. Thử Nghiệm",
+                    com.sims.posting.WorkMode.HYBRID, 2, 5, 61, SeedDecision.PUBLISHED, null),
             new SeedPosting("la-me", false, "Thực tập sinh Hệ thống nhúng",
                     "Phát triển phần mềm điều khiển thiết bị đo trong kỳ trước.",
                     "C, vi điều khiển.", 2, "TP. Thử Nghiệm",
@@ -178,6 +183,18 @@ final class SeedData {
     static final int RUNNING_SHIFT_DAYS = 38;
     static final String RUNNING_STUDENT = "sv.2212358@sims.example.edu"; // M13 only; 2212353–2212356 stay application-free
     static final String RUNNING_LECTURER = "gv.tran.quocbao@sims.example.edu";
+    /**
+     * I4 demo (M15–M18): three placements whose period ended two days before the anchor (start = anchor - 58,
+     * planned end = anchor - 2). One is Completed (final report and both evaluations Submitted); the other two still
+     * wait for their Lecturer evaluation (a Draft), so they show in K-05 "Cần chú ý" and in L-01 "Đánh giá cần nộp".
+     * There are two waiting placements so e2e/completion.spec.js can finish one per browser (Chrome, Edge).
+     */
+    static final String FINISHED_POSTING = "Thực tập sinh Kiểm thử tự động";
+    static final int FINISHED_SHIFT_DAYS = 63;
+    static final String COMPLETED_STUDENT = "sv.2212349@sims.example.edu";
+    static final List<String> ATTENTION_STUDENTS = List.of("sv.2212352@sims.example.edu", "sv.2212355@sims.example.edu");
+    static final String FINISHED_LECTURER = "gv.nguyen.thimai@sims.example.edu";
+    static final String FINISHED_COMPANY_USER = "dn.phan.quochuy@sims.example.edu";
 
     static final List<SeedApplication> APPLICATIONS = List.of(
             new SeedApplication("sv.2212345@sims.example.edu", JAVA_POSTING, SeedOutcome.APPROVED,
@@ -195,7 +212,39 @@ final class SeedData {
             new SeedApplication(RUNNING_STUDENT, RUNNING_POSTING, SeedOutcome.APPROVED, RUNNING_LECTURER,
                     "Phù hợp vị trí quản trị cơ sở dữ liệu."),
             new SeedApplication("sv.2212357@sims.example.edu", JAVA_POSTING, SeedOutcome.APPROVED,
-                    "gv.tran.quocbao@sims.example.edu", "Hồ sơ mẫu để xem lịch sử hủy thực tập.", true));
+                    "gv.tran.quocbao@sims.example.edu", "Hồ sơ mẫu để xem lịch sử hủy thực tập.", true),
+            new SeedApplication(COMPLETED_STUDENT, FINISHED_POSTING, SeedOutcome.APPROVED, FINISHED_LECTURER,
+                    "Phù hợp vị trí kiểm thử tự động."),
+            new SeedApplication(ATTENTION_STUDENTS.get(0), FINISHED_POSTING, SeedOutcome.APPROVED, FINISHED_LECTURER, null),
+            new SeedApplication(ATTENTION_STUDENTS.get(1), FINISHED_POSTING, SeedOutcome.APPROVED, FINISHED_LECTURER, null));
+
+    record SeedScore(String code, String score, String comment) {
+    }
+
+    /** I4 demo evaluations; one-decimal scores (DEC-04). Values are sample data. */
+    static final List<SeedScore> COMPLETED_COMPANY_SCORES = List.of(
+            new SeedScore("KNOWLEDGE", "8.5", "Nắm vững kiểm thử API với JUnit."),
+            new SeedScore("QUALITY", "8.0", null),
+            new SeedScore("RESPONSIBILITY", "9.0", "Luôn đúng hạn."),
+            new SeedScore("TEAMWORK", "8.5", null),
+            new SeedScore("INITIATIVE", "9.0", "Tự đề xuất đưa kiểm thử vào quy trình CI."));
+    static final String COMPLETED_COMPANY_COMMENTS = "Chủ động, tiến bộ nhanh; đã bàn giao bộ kiểm thử hồi quy cho nhóm.";
+    static final List<SeedScore> COMPLETED_LECTURER_SCORES = List.of(
+            new SeedScore("PROGRESS", "8.0", null),
+            new SeedScore("REPORTS", "8.5", "Báo cáo cuối kỳ trình bày rõ phương pháp và kết quả."),
+            new SeedScore("ATTITUDE", "9.0", null),
+            new SeedScore("GOALS", "8.0", null));
+    static final String COMPLETED_LECTURER_COMMENTS = "Hoàn thành tốt mục tiêu học tập của kỳ thực tập.";
+    static final List<SeedScore> ATTENTION_COMPANY_SCORES = List.of(
+            new SeedScore("KNOWLEDGE", "7.5", null),
+            new SeedScore("QUALITY", "7.0", "Cần kiểm tra kỹ hơn trước khi bàn giao."),
+            new SeedScore("RESPONSIBILITY", "8.0", null),
+            new SeedScore("TEAMWORK", "7.5", null),
+            new SeedScore("INITIATIVE", "7.0", null));
+    /** A Draft with only part of the criteria scored: it does not count as present (FR-55). */
+    static final List<SeedScore> ATTENTION_LECTURER_DRAFT = List.of(
+            new SeedScore("PROGRESS", "7.5", null),
+            new SeedScore("REPORTS", "7.0", null));
 
     /** The standard template (FR-34). Offsets are days after the placement start; values are sample data. */
     static final List<SeedTemplateItem> TEMPLATE = List.of(

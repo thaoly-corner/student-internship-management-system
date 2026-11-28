@@ -48,10 +48,11 @@ async function uploadApi(page, placementId, title, name, buffer, mimeType = 'app
 test('M11 · S-08 upload, download, client and server refusals, delete with confirmation', async ({ page }, info) => {
   const title = `Hợp đồng ${info.project.name} ${Date.now()}`
   await login(page, STUDENT, '/sv')
-  await page.getByRole('link', { name: 'Tài liệu và báo cáo' }).click()
+  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Kỳ thực tập của tôi' }).click()
+  await page.getByRole('navigation', { name: 'Nội dung thực tập' }).getByRole('link', { name: 'Tài liệu và báo cáo cuối kỳ' }).click()
   await expect(page).toHaveURL('/sv/tai-lieu')
-  await expect(page.getByRole('heading', { level: 1, name: 'Tài liệu và báo cáo cuối kỳ' })).toBeVisible()
-  await expect(page.getByText('PDF hoặc DOCX, tối đa 10 MB')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Báo cáo cuối kỳ và tài liệu liên quan' })).toBeVisible()
+  await expect(page.locator('#tai-lieu-tep-constraint')).toBeVisible()
 
   // Client check: 10 MB + 1 byte is refused before anything is sent.
   const fileInput = page.locator('[data-file-input="tai-lieu-tep"]')

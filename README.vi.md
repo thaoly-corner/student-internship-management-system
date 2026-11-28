@@ -92,11 +92,28 @@ npm run dev                                                 # http://localhost:5
   - `dn.nguyen.vantai@sims.example.edu` (Doanh nghiệp)
   - `sv.2212345@sims.example.edu` (Sinh viên)
 - **Dữ liệu mẫu:** toàn bộ người, doanh nghiệp và địa chỉ trong đó đều là giả lập.
+- **Demo đánh giá:** doanh nghiệp `dn.nguyen.vantai@sims.example.edu` và giảng viên `gv.le.hoangphuc@sims.example.edu` mở danh sách sinh viên để đánh giá thực tập của `sv.2212345@sims.example.edu`. Điều phối viên có thể mở lại phiếu đã nộp trong hồ sơ thực tập. Điểm 0–10, tối đa một chữ số thập phân theo đề xuất PA-05; thang điểm và độ chính xác vẫn chờ xác nhận (DEC-04, OQ-05).
 - **Demo I3 (M14):** điều phối viên đổi giảng viên ở K-06 (*Đổi*) và xử lý yêu cầu hủy mà sinh viên gửi từ *Kỳ thực tập của tôi*; số yêu cầu đang mở hiện ở trang tổng quan. Giảng viên lọc *Sinh viên hướng dẫn* theo lớp, trạng thái và mốc quá hạn.
+- **Demo điều kiện hoàn tất:** mở hồ sơ `sv.2212358@sims.example.edu` trong danh sách thực tập của điều phối viên. Ngày kết thúc mẫu còn ở tương lai; có thể dùng quyết định thời hạn kèm lý do để thử ngay. Hệ thống xét lại khi nộp báo cáo cuối kỳ, nộp hoặc mở lại đánh giá, đổi ngày kết thúc hoặc quyết định thời hạn, và lúc 00:05 mỗi ngày (Asia/Ho_Chi_Minh). Hoàn thành cần đủ cả bốn điều kiện; theo PA-07 ngày kết thúc dự kiến được tính là ngày đã kết thúc.
+- **Demo I4 (M15–M18):** seed thêm tin đã đóng *Thực tập sinh Kiểm thử tự động* (Sông Xanh, giảng viên `gv.nguyen.thimai@sims.example.edu`), đợt thực tập đã kết thúc 2 ngày trước. `sv.2212349@sims.example.edu` đã **Hoàn thành** (đã nộp báo cáo cuối kỳ và đủ hai đánh giá; xem *Kết quả thực tập* và X-03). `sv.2212352@sims.example.edu` và `sv.2212355@sims.example.edu` vẫn Đang thực tập vì đánh giá của giảng viên mới là bản nháp: hai hồ sơ này hiện trong tab *Cần chú ý* của điều phối viên và panel *Đánh giá cần nộp* của giảng viên. Dữ liệu được tạo qua service thật (SeedRunnerTest); `e2e/completion.spec.js` hoàn tất mỗi trình duyệt một hồ sơ trong hai hồ sơ đang chờ.
 - **Demo I3 (M13):** `sv.2212358@sims.example.edu` có thực tập đang diễn ra (seed lùi 38 ngày, trạng thái Đang thực tập) với ba báo cáo tuần; `gv.tran.quocbao@sims.example.edu` thấy *Báo cáo chờ nhận xét* ở trang chủ và nhận xét trong X-05.
 - **Demo I3 (M12):** `sv.2212345@sims.example.edu` (giảng viên `gv.le.hoangphuc@sims.example.edu`) đánh dấu hoàn thành mốc kèm minh chứng ở *Kỳ thực tập của tôi*; `sv.2212346@sims.example.edu` cho thấy trường hợp chưa có giảng viên (BR8). Giảng viên chỉnh mốc từ *Sinh viên hướng dẫn* → *Mốc công việc*; điều phối viên sửa *Mẫu mốc công việc*.
 - **Demo I3 (M11):** đăng nhập `sv.2212346@sims.example.edu`, mở *Tài liệu và báo cáo* để tải lên, tải xuống và xóa tài liệu liên quan. Tệp được lưu dưới `SIMS_STORAGE_ROOT` (mặc định `backend/data/files`, đã bỏ qua trong Git); seed không tạo tệp.
 - **Demo I2:** `sv.2212346@sims.example.edu` có thực tập chờ phân công giảng viên; `sv.2212357@sims.example.edu` có thực tập đã hủy kèm lý do/lịch sử. Seed cũng có trường hợp BR2, tin đủ chỗ, đơn đã rút, tin hết hạn và kỳ/tin cũ đã đóng. Mọi tài khoản mẫu dùng `SIMS_SEED_PASSWORD`.
+
+## Lệnh Makefile (Bash/WSL)
+
+Từ thư mục gốc, chạy `make` để xem danh sách lệnh. Sau khi cấu hình `.env`:
+
+```bash
+make db-up        # khởi động PostgreSQL
+make install      # cài dependency frontend; npm ci tạo lại node_modules
+make dev          # chạy backend và frontend; Ctrl+C để dừng
+```
+
+Cũng có thể chạy riêng `make backend` và `make frontend` trong hai terminal. Dùng `make test`, `make lint`, `make build` và `make e2e` để kiểm thử. `make e2e` cần ứng dụng đang chạy và dữ liệu mẫu như hướng dẫn bên dưới. `make db-down` dừng container và giữ dữ liệu.
+
+`make seed` đặt lại toàn bộ schema của database được cấu hình trong `DB_URL`; chỉ dùng cho database demo có thể xóa.
 
 ## Kiểm thử và Xác minh
 

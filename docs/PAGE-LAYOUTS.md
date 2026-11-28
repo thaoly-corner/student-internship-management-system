@@ -20,6 +20,8 @@ All templates live inside `AppShell` (232px sidebar, then the white sheet inset 
 
 ## 2. Navigation per role
 
+> **Superseded in part by DEC-16, DEC-17 and DEC-18 (2026-11-25):** milestones and weekly reports share one "Tiến độ" tab (DEC-18). X-03 is the "Tiến trình thực tập" panel on each dossier's Tổng quan (DEC-17). the screens of one placement are now tabs of one dossier page per role (Student: "Kỳ thực tập của tôi" with S-06, S-07, S-08, X-03, S-09; Coordinator: K-06 with a Truy vết tab; Lecturer and Company: `/gv|/dn/thuc-tap/:id`). See [DECISION_LOG.md](DECISION_LOG.md).
+
 These follow the inventory §3 navigation. Indented items are reached from their parent screen, not from the sidebar. Every Must function is within 3 clicks of home (NFR-12).
 
 **Sinh viên** (Student)
@@ -205,7 +207,7 @@ Should screens appear in the sidebar only once they are built (DEC-06: no placeh
 - **Layout:**
   - A compact dossier header.
   - Two panels side by side (527px each): Đánh giá của doanh nghiệp and Đánh giá của giảng viên. Each lists its criteria and scores (decimal comma), its comments (or "Không có nhận xét") and its submission date.
-  - Below them, the `ScoreSummary`, with the overall result rounded to 0,5 (DEC-04) and the note "chỉ mang tính tham khảo".
+  - Below them, the `ScoreSummary`, with the overall result rounded to one decimal place (PA-05 as confirmed 2026-11-23; supersedes the 0,5 rounding of DEC-04) and the note "chỉ mang tính tham khảo".
 - **States:** before *Hoàn thành*: "Kết quả hiển thị sau khi thực tập hoàn thành." with no scores shown (FR-57, PA-13).
 
 ## 5. Company screens (C)

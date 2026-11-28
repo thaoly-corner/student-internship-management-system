@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { postingCounts } from '../api/postings.js'
 import { applicationCounts } from '../api/applications.js'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { LogOut } from 'lucide-react'
 import { useSession } from './session.jsx'
 import { ROLE_NAV } from './roles.js'
@@ -28,6 +28,7 @@ export function AppShell({ children }) {
     }
   }
 
+  const location = useLocation()
   const items = ROLE_NAV[user.role] || []
   const wants = (key) => items.some((item) => item.count === key)
   const postings = useQuery({ queryKey: ['postings', 'counts'], queryFn: postingCounts, enabled: wants('pendingPostings') })
@@ -47,20 +48,26 @@ export function AppShell({ children }) {
         </div>
         <nav aria-label={vi.nav.label}>
           <ul className={styles.nav}>
-            {items.map(({ to, label, icon: Icon, end, count, countNoun }) => {
+            {items.map(({ to, label, icon: Icon, end, count, countNoun, match }) => {
               const value = count ? navCount(count) : undefined
+              // `match`: other sections that belong to this item, e.g. the tabs of the Student dossier (DEC-16).
+              const alsoHere = match?.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`))
+              const content = <>
+                <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span className={styles.label}>{label}</span>
+                {value > 0 && (
+                  <span className={`${styles.count} num`}>
+                    <span aria-hidden="true">{value}</span>
+                    <span className="visually-hidden">, {value} {countNoun}</span>
+                  </span>
+                )}
+              </>
               return (
                 <li key={to}>
-                  <NavLink to={to} end={end} className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}>
-                    <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
-                    <span className={styles.label}>{label}</span>
-                    {value > 0 && (
-                      <span className={`${styles.count} num`}>
-                        <span aria-hidden="true">{value}</span>
-                        <span className="visually-hidden">, {value} {countNoun}</span>
-                      </span>
-                    )}
-                  </NavLink>
+                  {alsoHere
+                    // NavLink marks itself current only on its own path, so a `match` page sets aria-current directly.
+                    ? <Link to={to} aria-current="page" className={`${styles.item} ${styles.active}`}>{content}</Link>
+                    : <NavLink to={to} end={end} className={({ isActive }) => `${styles.item} ${isActive ? styles.active : ''}`}>{content}</NavLink>}
                 </li>
               )
             })}

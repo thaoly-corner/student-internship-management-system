@@ -1,0 +1,15 @@
+.page { display: flex; flex-direction: column; gap: var(--space-xl); min-width: 0; }
+.panel { display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-xl); border: 1px solid var(--edge); border-radius: var(--radius-panel); min-width: 0; }
+.panel h2 { margin: 0; font: 600 var(--fs-section) / var(--lh-section) var(--font); }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.status { padding: 4px 8px; border-radius: var(--radius-chip); color: var(--tone-active-ink); background: var(--tone-active-bg); font-size: var(--fs-meta); font-weight: 600; }
+.help { color: var(--ink-muted); font-size: var(--fs-meta); margin: 0; }
+.criteria { display: flex; flex-direction: column; margin-bottom: var(--space-xl); }
+.criterion { padding: var(--space-lg) 0; border-top: 1px solid var(--rule); }
+.criterionHeader { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
+.criterionHeader h3 { margin: 0; font: 600 var(--fs-body) / var(--lh-body) var(--font); }
+.number { color: var(--dossier-blue); font-weight: 600; }
+.fields { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-lg); }
+.actions { display: flex; justify-content: flex-end; gap: var(--space-md); margin-top: var(--space-xl); }
+.coordinatorRow { display: flex; flex-direction: column; gap: var(--space-sm); align-items: flex-start; border-top: 1px solid var(--rule); padding-top: var(--space-md); }
+@media (max-width: 600px) { .panel { padding: var(--space-lg); } .fields { grid-template-columns: 1fr; } }

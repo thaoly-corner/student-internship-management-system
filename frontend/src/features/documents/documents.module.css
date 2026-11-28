@@ -1,12 +1,20 @@
 .page { display: flex; flex-direction: column; gap: var(--space-xl); min-width: 0; }
 .section { display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-xl); border: 1px solid var(--edge); border-radius: var(--radius-panel); min-width: 0; }
-.sectionTitle { font: 600 var(--fs-section) / var(--lh-section) var(--font); }
-.form { display: flex; flex-direction: column; gap: var(--space-lg); max-width: 640px; padding-bottom: var(--space-lg); border-bottom: 1px solid var(--rule); }
-.formTitle { font: 500 var(--fs-body) / var(--lh-body) var(--font); color: var(--ink-muted); }
-.formActions { display: flex; gap: var(--space-md); align-items: center; }
+.sectionHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-md); }
+.sectionTitle { margin: 0; font: 600 var(--fs-section) / var(--lh-section) var(--font); }
+.sectionIntro { margin: var(--space-xs) 0 0; color: var(--ink-muted); font-size: var(--fs-body); line-height: var(--lh-body); }
+.count { flex: none; padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-chip); color: var(--tone-active-ink); background: var(--tone-active-bg); font-size: var(--fs-meta); font-weight: 600; white-space: nowrap; }
+.listHeading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
+.listHeading h3 { margin: 0; font: 600 var(--fs-body) / var(--lh-body) var(--font); }
+.listHeading span { color: var(--ink-muted); font-size: var(--fs-meta); }
+.form { display: flex; flex-direction: column; gap: var(--space-lg); width: 100%; min-width: 0; padding-bottom: var(--space-lg); border-bottom: 1px solid var(--rule); }
+.formTitle { margin: 0; font: 600 var(--fs-body) / var(--lh-body) var(--font); color: var(--ink); }
+.formActions { display: flex; gap: var(--space-md); align-items: center; justify-content: flex-end; }
 .titleCell { font-weight: 500; overflow-wrap: anywhere; }
 .fileCell { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; }
 .fileName { overflow-wrap: anywhere; }
 .sub { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-muted); }
 .rowActions { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-md); flex-wrap: wrap; }
 .download { font-weight: 500; }
+
+@media (max-width: 600px) { .section { padding: var(--space-lg); } .sectionHeading, .listHeading { flex-wrap: wrap; } }

@@ -37,7 +37,7 @@ describe('M14 · FR-77 cancellation requests (PA-27)', () => {
     state.session = ACCOUNTS['dpv.test@sims.example.edu']
     state.cancellations = [openRequest(950, 'Nhận học bổng trao đổi.')]
     const user = userEvent.setup()
-    renderApp('/dpv/thuc-tap/501')
+    renderApp('/dpv/thuc-tap/501?muc=thao-tac')
     expect(await screen.findByText('Lý do: Nhận học bổng trao đổi.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Từ chối yêu cầu' }))
     const dialog = screen.getAllByRole('dialog').find((d) => d.open)
@@ -54,7 +54,7 @@ describe('M14 · FR-77 cancellation requests (PA-27)', () => {
     state.session = ACCOUNTS['dpv.test@sims.example.edu']
     state.cancellations = [openRequest(951, 'Lý do mới.')]
     const user = userEvent.setup()
-    renderApp('/dpv/thuc-tap/501')
+    renderApp('/dpv/thuc-tap/501?muc=thao-tac')
     await user.click(await screen.findByRole('button', { name: 'Hủy thực tập theo yêu cầu' }))
     const dialog = screen.getAllByRole('dialog').find((d) => d.open)
     await user.click(within(dialog).getByRole('button', { name: 'Hủy thực tập' }))
@@ -69,7 +69,7 @@ describe('M14 · FR-33 change the Lecturer', () => {
     state.session = ACCOUNTS['dpv.test@sims.example.edu']
     withLecturer()
     const user = userEvent.setup()
-    renderApp('/dpv/thuc-tap/501')
+    renderApp('/dpv/thuc-tap/501?muc=thao-tac')
     await user.click(await screen.findByRole('button', { name: 'Đổi', exact: true }))
     expect(screen.getByText('Giảng viên trước sẽ không còn truy cập thực tập này; nhận xét đã viết vẫn giữ tên người viết.')).toBeInTheDocument()
     const select = await screen.findByLabelText(/Giảng viên mới/)

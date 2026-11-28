@@ -1,3 +1,4 @@
+import { FinalReport } from '../documents/FinalReport.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -13,6 +14,7 @@ import { ErrorSummary } from '../../components/ErrorSummary.jsx'
 import { FileField } from '../../components/FileField.jsx'
 import { Notice } from '../../components/Notice.jsx'
 import { PageHeader } from '../../components/PageHeader.jsx'
+import { useInDossier } from '../../components/Dossier.jsx'
 import { Select } from '../../components/Select.jsx'
 import { BlockError, EmptyState, Skeleton } from '../../components/States.jsx'
 import { TextArea } from '../../components/TextArea.jsx'
@@ -203,7 +205,7 @@ export function ProgressDetailPage() {
   const u = detail.data
   const weekOf = (updateId) => list.data.items.find((x) => x.id === updateId)
   const back = user.role === 'STUDENT' ? { to: '/sv/bao-cao', label: 'Báo cáo tiến độ' }
-    : user.role === 'LECTURER' ? { to: '/gv/sinh-vien', label: 'Sinh viên hướng dẫn' }
+    : user.role === 'LECTURER' ? { to: `/gv/thuc-tap/${p.id}/bao-cao`, label: `Báo cáo tiến độ · ${p.student.fullName}` }
       : { to: `/dpv/thuc-tap/${p.id}?muc=tien-do`, label: `Thực tập ${p.code}` }
   const staff = user.role !== 'STUDENT'
 
@@ -250,9 +252,10 @@ export function ProgressDetailPage() {
 
 function DocumentsRail({ placementId }) {
   const docs = useQuery({ queryKey: ['documents', placementId], queryFn: () => listDocuments(placementId) })
-  return (
+  return (<>
+    <FinalReport placementId={placementId} />
     <section className={styles.panel} aria-labelledby="tai-lieu-rail">
-      <h2 id="tai-lieu-rail" className={styles.panelTitle}>Tài liệu và báo cáo cuối kỳ</h2>
+      <h2 id="tai-lieu-rail" className={styles.panelTitle}>Tài liệu liên quan</h2>
       {docs.isPending && <Skeleton width="70%" />}
       {docs.isError && <BlockError message="Không tải được tài liệu." onRetry={() => docs.refetch()} />}
       {docs.data && (docs.data.items.length === 0 ? <p className={styles.meta}>Chưa có tài liệu.</p> : (
@@ -263,7 +266,7 @@ function DocumentsRail({ placementId }) {
         </ul>
       ))}
     </section>
-  )
+  </>)
 }
 
 function CommentThread({ update, onAdded }) {
@@ -344,6 +347,7 @@ export function AwaitingCommentPanel() {
 export function LecturerProgressPage() {
   const { id } = useParams()
   const placement = useQuery({ queryKey: ['placements', 'detail', id], queryFn: () => getPlacement(id) })
+  const inDossier = useInDossier()
   if (placement.isError && placement.error?.status === 404) return <ErrorPage code="404" />
   if (placement.isError) return <BlockError message="Không tải được thực tập." onRetry={() => placement.refetch()} />
   if (!placement.data) return <div aria-busy="true"><Skeleton height={32} width="60%" /></div>
@@ -351,9 +355,9 @@ export function LecturerProgressPage() {
   return (
     <div className={styles.page}>
       <Breadcrumb items={[{ to: '/gv/sinh-vien', label: 'Sinh viên hướng dẫn' }]} current="Báo cáo tiến độ" />
-      <PageHeader title={`Báo cáo tiến độ · ${p.student.fullName}`}
-        subline={<span><span className="num">{p.student.studentCode ?? '—'} · {p.code}</span> · {p.company.name}</span>} />
-      <ProgressTab placementId={p.id} />
+      <PageHeader title={inDossier ? 'Báo cáo tiến độ' : `Báo cáo tiến độ · ${p.student.fullName}`}
+        subline={inDossier ? undefined : <span><span className="num">{p.student.studentCode ?? '—'} · {p.code}</span> · {p.company.name}</span>} />
+      <FinalReport placementId={p.id} /><ProgressTab placementId={p.id} />
     </div>
   )
 }
