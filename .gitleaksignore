@@ -1,5 +1,5 @@
 # Reviewed false positives (gitleaks generic-api-key). Each is the fixed password of throwaway test accounts that
 # exist only inside Testcontainers databases or MSW test fixtures, never in a real or demo database. Real demo
 # credentials come from SIMS_SEED_PASSWORD in the environment (NFR-09) and are never committed.
-33d7014608a6509516153946501838f6e822fc1c:backend/src/test/java/com/sims/auth/AuthApiTest.java:generic-api-key:41
-33d7014608a6509516153946501838f6e822fc1c:frontend/src/test/server.js:generic-api-key:6
+987bd3e62b0a156bb09848e929692a845fbaa1a5:backend/src/test/java/com/sims/auth/AuthApiTest.java:generic-api-key:41
+987bd3e62b0a156bb09848e929692a845fbaa1a5:frontend/src/test/server.js:generic-api-key:6
