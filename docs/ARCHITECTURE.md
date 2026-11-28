@@ -97,7 +97,7 @@ Scores are never read (FR-61). When all four hold, the placement is set to `COMP
 
 **Triggers:**
 - **After the commit** of a final-report submission, an evaluation submit or reopen, a period override, or a planned-end-date change. These run synchronously, inside the same request after the main change.
-- **A daily scheduled job** at 00:05 Asia/Ho_Chi_Minh. It covers placements whose period ends purely by date, and it moves Approved placements to In progress on their start date (PA-15).
+- **A daily scheduled job** at 00:05 Asia/Ho_Chi_Minh, also run once when the application starts (not under the seed profile). It covers placements whose period ends purely by date, and it moves Approved placements to In progress on their start date (PA-15).
 
 Completed is final: reopening an evaluation is refused after Completed (PA-22b).
 
@@ -355,7 +355,7 @@ The table names are English; the UI is Vietnamese.
 - overdue milestones;
 - the completion-condition set;
 - the Company and Lecturer means;
-- the overall result (0.5 × Company mean + 0.5 × Lecturer mean, rounded to the nearest 0,5 with halves rounded up; DEC-04, PA-05).
+- the overall result (0.5 × Company mean + 0.5 × Lecturer mean, rounded to one decimal place with halves rounded up; PA-05 as confirmed by the project owner on 2026-11-23, which supersedes the 0,5 rounding of DEC-04).
 
 ## 9. Testing strategy
 

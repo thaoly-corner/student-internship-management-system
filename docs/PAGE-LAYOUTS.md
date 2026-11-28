@@ -207,7 +207,7 @@ Should screens appear in the sidebar only once they are built (DEC-06: no placeh
 - **Layout:**
   - A compact dossier header.
   - Two panels side by side (527px each): Đánh giá của doanh nghiệp and Đánh giá của giảng viên. Each lists its criteria and scores (decimal comma), its comments (or "Không có nhận xét") and its submission date.
-  - Below them, the `ScoreSummary`, with the overall result rounded to 0,5 (DEC-04) and the note "chỉ mang tính tham khảo".
+  - Below them, the `ScoreSummary`, with the overall result rounded to one decimal place (PA-05 as confirmed 2026-11-23; supersedes the 0,5 rounding of DEC-04) and the note "chỉ mang tính tham khảo".
 - **States:** before *Hoàn thành*: "Kết quả hiển thị sau khi thực tập hoàn thành." with no scores shown (FR-57, PA-13).
 
 ## 5. Company screens (C)
