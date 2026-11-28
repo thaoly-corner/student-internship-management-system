@@ -43,6 +43,12 @@ describe('Lịch sử và kết quả', () => {
       expect.stringContaining('Nộp đơn ứng tuyển'), expect.stringContaining('Tạo hồ sơ thực tập'),
     ])
   })
+  it('offers no trace link for a placement of a closed term, whose X-03 page cannot open (FR-80)', async () => {
+    state.placements[0].term = { ...state.placements[0].term, status: 'CLOSED' }
+    renderApp('/sv/ket-qua')
+    expect(await screen.findByRole('heading', { name: 'Thực tập TT-2026-0501' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Xem truy vết' })).not.toBeInTheDocument()
+  })
   it('shows the result list and a timeline link for each own placement', async () => {
     renderApp('/sv/ket-qua')
     expect(await screen.findByRole('heading', { name: 'Kỳ thực tập của tôi', level: 1 })).toBeInTheDocument()

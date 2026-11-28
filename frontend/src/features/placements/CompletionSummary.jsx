@@ -54,10 +54,16 @@ export function CompletionSummary({ placement, coordinator = false }) {
   const met = c ? [c.periodEnded, c.finalReport, c.companyEvaluation, c.lecturerEvaluation].filter(Boolean).length : 0
 
   async function confirm(reason) {
-    if (action === 'date') await changePlannedEndDate(placement.id, date, reason, placement.version)
-    else await changePeriodOverride(placement.id, override ?? c.periodOverride, reason, placement.version)
+    try {
+      if (action === 'date') await changePlannedEndDate(placement.id, date, reason, placement.version)
+      else await changePeriodOverride(placement.id, override ?? c.periodOverride, reason, placement.version)
+    } catch (failure) {
+      await client.invalidateQueries({ queryKey: ['placements'] }) // the next try sends the current version
+      throw failure
+    }
     setAction(null)
-    await client.invalidateQueries({ queryKey: ['placements'] })
+    // Completing the placement also changes what may be reopened.
+    await Promise.all(['placements', 'evaluation'].map((key) => client.invalidateQueries({ queryKey: [key] })))
   }
 
   const evaluation = (step, done) => step?.status === 'DRAFT' && !done ? <span className={styles.meta}>Đang có bản nháp, chưa nộp</span>

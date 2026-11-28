@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Clock3, Download, FileText, UploadCloud } from 'lucide-react'
 import { listFinalReports, submitFinalReport } from '../../api/finalReports.js'
 import { fileUrl } from '../../api/documents.js'
@@ -15,6 +15,7 @@ import { vi } from '../../strings/vi.js'
 import styles from './finalReport.module.css'
 
 export function FinalReport({ placementId, student = false }) {
+  const client = useQueryClient()
   const query = useQuery({ queryKey: ['final-reports', Number(placementId)], queryFn: () => listFinalReports(placementId) })
   const replacementInput = useRef(null)
   const [file, setFile] = useState(null)
@@ -41,7 +42,8 @@ export function FinalReport({ placementId, student = false }) {
       setError('')
       setConfirming(false)
       setNotice('Đã nộp báo cáo cuối kỳ.')
-      await query.refetch()
+      // The report is a completion condition, so the placement views change with it.
+      await Promise.all([query.refetch(), ...['placements', 'evaluation'].map((key) => client.invalidateQueries({ queryKey: [key] }))])
     } catch (failure) {
       setError(failure instanceof ApiError ? (failure.fieldErrors[0]?.message ?? failure.message) : vi.errors.network)
       setConfirming(false)
@@ -136,10 +138,7 @@ export function FinalReport({ placementId, student = false }) {
                 </details>
               </div> : 'Chưa có'}
             </dd></div>
-            <div className={styles.infoRow}><dt>Trạng thái chấm điểm</dt><dd>Chưa có thông tin chấm điểm</dd></div>
-            <div className={styles.infoRow}><dt>Thời gian còn lại</dt><dd>Chưa có thông tin hạn nộp</dd></div>
             <div className={styles.infoRow}><dt>Nộp lần gần nhất</dt><dd>{current ? formatDateTime(current.submittedAt) : 'Chưa có'}</dd></div>
-            <div className={styles.infoRow}><dt>Nhận xét</dt><dd><details className={styles.comments}><summary>Xem nhận xét (—)</summary><p>Chưa có thông tin nhận xét</p></details></dd></div>
           </dl>
         </section>}
         {student && !query.data.canManage && <p className={styles.readOnly}>Thực tập đã kết thúc; không thể nộp báo cáo.</p>}

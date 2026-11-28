@@ -21,6 +21,8 @@ export const ACTION_LABELS = {
   PROGRESS_UPDATE_SUBMITTED: 'Nộp báo cáo tiến độ',
   PROGRESS_UPDATE_EDITED: 'Cập nhật báo cáo tiến độ',
   PROGRESS_COMMENT_ADDED: 'Nhận xét báo cáo tiến độ',
+  DOCUMENT_UPLOADED: 'Tải lên tài liệu liên quan',
+  DOCUMENT_DELETED: 'Xóa tài liệu liên quan',
   FINAL_REPORT_SUBMITTED: 'Nộp báo cáo cuối kỳ',
   FINAL_REPORT_RESUBMITTED: 'Nộp lại báo cáo cuối kỳ',
   EVALUATION_DRAFT_CREATED: 'Tạo đánh giá nháp',

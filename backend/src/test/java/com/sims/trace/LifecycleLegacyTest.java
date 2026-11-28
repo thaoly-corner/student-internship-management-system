@@ -30,7 +30,7 @@ class LifecycleLegacyTest {
         when(apps.findById(7L)).thenReturn(Optional.of(app)); when(app.getSubmittedAt()).thenReturn(a);
         when(report.getId()).thenReturn(9L); when(report.getVersion()).thenReturn(1); when(report.getSubmittedAt()).thenReturn(c);
         when(reports.findByPlacementIdOrderByVersionDesc(5L)).thenReturn(List.of(report));
-        var service=new LifecycleService(scope,placements,apps,audit,users,reports,milestones,progress,requests,comments,evaluations,scores,criteria,new ObjectMapper(),mock(com.sims.student.StudentProfileRepository.class),mock(com.sims.files.StoredFileRepository.class));
+        var service=new LifecycleService(scope,placements,apps,audit,users,reports,milestones,progress,requests,comments,evaluations,scores,criteria,new ObjectMapper(),mock(com.sims.student.StudentProfileRepository.class),mock(com.sims.files.StoredFileRepository.class),mock(com.sims.term.TermRepository.class));
         var events=service.trace(user,5L);
         assertThat(events).extracting(LifecycleService.Event::action).containsExactly("APPLICATION_SUBMITTED","PLACEMENT_CREATED","FINAL_REPORT_SUBMITTED");
     }
@@ -54,7 +54,7 @@ class LifecycleLegacyTest {
         var high=mock(EvaluationScore.class); when(high.getCriterionId()).thenReturn(100L); when(high.getScore()).thenReturn(new java.math.BigDecimal("10.0"));
         var inactive=mock(EvaluationScore.class); when(inactive.getCriterionId()).thenReturn(101L); when(inactive.getScore()).thenReturn(new java.math.BigDecimal("6.0"));
         when(scores.findByEvaluationId(10L)).thenReturn(List.of(high,inactive)); when(scores.findByEvaluationId(11L)).thenReturn(List.of(high));
-        var service=new LifecycleService(scope,placements,apps,audit,users,reports,milestones,progress,requests,comments,evaluations,scores,criteria,new ObjectMapper(),mock(com.sims.student.StudentProfileRepository.class),mock(com.sims.files.StoredFileRepository.class));
+        var service=new LifecycleService(scope,placements,apps,audit,users,reports,milestones,progress,requests,comments,evaluations,scores,criteria,new ObjectMapper(),mock(com.sims.student.StudentProfileRepository.class),mock(com.sims.files.StoredFileRepository.class),mock(com.sims.term.TermRepository.class));
         var result=service.result(user,5L);
         assertThat(result.companyMean()).isEqualByComparingTo("8.00");
         assertThat(result.overall()).isEqualByComparingTo("9.0");

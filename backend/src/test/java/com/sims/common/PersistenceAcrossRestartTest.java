@@ -84,6 +84,25 @@ class PersistenceAcrossRestartTest {
         }
     }
 
+    /** PA-22b: a start date that passed while the application was off is picked up at the next start, not at 00:05. */
+    @Tag("FR-60")
+    @Test
+    void aStartDatePassedWhileTheApplicationWasOffIsPickedUpAtStartup() {
+        String status = "select status from placement where id = ?";
+        Long id;
+        try (ConfigurableApplicationContext first = boot("--spring.profiles.active=seed", "--SIMS_SEED_PASSWORD=Thu-nghiem-seed-2026",
+                "--spring.flyway.clean-disabled=false")) {
+            var jdbc = first.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+            id = jdbc.queryForObject("select min(id) from placement where status = 'APPROVED' and start_date > current_date", Long.class);
+            jdbc.update("update placement set start_date = current_date - 2 where id = ?", id);
+            assertThat(jdbc.queryForObject(status, String.class, id)).isEqualTo("APPROVED");
+        }
+        try (ConfigurableApplicationContext second = boot()) {
+            var jdbc = second.getBean(org.springframework.jdbc.core.JdbcTemplate.class);
+            assertThat(jdbc.queryForObject(status, String.class, id)).isEqualTo("IN_PROGRESS");
+        }
+    }
+
     @Tag("NFR-03")
     @Tag("FR-67")
     @Test

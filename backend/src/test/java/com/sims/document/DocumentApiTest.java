@@ -773,7 +773,9 @@ class DocumentApiTest {
         assertThat(evaluation(companyUser, "COMPANY").get("criteria").size()).isEqualTo(snapshotCount);
         assertThat(jdbc.queryForObject("select count(*) from evaluation_submission_criterion where evaluation_id=?", Integer.class, companyEvaluationId)).isEqualTo(snapshotCount);
         evaluationCriteria.delete(added);
+        mvc.perform(get("/api/v1/placements/mine/results").with(user(student))).andExpect(jsonPath("$[0].termOpen").value(true));
         jdbc.update("update term set status='CLOSED' where id=?", placement.getTermId());
+        mvc.perform(get("/api/v1/placements/mine/results").with(user(student))).andExpect(jsonPath("$[0].termOpen").value(false));
         mvc.perform(get(result).with(user(student))).andExpect(status().isOk());
         mvc.perform(get(trace).with(user(student))).andExpect(status().isOk());
         mvc.perform(get("/api/v1/placements/mine/results").with(user(student))).andExpect(status().isOk())

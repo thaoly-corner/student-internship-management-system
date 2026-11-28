@@ -252,10 +252,10 @@ export function ProgressDetailPage() {
 
 function DocumentsRail({ placementId }) {
   const docs = useQuery({ queryKey: ['documents', placementId], queryFn: () => listDocuments(placementId) })
-  return (
+  return (<>
+    <FinalReport placementId={placementId} />
     <section className={styles.panel} aria-labelledby="tai-lieu-rail">
       <h2 id="tai-lieu-rail" className={styles.panelTitle}>Tài liệu liên quan</h2>
-      <FinalReport placementId={placementId} />
       {docs.isPending && <Skeleton width="70%" />}
       {docs.isError && <BlockError message="Không tải được tài liệu." onRetry={() => docs.refetch()} />}
       {docs.data && (docs.data.items.length === 0 ? <p className={styles.meta}>Chưa có tài liệu.</p> : (
@@ -266,7 +266,7 @@ function DocumentsRail({ placementId }) {
         </ul>
       ))}
     </section>
-  )
+  </>)
 }
 
 function CommentThread({ update, onAdded }) {

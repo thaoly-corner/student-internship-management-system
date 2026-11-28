@@ -77,5 +77,3 @@
 .dropTrigger { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
 .dropTrigger:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 
-.comments summary { color: var(--dossier-blue); cursor: pointer; font-weight: 500; }
-.comments p { margin: var(--space-sm) 0 0; color: var(--ink-muted); }

@@ -133,7 +133,7 @@ function PlacementResult({ placement }) {
   return <section className={styles.main} aria-labelledby={`thuc-tap-${placement.id}`}>
     <div className={styles.inlineActions}>
       <h2 id={`thuc-tap-${placement.id}`} className={styles.panelTitle}>Thực tập {placement.code}</h2>
-      <LifecycleLink id={placement.id} />
+      {placement.termOpen && <LifecycleLink id={placement.id} />}
     </div>
     {!completed && <p className={styles.meta}>Kết quả hiển thị sau khi thực tập hoàn thành.</p>}
     {completed && evaluations.isPending && <div aria-busy="true"><Skeleton width="60%" /></div>}

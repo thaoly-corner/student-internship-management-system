@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
 import { renderApp } from '../../test/renderApp.jsx'
-import { ACCOUNTS, state } from '../../test/server.js'
+import { ACCOUNTS, server, state } from '../../test/server.js'
 
 beforeEach(() => { state.session = ACCOUNTS['dn.test@sims.example.edu'] })
 
@@ -40,6 +41,43 @@ describe('Đánh giá thực tập', () => {
     renderApp('/dn/thuc-tap/501/danh-gia')
     expect(await screen.findByLabelText('Điểm')).toHaveValue('7.5')
     expect(screen.getByLabelText('Nhận xét chung')).toHaveValue('Nhận xét chung')
+  })
+  it('asks before leaving with unsaved scores, and not after they are saved', async () => {
+    const user = userEvent.setup()
+    renderApp('/dn/thuc-tap/501/danh-gia')
+    const scores = await screen.findAllByLabelText('Điểm')
+    await user.type(scores[0], '8')
+    await user.click(screen.getByRole('link', { name: 'Tổng quan' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByText('Rời trang khi chưa lưu?')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Ở lại' }))
+    expect(screen.getAllByLabelText('Điểm')[0]).toHaveValue('8')
+    await user.click(screen.getByRole('button', { name: 'Lưu nháp' }))
+    expect(await screen.findByText('Đã lưu bản nháp.')).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Tổng quan' }))
+    expect(await screen.findByRole('region', { name: 'Tiến trình thực tập' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+  it('refreshes the progress panel after a reopening', async () => {
+    state.session = ACCOUNTS['dpv.test@sims.example.edu']
+    state.evaluations['501-COMPANY'] = { id: 10, version: 1, status: 'SUBMITTED', submittedAt: '2026-11-13T03:00:00Z', criteria: [] }
+    let submitted = true
+    server.use(
+      http.get('/api/v1/placements/:id/completion', () => HttpResponse.json({ status: 'IN_PROGRESS', periodOverride: 'NONE',
+        periodEnded: false, finalReport: false, companyEvaluation: submitted, lecturerEvaluation: false })),
+      http.post('/api/v1/placements/:id/evaluations/:type/reopen', () => {
+        submitted = false
+        state.evaluations['501-COMPANY'] = { ...state.evaluations['501-COMPANY'], status: 'DRAFT', version: 2 }
+        return HttpResponse.json({})
+      }))
+    const user = userEvent.setup()
+    renderApp('/dpv/thuc-tap/501?muc=thao-tac')
+    expect(await screen.findByText('Doanh nghiệp đã nộp đánh giá')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Mở lại đánh giá' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(within(dialog).getByLabelText(/Lý do mở lại/), 'Cần bổ sung')
+    await user.click(within(dialog).getByRole('button', { name: 'Mở lại đánh giá' }))
+    expect(await screen.findByText('Doanh nghiệp chưa nộp đánh giá')).toBeInTheDocument()
   })
   it('lets the coordinator reopen a submitted evaluation with a reason', async () => {
     state.session = ACCOUNTS['dpv.test@sims.example.edu']

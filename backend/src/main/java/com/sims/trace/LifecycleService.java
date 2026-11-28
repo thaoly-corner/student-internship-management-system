@@ -40,11 +40,14 @@ public class LifecycleService {
     private final ObjectMapper json;
     private final com.sims.student.StudentProfileRepository profiles;
     private final com.sims.files.StoredFileRepository storedFiles;
+    private final com.sims.term.TermRepository terms;
     public LifecycleService(PlacementQueryService scope, PlacementRepository placements, ApplicationRepository applications, AuditService audit,
             AppUserRepository users, FinalReportRepository reports, MilestoneRepository milestones,
             ProgressUpdateRepository progress, CancellationRequestRepository requests, LecturerCommentRepository comments, EvaluationRepository evaluations,
             EvaluationScoreRepository scores, EvaluationSubmissionCriterionRepository snapshots, ObjectMapper json,
-            com.sims.student.StudentProfileRepository profiles, com.sims.files.StoredFileRepository storedFiles) {
+            com.sims.student.StudentProfileRepository profiles, com.sims.files.StoredFileRepository storedFiles,
+            com.sims.term.TermRepository terms) {
+        this.terms=terms;
         this.scope=scope; this.placements=placements; this.applications=applications; this.audit=audit; this.users=users; this.reports=reports;
         this.milestones=milestones; this.progress=progress; this.requests=requests; this.comments=comments; this.evaluations=evaluations;
         this.scores=scores; this.snapshots=snapshots; this.json=json; this.profiles=profiles; this.storedFiles=storedFiles;
@@ -52,12 +55,14 @@ public class LifecycleService {
     public record Event(String id, String action, Instant at, String actor) { }
     private record Raw(String id, String action, Instant at, Long actor) { }
     public record Result(BigDecimal companyMean, BigDecimal lecturerMean, BigDecimal overall) { }
-    public record StudentPlacement(Long id, String code, PlacementStatus status) { }
+    /** {@code termOpen}: the X-03 page of a Student reads the placement itself, which is limited to Open terms (FR-80). */
+    public record StudentPlacement(Long id, String code, PlacementStatus status, boolean termOpen) { }
     @Transactional(readOnly=true)
     public List<StudentPlacement> studentPlacements(SimsUserDetails user) {
         if (user==null || user.role()!=Role.STUDENT) throw new ApiException(HttpStatus.FORBIDDEN,"FORBIDDEN");
         return placements.findByStudentIdOrderByApprovedAtDescIdDesc(user.id()).stream()
-                .map(p -> new StudentPlacement(p.getId(),p.getCode(),p.getStatus())).toList();
+                .map(p -> new StudentPlacement(p.getId(),p.getCode(),p.getStatus(),
+                        terms.findById(p.getTermId()).orElseThrow().isOpen())).toList();
     }
 
     @Transactional(readOnly=true)

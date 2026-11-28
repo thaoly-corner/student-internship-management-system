@@ -15,10 +15,13 @@ import { BlockError, ReadOnlyBanner, Skeleton } from '../../components/States.js
 import { TextArea } from '../../components/TextArea.jsx'
 import { TextField } from '../../components/TextField.jsx'
 import { formatDateTime } from '../../lib/format.js'
+import { useUnsavedGuard } from '../../lib/useUnsavedGuard.jsx'
+import { vi } from '../../strings/vi.js'
 import { ErrorPage } from '../errors/ErrorPage.jsx'
 import styles from './evaluations.module.css'
 
 const labels = { COMPANY: 'Đánh giá của doanh nghiệp', LECTURER: 'Đánh giá của giảng viên' }
+const draftOf = (rows, comments) => JSON.stringify([rows.map((row) => [row.value, row.comment]), comments])
 const failureMessage = (error) => error instanceof ApiError ? (error.fieldErrors[0]?.message ?? error.message) : 'Không kết nối được máy chủ. Vui lòng thử lại.'
 
 export function EvaluationPage() {
@@ -54,6 +57,8 @@ function EvaluationForm({ placementId, evaluation }) {
   const [status, setStatus] = useState(evaluation.status)
   const [submittedAt, setSubmittedAt] = useState(evaluation.submittedAt)
   const editable = evaluation.canEdit && status === 'DRAFT'
+  const [savedDraft, setSavedDraft] = useState(() => draftOf(rows, comments))
+  const leave = useUnsavedGuard(editable && !busy && draftOf(rows, comments) !== savedDraft, vi.common.leaveDialog)
   function updateRow(id, change) { setRows((items) => items.map((row) => row.id === id ? { ...row, ...change } : row)); setError('') }
   function payload(submit) {
     const values = rows.map((r) => ({ ...r, normalized: r.value.trim().replace(',', '.') }))
@@ -70,6 +75,7 @@ function EvaluationForm({ placementId, evaluation }) {
     try {
       const result = await saveEvaluation(placementId, evaluation.type, body, submit)
       setEvaluationId(result.id); setVersion(result.version); setStatus(result.status); setSubmittedAt(result.submittedAt)
+      setSavedDraft(draftOf(rows, comments))
       setConfirming(false); setNotice(submit ? 'Đã nộp đánh giá.' : 'Đã lưu bản nháp.')
       await client.invalidateQueries({ queryKey: ['placements'] })
     } catch (failure) { setError(failureMessage(failure)); setConfirming(false) }
@@ -91,6 +97,7 @@ function EvaluationForm({ placementId, evaluation }) {
       {editable && <div className={styles.actions}><Button type="submit" busy={busy} busyLabel="Đang lưu…">Lưu nháp</Button><Button variant="primary" disabled={busy} onClick={() => { if (payload(true)) setConfirming(true) }}>Nộp đánh giá</Button></div>}
     </form>
     <ConfirmDialog open={confirming} title="Nộp đánh giá?" confirmLabel="Nộp đánh giá" busyLabel="Đang nộp…" onConfirm={() => save(true)} onClose={() => setConfirming(false)}>Sau khi nộp, phiếu chỉ được xem cho đến khi điều phối viên mở lại.</ConfirmDialog>
+    {leave}
   </section>
 }
 
@@ -100,12 +107,16 @@ export function CoordinatorEvaluations({ placementId }) {
   </section>
 }
 function CoordinatorEvaluation({ placementId, type }) {
+  const client = useQueryClient()
   const query = useQuery({ queryKey: ['evaluation', String(placementId), type], queryFn: () => getEvaluation(placementId, type) })
   const [open, setOpen] = useState(false)
   const [notice, setNotice] = useState('')
   async function reopen(reason) {
-    await reopenEvaluation(placementId, type, query.data.version, reason)
-    setOpen(false); setNotice('Đã mở lại đánh giá.'); await query.refetch()
+    try { await reopenEvaluation(placementId, type, query.data.version, reason) }
+    catch (failure) { await query.refetch(); throw failure } // the next try sends the current version
+    setOpen(false); setNotice('Đã mở lại đánh giá.')
+    // The progress panel and the action history of the same page change with the evaluation.
+    await Promise.all([query.refetch(), client.invalidateQueries({ queryKey: ['placements'] })])
   }
   return <div className={styles.coordinatorRow}>
     <strong>{labels[type]}</strong>
