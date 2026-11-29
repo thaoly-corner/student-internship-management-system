@@ -29,6 +29,7 @@ Thumbs.db
 # Local tool metadata
 .agents/
 .codex/
+.claude/
 
 # Logs
 *.log

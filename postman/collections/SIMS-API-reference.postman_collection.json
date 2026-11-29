@@ -1,0 +1,2168 @@
+{
+  "info": {
+    "name": "SIMS API · Tham chiếu endpoint",
+    "description": "Mọi endpoint của backend, nhóm theo module, kèm body mẫu. Dùng để gọi tay; không có kiểm thử tự động. Điền các biến id (placementId, postingId, ...) và `version` hiện tại trước khi gửi request ghi.\n\nXác thực bằng phiên cookie `SIMS_SESSION` (HttpOnly) và CSRF cookie `XSRF-TOKEN`. Script cấp collection tự đọc `XSRF-TOKEN` từ phản hồi và gắn header `X-XSRF-TOKEN` cho POST/PUT/DELETE. Gọi **Lấy CSRF token** trước lần đăng nhập đầu tiên. Mỗi lúc chỉ một vai trò đăng nhập (một cookie jar): đăng xuất rồi đăng nhập vai trò khác.\n\nSinh từ `postman/build-collections.mjs`; sửa file đó rồi chạy lại, đừng sửa JSON bằng tay.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Xác thực",
+      "description": "",
+      "item": [
+        {
+          "name": "CSRF token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/csrf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "csrf"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng nhập",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{seedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Phiên hiện tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đăng xuất",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kỳ thực tập (M03)",
+      "description": "Mọi vai trò đọc; chỉ Điều phối viên ghi.",
+      "item": [
+        {
+          "name": "Danh sách kỳ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terms?status=OPEN",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terms"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "OPEN",
+                  "description": "OPEN | CLOSED, có thể bỏ"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết kỳ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/terms/{{termId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terms",
+                "{{termId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tạo kỳ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terms",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"HK2 2026-2027\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-06-30\",\n  \"applicationOpenDate\": \"2026-12-15\",\n  \"applicationCloseDate\": \"2027-01-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sửa kỳ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terms/{{termId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terms",
+                "{{termId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"HK2 2026-2027\",\n  \"startDate\": \"2027-02-01\",\n  \"endDate\": \"2027-06-30\",\n  \"applicationOpenDate\": \"2026-12-15\",\n  \"applicationCloseDate\": \"2027-01-20\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mở kỳ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terms/{{termId}}/open",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terms",
+                "{{termId}}",
+                "open"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đóng kỳ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/terms/{{termId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "terms",
+                "{{termId}}",
+                "close"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hồ sơ sinh viên (M04)",
+      "description": "",
+      "item": [
+        {
+          "name": "Hồ sơ của tôi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me/student-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "student-profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lưu hồ sơ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/student-profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "student-profile"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentCode\": \"2212345\",\n  \"fullName\": \"Nguyễn Văn A\",\n  \"email\": \"sv.2212345@sims.example.edu\",\n  \"className\": \"DHKTPM17A\",\n  \"major\": \"Kỹ thuật phần mềm\",\n  \"phone\": \"0901234567\",\n  \"skills\": \"Java, SQL\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hồ sơ sinh viên (Giảng viên/Điều phối viên)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/students/{{studentId}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "students",
+                "{{studentId}}",
+                "profile"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tin tuyển dụng (M05)",
+      "description": "",
+      "item": [
+        {
+          "name": "Danh sách tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/postings?status=PUBLISHED&q=&workMode=HYBRID&page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PUBLISHED",
+                  "description": "PENDING | PUBLISHED | REJECTED | CLOSED"
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "workMode",
+                  "value": "HYBRID",
+                  "description": "ONSITE | REMOTE | HYBRID"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đếm theo trạng thái",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/postings/counts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings",
+                "counts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/postings/{{postingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings",
+                "{{postingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tạo tin (Doanh nghiệp)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/postings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"termId\": 1,\n  \"title\": \"Thực tập sinh Backend\",\n  \"description\": \"Tham gia phát triển và kiểm thử API cho hệ thống nội bộ.\",\n  \"requirements\": \"Sinh viên năm 3 trở lên, biết Java hoặc JavaScript.\",\n  \"slots\": 2,\n  \"location\": \"TP. Hồ Chí Minh\",\n  \"workMode\": \"HYBRID\",\n  \"applicationDeadline\": \"2026-12-20\",\n  \"startDate\": \"2027-01-05\",\n  \"endDate\": \"2027-04-05\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sửa tin (Doanh nghiệp)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/postings/{{postingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings",
+                "{{postingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"termId\": 1,\n  \"title\": \"Thực tập sinh Backend\",\n  \"description\": \"Tham gia phát triển và kiểm thử API cho hệ thống nội bộ.\",\n  \"requirements\": \"Sinh viên năm 3 trở lên, biết Java hoặc JavaScript.\",\n  \"slots\": 2,\n  \"location\": \"TP. Hồ Chí Minh\",\n  \"workMode\": \"HYBRID\",\n  \"applicationDeadline\": \"2026-12-20\",\n  \"startDate\": \"2027-01-05\",\n  \"endDate\": \"2027-04-05\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Duyệt đăng (Điều phối viên)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/postings/{{postingId}}/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings",
+                "{{postingId}}",
+                "publish"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Từ chối (Điều phối viên)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/postings/{{postingId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings",
+                "{{postingId}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Thiếu thông tin người hướng dẫn.\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đóng tin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/postings/{{postingId}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings",
+                "{{postingId}}",
+                "close"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đơn ứng tuyển (M07, M08)",
+      "description": "",
+      "item": [
+        {
+          "name": "Ứng tuyển (Sinh viên)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/postings/{{postingId}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "postings",
+                "{{postingId}}",
+                "applications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rút đơn (Sinh viên)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{applicationId}}/withdraw",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{applicationId}}",
+                "withdraw"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh sách đơn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applications?status=PENDING&termId=&postingId=&student=&page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "PENDING | APPROVED | REJECTED | WITHDRAWN"
+                },
+                {
+                  "key": "termId",
+                  "value": ""
+                },
+                {
+                  "key": "postingId",
+                  "value": ""
+                },
+                {
+                  "key": "student",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đếm đơn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applications/counts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "counts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết đơn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{applicationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{applicationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Duyệt đơn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{applicationId}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{applicationId}}",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lecturerId\": null,\n  \"note\": \"\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Từ chối đơn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/applications/{{applicationId}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                "{{applicationId}}",
+                "reject"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Chưa đáp ứng yêu cầu.\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh sách giảng viên",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lecturers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lecturers"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Thực tập (M09, M14, M18)",
+      "description": "",
+      "item": [
+        {
+          "name": "Danh sách thực tập",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements?termId=&companyId=&lecturerId=&status=&lecturerNeeded=false&q=&className=&overdue=false&openRequest=false&attention=false&evaluationDue=false&sort=&page=0&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements"
+              ],
+              "query": [
+                {
+                  "key": "termId",
+                  "value": ""
+                },
+                {
+                  "key": "companyId",
+                  "value": ""
+                },
+                {
+                  "key": "lecturerId",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "APPROVED | IN_PROGRESS | COMPLETED | CANCELLED"
+                },
+                {
+                  "key": "lecturerNeeded",
+                  "value": "false"
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "className",
+                  "value": ""
+                },
+                {
+                  "key": "overdue",
+                  "value": "false"
+                },
+                {
+                  "key": "openRequest",
+                  "value": "false"
+                },
+                {
+                  "key": "attention",
+                  "value": "false"
+                },
+                {
+                  "key": "evaluationDue",
+                  "value": "false"
+                },
+                {
+                  "key": "sort",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Doanh nghiệp có thực tập",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/companies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "companies"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lớp (Giảng viên)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/classes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "classes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lịch sử thay đổi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/audit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "audit"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Phân công giảng viên",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/lecturer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "lecturer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lecturerId\": \"{{lecturerId}}\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Đổi giảng viên",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/lecturer/change",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "lecturer",
+                "change"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lecturerId\": \"{{lecturerId}}\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hủy thực tập",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Sinh viên xin thôi thực tập.\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Điều kiện hoàn tất",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/completion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "completion"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Đổi ngày kết thúc dự kiến",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/planned-end-date",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "planned-end-date"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plannedEndDate\": \"2027-01-31\",\n  \"reason\": \"Doanh nghiệp gia hạn.\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quyết định thời hạn",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/period-override",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "period-override"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"periodOverride\": \"ENDED\",\n  \"reason\": \"Kết thúc sớm theo thỏa thuận.\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Kỳ thực tập của tôi (Sinh viên)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/mine/results",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "mine",
+                "results"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Trace",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/trace",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "trace"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Trace steps",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/trace/steps",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "trace",
+                "steps"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Kết quả",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "result"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Kết quả đánh giá (Sinh viên)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/result/evaluations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "result",
+                "evaluations"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yêu cầu hủy (M14)",
+      "description": "",
+      "item": [
+        {
+          "name": "Danh sách yêu cầu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/cancellation-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "cancellation-requests"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gửi yêu cầu (Sinh viên)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/cancellation-requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "cancellation-requests"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Lý do sức khỏe.\",\n  \"note\": \"\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Chấp nhận",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cancellation-requests/{{cancellationRequestId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cancellation-requests",
+                "{{cancellationRequestId}}",
+                "accept"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\",\n  \"note\": \"Đồng ý.\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Từ chối",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cancellation-requests/{{cancellationRequestId}}/decline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cancellation-requests",
+                "{{cancellationRequestId}}",
+                "decline"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"\",\n  \"note\": \"Chưa đủ căn cứ.\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Số yêu cầu đang mở",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cancellation-requests/open-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cancellation-requests",
+                "open-count"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tài liệu và tệp (M11, M15)",
+      "description": "Chọn tệp trong tab Body → form-data. Tối đa 10 MB mỗi tệp (FR-44).",
+      "item": [
+        {
+          "name": "Danh sách tài liệu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "documents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tải lên tài liệu (Sinh viên)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/documents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "documents"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "documentTitle",
+                  "value": "Giấy xác nhận thực tập",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Tệp tài liệu"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Xóa tài liệu (Sinh viên)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tải xuống tệp",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/files/{{fileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                "{{fileId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Báo cáo cuối kỳ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/final-reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "final-reports"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nộp báo cáo cuối kỳ (Sinh viên)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/final-reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "final-reports"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Tệp báo cáo"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mốc công việc (M12)",
+      "description": "",
+      "item": [
+        {
+          "name": "Mốc của thực tập",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/milestones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "milestones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hoàn thành mốc (Sinh viên)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/milestones/{{milestoneId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "milestones",
+                "{{milestoneId}}",
+                "complete"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "version",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "evidenceText",
+                  "value": "Đã hoàn thành phần đăng nhập.",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "Minh chứng, có thể bỏ"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Thêm mốc (Giảng viên)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/milestones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "milestones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Thiết kế cơ sở dữ liệu\",\n  \"description\": \"Nộp sơ đồ ERD.\",\n  \"dueDate\": \"2026-12-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sửa mốc (Giảng viên)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/milestones/{{milestoneId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "milestones",
+                "{{milestoneId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Thiết kế cơ sở dữ liệu\",\n  \"description\": \"Nộp sơ đồ ERD và từ điển dữ liệu.\",\n  \"dueDate\": \"2026-12-20\",\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xóa mốc (Giảng viên)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/milestones/{{milestoneId}}?version=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "milestones",
+                "{{milestoneId}}"
+              ],
+              "query": [
+                {
+                  "key": "version",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mẫu mốc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/milestone-template/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "milestone-template",
+                "items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Thêm mục mẫu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/milestone-template/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "milestone-template",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Báo cáo giữa kỳ\",\n  \"description\": \"\",\n  \"dueOffsetDays\": 45\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sửa mục mẫu",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/milestone-template/items/{{templateItemId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "milestone-template",
+                "items",
+                "{{templateItemId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Báo cáo giữa kỳ\",\n  \"description\": \"Nộp qua hệ thống.\",\n  \"dueOffsetDays\": 45,\n  \"version\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xóa mục mẫu",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/milestone-template/items/{{templateItemId}}?version=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "milestone-template",
+                "items",
+                "{{templateItemId}}"
+              ],
+              "query": [
+                {
+                  "key": "version",
+                  "value": "0"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Báo cáo tiến độ (M13)",
+      "description": "",
+      "item": [
+        {
+          "name": "Báo cáo của thực tập",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/progress-updates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "progress-updates"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tuần báo cáo (Sinh viên)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/reporting-weeks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "reporting-weeks"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chờ nhận xét (Giảng viên)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/progress-updates/awaiting-comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "progress-updates",
+                "awaiting-comment"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chi tiết báo cáo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/progress-updates/{{progressUpdateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "progress-updates",
+                "{{progressUpdateId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nộp báo cáo tuần (Sinh viên)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/progress-updates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "progress-updates"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "weekStart",
+                  "value": "2026-11-23",
+                  "type": "text",
+                  "description": "Thứ Hai của tuần"
+                },
+                {
+                  "key": "completedWork",
+                  "value": "Hoàn thành API đăng nhập.",
+                  "type": "text"
+                },
+                {
+                  "key": "blockers",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "nextSteps",
+                  "value": "Viết kiểm thử.",
+                  "type": "text"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "description": "Đính kèm, có thể bỏ"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sửa báo cáo tuần (Sinh viên)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/progress-updates/{{progressUpdateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "progress-updates",
+                "{{progressUpdateId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "version",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "completedWork",
+                  "value": "Hoàn thành API đăng nhập và đăng xuất.",
+                  "type": "text"
+                },
+                {
+                  "key": "blockers",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "nextSteps",
+                  "value": "Viết kiểm thử.",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nhận xét (Giảng viên)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/progress-updates/{{progressUpdateId}}/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "progress-updates",
+                "{{progressUpdateId}}",
+                "comments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Tốt, tiếp tục bổ sung kiểm thử.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Đánh giá (M16)",
+      "description": "`type` là COMPANY hoặc LECTURER. Điểm 0–10, một chữ số thập phân (PA-05, chờ xác nhận).",
+      "item": [
+        {
+          "name": "Xem phiếu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/evaluations/{{evaluationType}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "evaluations",
+                "{{evaluationType}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lưu nháp",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/evaluations/{{evaluationType}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "evaluations",
+                "{{evaluationType}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": null,\n  \"version\": null,\n  \"comments\": \"Chủ động, đúng hạn.\",\n  \"scores\": [\n    {\n      \"criterionId\": 1,\n      \"score\": 8.5,\n      \"comment\": \"\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Nộp phiếu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/evaluations/{{evaluationType}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "evaluations",
+                "{{evaluationType}}",
+                "submit"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": null,\n  \"version\": null,\n  \"comments\": \"Chủ động, đúng hạn.\",\n  \"scores\": [\n    {\n      \"criterionId\": 1,\n      \"score\": 8.5,\n      \"comment\": \"\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mở lại (Điều phối viên)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/placements/{{placementId}}/evaluations/{{evaluationType}}/reopen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "placements",
+                "{{placementId}}",
+                "evaluations",
+                "{{evaluationType}}",
+                "reopen"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 0,\n  \"reason\": \"Nhập nhầm điểm.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const method = pm.request.method.toUpperCase();",
+          "if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {",
+          "  const token = pm.collectionVariables.get('xsrfToken');",
+          "  if (token) pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: token });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Keep the latest XSRF-TOKEN the server wrote (login and logout rotate it).",
+          "pm.response.headers.all()",
+          "  .filter(h => h.key.toLowerCase() === 'set-cookie')",
+          "  .forEach(h => {",
+          "    const m = /^XSRF-TOKEN=([^;]*)/.exec(h.value);",
+          "    if (m) pm.collectionVariables.set('xsrfToken', decodeURIComponent(m[1]));",
+          "  });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "xsrfToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "termId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "studentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "postingId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "applicationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lecturerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "placementId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cancellationRequestId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "documentId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fileId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "milestoneId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "templateItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "progressUpdateId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "evaluationType",
+      "value": "COMPANY",
+      "type": "string"
+    }
+  ]
+}
