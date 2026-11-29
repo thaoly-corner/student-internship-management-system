@@ -1,7 +1,7 @@
 # SIMS — Component Inventory
 
-> Prompt 3 deliverable, 2026-11-03. Visual rules and tokens: [DESIGN.md](../DESIGN.md). Screen-by-screen use: [PAGE-LAYOUTS.md](PAGE-LAYOUTS.md).
-> This is a **specification**, not code. Component names are proposed identifiers for the React implementation; the architecture (Prompt 4) may rename them, but must keep the anatomy and states.
+> Step 3 deliverable, 2026-11-03. Visual rules and tokens: [DESIGN.md](../DESIGN.md). Screen-by-screen use: [PAGE-LAYOUTS.md](PAGE-LAYOUTS.md).
+> This is a **specification**, not code. Component names are proposed identifiers for the React implementation; the architecture (Step 4) may rename them, but must keep the anatomy and states.
 > Every component must be keyboard-operable, have an accessible name, and expose its state in text (not colour alone). Every interactive component ships the states **default, hover, focus, pressed/active, disabled (with its reason), busy/loading, error** where they apply.
 
 ## 1. Terminology glossary (UI strings)

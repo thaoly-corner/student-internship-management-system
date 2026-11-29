@@ -1,6 +1,6 @@
-# SIMS — Design Brief (for Impeccable + Taste Skill)
+# SIMS — Design Brief
 
-> This file is a design brief, not an approved visual specification. Requirements determine behavior; the design skills may propose visual direction but must not invent product scope.
+> This file is a design brief, not an approved visual specification. Requirements determine behavior; the design work may propose visual direction but must not invent product scope.
 
 ## Product context
 SIMS is a multi-role university internship management system. Primary UI users are Student, Company, Lecturer and Internship Coordinator. The interface must be Vietnamese-only.
@@ -35,9 +35,9 @@ Create `DESIGN.md` with:
 - Empty, loading, error, success, disabled and read-only states.
 - Responsive behavior only where needed to prevent layout failure; do not expand scope into a mobile product.
 
-## Use of skills
-- Use Impeccable primarily for information hierarchy, usability, accessibility, consistency and interface critique.
-- Use Taste Skill for art direction and distinctive visual choices where it improves this enterprise workflow product.
+## Design approach
+- Prioritise information hierarchy, usability, accessibility, consistency and interface critique.
+- Use distinctive visual choices only where they improve this enterprise workflow product.
 - Do not force a marketing/landing-page aesthetic onto data-heavy admin workflows.
 - Avoid generic dashboard filler, decorative charts, invented metrics, fake notifications or unsupported functionality.
 - Before coding, present 2–3 visual directions and explain trade-offs; wait for user selection.

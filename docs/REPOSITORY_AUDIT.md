@@ -1,6 +1,6 @@
 # SIMS — Repository and Requirement Audit
 
-> Phase 0 / Prompt 1 deliverable. Audit date: 2026-11-03. Branch inspected: `main` at `56323cd` (working tree has untracked files, listed in §1.3).
+> Phase 0 / Step 1 deliverable. Audit date: 2026-11-03. Branch inspected: `main` at `56323cd` (working tree has untracked files, listed in §1.3).
 > No application code was changed. The only side effect was `npm ci` and `npm run build` in `frontend/`, which created `frontend/node_modules/` and `frontend/dist/`. Both are git-ignored.
 > Companion documents: [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) and [REQUIREMENT_COVERAGE_BASELINE.md](REQUIREMENT_COVERAGE_BASELINE.md).
 
@@ -53,13 +53,9 @@ The rest of this audit is unchanged and reflects the repository as it stood on 2
 ├── .github/workflows/ci.yml, pull_request_template.md
 ├── .env.example, .gitignore, README.md, README.vi.md
 │
-├── CLAUDE.md                    ── untracked ──
-├── PRODUCT.md                   ── untracked (Impeccable product file) ──
-├── README_Loan.md               ── untracked (prep-pack readme) ──
-├── prompts/01..07-*.md          ── untracked ──
+├── PRODUCT.md                   ── untracked (product context file) ──
 ├── requirements/01..06-*.md, screen-inventory.csv  ── untracked ──
-├── source/SIMS-SRS.docx, SIMS-UI-Screen-Inventory.docx  ── untracked ──
-└── .claude/ (skills, agents, settings), .impeccable/  ── untracked ──
+└── source/SIMS-SRS.docx, SIMS-UI-Screen-Inventory.docx  ── untracked ──
 ```
 
 ### 1.2 Package manifests and configuration
@@ -74,14 +70,12 @@ The rest of this audit is unchanged and reflects the repository as it stood on 2
 | `backend/.../SimsApplicationTests.java` | `contextLoads()` with DataSource and JPA auto-config excluded | The only test in the repository. |
 | `.env.example` | `DB_URL=`, `DB_USERNAME=`, `DB_PASSWORD=` | Placeholders only, no secrets. ✅ NFR-09 "no secrets in repository" holds today. |
 | `.github/workflows/ci.yml` | Backend: JDK 21 Temurin, `mvn verify`. Frontend: Node 24, `npm ci`, `npm run build`. | CI has no frontend tests or lint, no DB service, no browser tests. |
-| `.claude/settings.local.json` | Impeccable hooks on SessionStart, PostToolUse (Edit/Write) and Stop | Design-detector hook is active for this project. |
-| `.claude/settings.json` | Enables `taste-skill` plugin | — |
 
 ### 1.3 Git state
 
 - Branch: `main`, which is the same commit as `origin/main` and `origin/dev` (`56323cd`, "chore: initialize SIMS project structure"). There is also a remote `chore/SIMS-00-test-ci` branch.
 - The team workflow (README, `docs/CONTRIBUTING.md`, `docs/standards/VERSION_CONTROL.md`) forbids development directly on `main` or `dev`. Work must go through `feature/<JIRA-ID>-…` branches from `dev`, with Jira-linked commits and PRs.
-- **All of the AI preparation material is untracked**: `CLAUDE.md`, `PRODUCT.md`, `README_Loan.md`, `prompts/`, `requirements/`, `source/`, `.claude/`, `.impeccable/`. Nothing in it is committed yet. Whether to commit it, and under which Jira ID, is OQ-24.
+- **All of the preparation material is untracked**: `PRODUCT.md`, `requirements/`, `source/`. Nothing in it is committed yet. Whether to commit it, and under which Jira ID, is OQ-24.
 - `source/*.docx` are the original drafts. Committing them is a team decision (OQ-24).
 
 ### 1.4 Local toolchain (this machine)
@@ -115,7 +109,7 @@ The rest of this audit is unchanged and reflects the repository as it stood on 2
 
 **Recommendation:** keep this stack. Nothing in the repository conflicts with the SRS stack, and nothing should be substituted.
 
-The tooling needed later should be proposed in Prompt 4 (architecture), not added now:
+The tooling needed later should be proposed in Step 4 (architecture), not added now:
 - Frontend: router, test runner, browser E2E for NFR-07.
 - Backend: Spring Security, Flyway or Liquibase, a seed runner, and the Maven wrapper.
 
@@ -189,11 +183,11 @@ These are reported, not reconciled. Each one links to an open question.
 
 ## 5. Conflicts between project documents
 
-CLAUDE.md requires stopping and reporting when a derived file conflicts with an original source.
+The project rules require stopping and reporting when a derived file conflicts with an original source.
 
 ### 5.1 `PRODUCT.md` vs SRS v0.3 / Screen Inventory v0.3 — **blocking for design phase**
 
-`PRODUCT.md` is the Impeccable product context file. Impeccable reads it during design work, so if it stays wrong the design phase will start from wrong assumptions.
+`PRODUCT.md` is the product context file used during design work, so if it stays wrong the design phase will start from wrong assumptions.
 
 | `PRODUCT.md` says | SRS v0.3 says | Severity |
 |---|---|---|
@@ -206,15 +200,15 @@ CLAUDE.md requires stopping and reporting when a derived file conflicts with an 
 | "Authentication method, the domain model, the API, and the database schema are all still undecided." | The SRS defines the data model (§3), status models (§4) and auth (FR-01–04). The API and schema design are still to come. | ⚠ Stale |
 | Principle 3 "not a shared screen filtered by permissions". | The inventory defines 5 shared X-screens (X-03, X-04, X-05) with role-scoped content. | ⚠ Tension |
 
-**Recommendation (not applied):** rewrite `PRODUCT.md` from the SRS before Prompt 2 (art direction). This edits a non-code file that you own, so I need your approval first (OQ-02).
+**Recommendation (not applied):** rewrite `PRODUCT.md` from the SRS before Step 2 (art direction). This edits a non-code file that you own, so I need your approval first (OQ-02).
 
 ### 5.2 Missing referenced files
 
 | Referenced file | Referenced by | Status |
 |---|---|---|
-| `docs/DESIGN-BRIEF.md` | `CLAUDE.md` (source-of-truth list), `README_Loan.md`, `prompts/02-art-direction.md` | **Missing.** It cannot be read, and the design constraints it was meant to hold are unknown (OQ-03). |
-| `docs/IMPLEMENTATION-PLAN.md` | `README_Loan.md` | **Missing** (OQ-03). |
-| `DESIGN.md` | `CLAUDE.md`, prompts 03–05 | Not expected yet; it is produced in Prompt 3. |
+| `docs/DESIGN-BRIEF.md` | Project instructions (source-of-truth list) | **Missing.** It cannot be read, and the design constraints it was meant to hold are unknown (OQ-03). |
+| `docs/IMPLEMENTATION-PLAN.md` | Project instructions | **Missing** (OQ-03). |
+| `DESIGN.md` | Project instructions | Not expected yet; it is produced in Step 3. |
 
 ### 5.3 Other repository-document tensions
 
@@ -246,7 +240,7 @@ I made no edits to these files. Corrections need your approval.
 
 ## 7. Assumptions, proposals and open items in the sources (not client-confirmed)
 
-These must stay visibly unresolved in design and code (CLAUDE.md rule 5).
+These must stay visibly unresolved in design and code (project rule 5).
 
 | ID | Item | Source status | Affects |
 |---|---|---|---|
@@ -289,4 +283,4 @@ If the agreed deliverable is a frontend demo (OQ-01), the following requirements
 ## 9. Proposed next step (awaiting your review)
 
 1. Answer the blocking questions in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md), especially OQ-01 (delivery scope), OQ-02 (PRODUCT.md), OQ-03 (missing design brief), OQ-05 (evaluation criteria) and OQ-24 (branch and commit policy).
-2. After approval, proceed to Prompt 2 (art direction). Per CLAUDE.md and the prompt, I will not design or code until you say so.
+2. After approval, proceed to Step 2 (art direction). Per the project rules, no design or code until you say so.

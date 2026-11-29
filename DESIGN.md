@@ -148,8 +148,8 @@ components:
 
 # Design System: SIMS — Hồ sơ thực tập
 
-> **Status: approved direction, pre-implementation seed** (2026-11-03). Direction: DEC-10 in `docs/DECISION_LOG.md`, which is visual direction 1, *Hồ sơ thực tập*, recoloured from green to blue by the project owner. The direction contract is in `.impeccable/surfaces/frontend-src.md` and the reference sketch is `.impeccable/mocks/decision/assigned.html`.
-> This file is written **before** any UI code, at the project owner's request (Prompt 3). Once the first screens are built, Impeccable's documenter re-derives it from the shipped code (scan mode) and writes `.impeccable/design.json`. Where the build and this file disagree, the build is reviewed against this file first.
+> **Status: approved direction, pre-implementation seed** (2026-11-03). Direction: DEC-10 in `docs/DECISION_LOG.md`, which is visual direction 1, *Hồ sơ thực tập*, recoloured from green to blue by the project owner.
+> This file is written **before** any UI code, at the project owner's request (Step 3). Once the first screens are built, it is re-derived from the shipped code. Where the build and this file disagree, the build is reviewed against this file first.
 > Companion specs: [docs/COMPONENT-INVENTORY.md](docs/COMPONENT-INVENTORY.md) and [docs/PAGE-LAYOUTS.md](docs/PAGE-LAYOUTS.md).
 
 ## Overview
@@ -291,7 +291,7 @@ The design is flat by default. Depth comes from **tone steps**: frame card stock
   - met: filled with condition-met green `#247B50`, the same family as the *Hoàn thành* status;
   - missing: hollow, with a 45° hatch in danger red and the word beside it;
   - not yet applicable: hollow with a muted stroke.
-- **Icons** come from one outline set at 16px with a 1.5px stroke, in ink-muted. They appear only before labels in the nav, as single affordances (chevron, kebab, close, upload) and as status glyphs. They never sit in tinted squares. The library is chosen in Prompt 4 (architecture); the proposal is Lucide.
+- **Icons** come from one outline set at 16px with a 1.5px stroke, in ink-muted. They appear only before labels in the nav, as single affordances (chevron, kebab, close, upload) and as status glyphs. They never sit in tinted squares. The library is chosen in Step 4 (architecture); the proposal is Lucide.
 
 ## Components
 

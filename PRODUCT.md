@@ -1,7 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 > Rewritten on 2026-11-03 from SIMS-SRS v0.3 (draft) and SIMS-UI-Screen-Inventory v0.3 (draft), on the project owner's instruction (OQ-02): the SRS takes priority. Both sources are drafts, and items marked *BA assumption*, *team proposal* or *open* are not client-confirmed. The detailed rules are in `requirements/` and `docs/OPEN_QUESTIONS.md`.
 
 ## Platform

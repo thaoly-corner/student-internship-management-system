@@ -9,7 +9,7 @@ import com.sims.user.Role;
 import com.sims.user.UserStatus;
 
 /**
- * The demo data set (FR-70), kept apart from the code that loads it (CLAUDE.md rule 9).
+ * The demo data set (FR-70), kept apart from the code that loads it (project rule 9).
  * Every person, company, address and domain is FICTIONAL; example.edu is a reserved domain.
  * Dates are relative to an anchor (the seed day, Asia/Ho_Chi_Minh) so each scenario stays in the intended state
  * whenever the seed runs. Later modules add their scenarios here.

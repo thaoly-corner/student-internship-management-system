@@ -1,8 +1,8 @@
-# SIMS — Claude Code Implementation Plan
+# SIMS — Implementation Plan
 
 ## Phase 0 — Repository and source audit (no code changes)
 - Inspect repository structure, package manifests and current stack.
-- Read all requirement files and this `CLAUDE.md`.
+- Read all requirement files and the project working rules.
 - Confirm whether deliverable is full-stack (React + Spring Boot + PostgreSQL) or frontend-only demo with mock services.
 - List conflicts, missing information, assumptions and open items.
 - Produce `docs/REPOSITORY_AUDIT.md` and `docs/OPEN_QUESTIONS.md`.
@@ -14,8 +14,8 @@
 - Do not build anything until discrepancies are reviewed.
 
 ## Phase 2 — Art direction and UX
-- Use Taste Skill to propose 2–3 directions appropriate to a university internship-management system.
-- Use Impeccable to critique hierarchy, navigation, usability, accessibility and data-heavy screens.
+- Propose 2–3 visual directions appropriate to a university internship-management system.
+- Critique hierarchy, navigation, usability, accessibility and data-heavy screens.
 - User selects one direction.
 - Produce approved `DESIGN.md`, component inventory and page layout specs.
 - No application code yet.

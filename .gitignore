@@ -26,11 +26,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Local tool metadata
-.agents/
-.codex/
-.claude/
-
 # Logs
 *.log
 
@@ -38,4 +33,3 @@ Thumbs.db
 data/
 frontend/playwright-report/
 frontend/test-results/
-.taste-skill/

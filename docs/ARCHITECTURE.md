@@ -1,6 +1,6 @@
 # SIMS — Architecture
 
-> Prompt 4 deliverable, 2026-11-03. **Status: APPROVED** by the project owner on 2026-11-04 (DEC-12 to DEC-14). A4 (file storage) is provisional, and A6 (demo) is fixed as two processes, with the single JAR optional.
+> Step 4 deliverable, 2026-11-03. **Status: APPROVED** by the project owner on 2026-11-04 (DEC-12 to DEC-14). A4 (file storage) is provisional, and A6 (demo) is fixed as two processes, with the single JAR optional.
 >
 > **Inputs:**
 > - SIMS-SRS v0.3 (takes precedence);
@@ -306,7 +306,7 @@ Every row of SRS §5.2 becomes a parameterized MockMvc test (§9.2), with each r
   - a successful mutation renders a `Notice`.
 
 ### 7.4 Strings and formatting
-- `strings/vi.js` is the catalogue: glossary terms, status labels and button verbs. Components never hard-code an alternative wording, which keeps the terminology consistent (CLAUDE.md rule 2). Server messages are shown as they come.
+- `strings/vi.js` is the catalogue: glossary terms, status labels and button verbs. Components never hard-code an alternative wording, which keeps the terminology consistent (project rule 2). Server messages are shown as they come.
 - `lib/format.js` provides `formatDate` (`dd/MM/yyyy`), `formatDateTime`, `formatScore` (decimal comma), `parseScore` (accepts `8,5` and `8.5`) and `weekLabel` ("Tuần n · dd/MM – dd/MM/yyyy").
 - `index.html` gets `lang="vi"`.
 
@@ -391,7 +391,7 @@ I3  M09 ─ M11 Files + Documents ─ M12 Milestones ─ M13 Progress + comments
 I4  M11 ─ M15 Final report;  M09 + M14 ─ M16 Evaluations;  M15 + M16 ─ M17 Completion ─ M18 Trace + Results ─ M19 QA
 ```
 
-Each module ships backend, API, frontend and tests together, and completes before the next starts (CLAUDE.md working protocol). The full list, FR mapping and acceptance checks are in [IMPLEMENTATION-BACKLOG.md](IMPLEMENTATION-BACKLOG.md).
+Each module ships backend, API, frontend and tests together, and completes before the next starts (project working protocol). The full list, FR mapping and acceptance checks are in [IMPLEMENTATION-BACKLOG.md](IMPLEMENTATION-BACKLOG.md).
 
 ## 11. Run and demo (NFR-11)
 

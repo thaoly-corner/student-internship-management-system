@@ -1,9 +1,9 @@
 # SIMS — Implementation Backlog
 
-> Prompt 4 deliverable, 2026-11-03. **Status: APPROVED** with [ARCHITECTURE.md](ARCHITECTURE.md) on 2026-11-04 (DEC-12).
+> Step 4 deliverable, 2026-11-03. **Status: APPROVED** with [ARCHITECTURE.md](ARCHITECTURE.md) on 2026-11-04 (DEC-12).
 >
 > **How to use it:**
-> - **One module per Prompt 5 run.** Run them in order; a module is finished only when its "Done when" checks pass and their test evidence is linked in [REQUIREMENT_COVERAGE_BASELINE.md](REQUIREMENT_COVERAGE_BASELINE.md).
+> - **One module per Step 5 run.** Run them in order; a module is finished only when its "Done when" checks pass and their test evidence is linked in [REQUIREMENT_COVERAGE_BASELINE.md](REQUIREMENT_COVERAGE_BASELINE.md).
 > - **Order and screens:** modules follow increments I1 → I4. Must FRs come before Should FRs inside a module. Screens grow per DEC-06 (later FRs join an existing screen in their own increment, with no placeholders).
 > - **Labels:** (S) Should, (C) Could. PA-xx is a working assumption pending team review.
 > - **Every module includes** backend, API, frontend, Vietnamese strings, tests and a browser check at 1366×768. "Mock" never counts as Done (DEC-01).
@@ -365,7 +365,7 @@
   - **Navigation:** an NFR-12 click audit.
   - **Language:** an NFR-08 string scan.
   - **Runnability:** a clean-checkout run by a team member who did not write the README (NFR-11).
-  - **Docs:** update the README and README.vi pair; complete the coverage checklist; run Prompts 06 and 07.
+  - **Docs:** update the README and README.vi pair; complete the coverage checklist; run Steps 06 and 07.
 - **FR / NFR:** NFR-06, NFR-07, NFR-08, NFR-11, NFR-12, FR-70 (complete)
 - **Done when:** every Must FR is Done with linked evidence, and the gaps are listed honestly.
 - **Depends on:** all

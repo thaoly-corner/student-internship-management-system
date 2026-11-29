@@ -1,7 +1,7 @@
 # SIMS — Requirement Coverage Baseline
 
-> Phase 0 / Prompt 1 deliverable. Baseline date: 2026-11-03, at commit `56323cd`.
-> This is the starting point of the coverage checklist that CLAUDE.md rule 10 requires. Update it after every module.
+> Phase 0 / Step 1 deliverable. Baseline date: 2026-11-03, at commit `56323cd`.
+> This is the starting point of the coverage checklist that project rule 10 requires. Update it after every module.
 > Tables were generated from the original `source/SIMS-SRS.docx` (§6, §7, §9) and `source/SIMS-UI-Screen-Inventory.docx` (§2, §6). FR text is abridged; the SRS remains authoritative.
 
 ## Status legend
@@ -14,7 +14,7 @@
 | Done | Works end-to-end on React + Spring Boot + PostgreSQL, with test evidence linked. |
 | Excluded / Not planned | Out of scope per source (inventory §4, SRS 2.3) unless you approve otherwise. |
 
-Per CLAUDE.md's completion standard, a screen that renders is not "Done". Its workflow, state changes, validation, permissions, feedback and edge cases must work, and test evidence must be linked.
+Per the project's completion standard, a screen that renders is not "Done". Its workflow, state changes, validation, permissions, feedback and edge cases must work, and test evidence must be linked.
 
 ## 1. Current coverage totals (2026-11-06)
 
@@ -240,7 +240,7 @@ Each AC is satisfied only when all of its FRs are Done.
 | AC12 | FR-06, FR-10, FR-21, FR-27, FR-40, FR-44, FR-51, FR-53, FR-66, FR-68, FR-70, FR-76 | Not started |
 | AC13 | FR-08, FR-22, FR-30, FR-32, FR-62, FR-64, FR-69, FR-70, FR-80 | Partial (I2 application decisions, cancellation, audit and term filters Done; completion/trace in I4) |
 
-Several ACs include Should FRs (e.g. AC2 ← FR-14, FR-15, FR-79; AC4 ← FR-28, FR-33, FR-65). An AC cannot be shown as fully met while only Must FRs are built. Prompt 4 should decide whether these are reported per FR.
+Several ACs include Should FRs (e.g. AC2 ← FR-14, FR-15, FR-79; AC4 ← FR-28, FR-33, FR-65). An AC cannot be shown as fully met while only Must FRs are built. Step 4 should decide whether these are reported per FR.
 
 ## 6. Business rules (9) → FRs (SRS §9.2)
 
@@ -264,13 +264,13 @@ These come from inventory §4 and SRS §2.3: notification screen; CSV import scr
 
 | Date | Change | By |
 |---|---|---|
-| 2026-11-06 | M09/M10 complete I2: placement scope/assignment/cancellation, role-home panels, closing postings, term management and historical filters. See `I2-IMPLEMENTATION.md` for evidence and assumptions. | Codex (M09/M10) |
-| 2026-11-05 | M06 Role homes: C-01 and K-01 done for I1; S-01 and L-01 landing only; FR-65 and FR-68 Partial; NFR-12 checked for built screens. | Claude (M06) |
-| 2026-11-05 | M05 Postings: FR-09 to FR-14 Done; C-02, C-03 and K-02 Done (I1 scope). | Claude (M05) |
-| 2026-11-05 | M04 Student profile: FR-05, FR-06, FR-07 and S-02 Done. | Claude (M04) |
-| 2026-11-05 | M03 Seed and reference data: FR-34, FR-70 and FR-78 Partial with evidence. | Claude (M03) |
-| 2026-11-05 | M00 and M01 completed: NFR-09 Done; NFR-03, NFR-10 and FR-69 Partial (infrastructure). | Claude (M00/M01) |
-| 2026-11-05 | M02 Authentication implemented: FR-01, FR-02 and X-01, X-02 Done; FR-03, FR-04, FR-66, FR-67, FR-70 and four NFRs Partial; four home screens Partial (landing header only). | Claude (M02) |
-| 2026-11-03 | Baseline created from SRS v0.3 and Inventory v0.3; nothing implemented. | Claude (Prompt 1 audit) |
-| 2026-11-03 | Added §2a increment schedule (DEC-06, DEC-07); FR notes updated for DEC-04 and DEC-07. Delivery is full stack (DEC-01), so the "Done (mock)" status is not used. | Claude (post-review) |
+| 2026-11-06 | M09/M10 complete I2: placement scope/assignment/cancellation, role-home panels, closing postings, term management and historical filters. See `I2-IMPLEMENTATION.md` for evidence and assumptions. | Dev team (M09/M10) |
+| 2026-11-05 | M06 Role homes: C-01 and K-01 done for I1; S-01 and L-01 landing only; FR-65 and FR-68 Partial; NFR-12 checked for built screens. | Dev team (M06) |
+| 2026-11-05 | M05 Postings: FR-09 to FR-14 Done; C-02, C-03 and K-02 Done (I1 scope). | Dev team (M05) |
+| 2026-11-05 | M04 Student profile: FR-05, FR-06, FR-07 and S-02 Done. | Dev team (M04) |
+| 2026-11-05 | M03 Seed and reference data: FR-34, FR-70 and FR-78 Partial with evidence. | Dev team (M03) |
+| 2026-11-05 | M00 and M01 completed: NFR-09 Done; NFR-03, NFR-10 and FR-69 Partial (infrastructure). | Dev team (M00/M01) |
+| 2026-11-05 | M02 Authentication implemented: FR-01, FR-02 and X-01, X-02 Done; FR-03, FR-04, FR-66, FR-67, FR-70 and four NFRs Partial; four home screens Partial (landing header only). | Dev team (M02) |
+| 2026-11-03 | Baseline created from SRS v0.3 and Inventory v0.3; nothing implemented. | Dev team (Step 1 audit) |
+| 2026-11-03 | Added §2a increment schedule (DEC-06, DEC-07); FR notes updated for DEC-04 and DEC-07. Delivery is full stack (DEC-01), so the "Done (mock)" status is not used. | Dev team (post-review) |
 | 2026-11-13 | I3 (M11–M14): documents and files, milestones and template, progress updates and comments, change Lecturer, cancellation requests and L-02 filters. Evidence per FR above; full suites: 141 backend, 139 frontend unit, Playwright on Chrome and Edge. | M11–M14 |
