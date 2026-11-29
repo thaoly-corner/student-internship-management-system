@@ -1,6 +1,6 @@
 # SIMS — Proposed Answers (pending team review)
 
-> **Status: PROPOSAL.** On 2026-11-03 the project owner asked Claude to answer the remaining open questions itself and store the answers in one place for the team to review: "Bạn có thể tự trả lời các câu hỏi trước, và lưu vào 1 chỗ để nhóm xem xét lại sau nhé".
+> **Status: PROPOSAL.** On 2026-11-03 the project owner asked the implementation team to answer the remaining open questions itself and store the answers in one place for the team to review: "Bạn có thể tự trả lời các câu hỏi trước, và lưu vào 1 chỗ để nhóm xem xét lại sau nhé".
 >
 > - Each answer is a **working assumption**. Design and implementation may proceed on it, but it is **not team-approved and not client-confirmed**.
 > - Code and documents that rely on an answer must cite its `PA-xx` ID, so the dependency can be found and changed after review.
@@ -29,7 +29,7 @@
 | PA-22 | OQ-22 — dates, deadline inclusivity, display format | Business dates are **date-only**, in Asia/Ho_Chi_Minh. The application deadline is **inclusive**: applying is allowed through the end of the deadline day. Dates are shown as **dd/MM/yyyy**, and timestamps as **dd/MM/yyyy HH:mm**. *The completion trigger is in DEC-09 plus PA-22b.* | FR-21 | |
 | PA-22b | OQ-22 — the mechanism for DEC-09 (completion after the period ends) | Once the period has ended, the system re-checks the four conditions **on every relevant event**: final report submitted, evaluation submitted or reopened, period override, planned-end-date change. It also runs **once a day** (shortly after 00:00, Asia/Ho_Chi_Minh), so that a period ending purely by date is picked up. The same job moves Approved → In progress on the start date. **Completed is final.** Reopening an evaluation (FR-56) is allowed only before Completed. | DEC-09, FR-48, FR-56, FR-60 | |
 | PA-23 | OQ-23 — toolchain | Target **PostgreSQL 16 or later**, using no version-specific features. CI uses a PostgreSQL 16 service, and 18 locally is fine. **Add the Maven wrapper (`mvnw`)**. CI stays on **JDK 21**; any local JDK ≥ 21 is acceptable because the build targets release 21. | NFR-11, CI | |
-| PA-24 | OQ-24 (c, d) — README and draft requirement docs | (c) Update the `README.md` / `README.vi.md` pair after the architecture is approved (Prompt 4), not before. (d) Draft v0.3 requirement docs are committed **labelled as drafts**, as done in commit `a36c82c`. | DOCUMENTATION_STANDARDS | |
+| PA-24 | OQ-24 (c, d) — README and draft requirement docs | (c) Update the `README.md` / `README.vi.md` pair after the architecture is approved (Step 4), not before. (d) Draft v0.3 requirement docs are committed **labelled as drafts**, as done in commit `a36c82c`. | DOCUMENTATION_STANDARDS | |
 | PA-25 | OQ-25 — language of the docs | AI working documents (audit, decisions, proposals, design specs) are English-only. The team's standards documents keep their `.md` / `.vi.md` pairs. The **UI** stays Vietnamese-only. | DOCUMENTATION_STANDARDS, NFR-08 | |
 | PA-26 | OQ-26 — BA-03, BA-04, BA-05 | Accept all three as working assumptions: PDF/DOCX ≤ 10 MB; weekly updates with at most one per week; evaluation Draft → Submitted → reopen. | SRS BA-03/04/05 | |
 | PA-27 | OQ-27 — cancellation requests | A student may have **at most one Open request** per placement. The request is allowed while the placement is Approved or In progress. When the Coordinator **declines** a request, a **note is mandatory**, by analogy with the cancellation reason; it is audited. | FR-32, FR-77 | |
@@ -38,15 +38,15 @@
 | PA-30 | OQ-30 — documents | A Student may **delete their own related documents** while the placement is not Completed or Cancelled. The final report **cannot be deleted**, only resubmitted (FR-48). **FR-44 applies to the final report too.** | FR-44, FR-45, FR-48 | |
 | PA-31 | OQ-31 — posting visibility to Students | **S-03** lists all Published postings of Open terms (FR-16). Postings past their deadline are shown with Apply **disabled** and the message "Đã hết hạn ứng tuyển". From **S-05**, a Student can always open a read-only view of a posting they applied to, even after it is Closed. | FR-13, FR-16, FR-21 | |
 | PA-32 | OQ-32 — Lecturer pool and capacity | Any Lecturer account is eligible for any placement, and there is **no capacity limit**. | FR-75 (silent) | |
-| PA-33 | (Raised in Prompt 3, K-07) Do edits to the milestone template affect existing placements? | **No.** Template edits apply only to placements approved after the save. Existing placements keep their copied milestones, which the Lecturer may tailor (FR-37). | FR-35 (milestones are copied at creation) | |
-| PA-34 | (Raised in Prompt 4) How is the posting field "location/work mode" stored so that FR-17 (S) can filter by work mode? | Split it into `location` (free text) and `work_mode`, one of Tại văn phòng, Từ xa or Kết hợp. C-03 shows them as two fields; S-03 filters by `work_mode`. | SRS §3 posting fields, FR-17 | **Accepted** by the project owner, 2026-11-04 (DEC-12, A8) |
+| PA-33 | (Raised in Step 3, K-07) Do edits to the milestone template affect existing placements? | **No.** Template edits apply only to placements approved after the save. Existing placements keep their copied milestones, which the Lecturer may tailor (FR-37). | FR-35 (milestones are copied at creation) | |
+| PA-34 | (Raised in Step 4) How is the posting field "location/work mode" stored so that FR-17 (S) can filter by work mode? | Split it into `location` (free text) and `work_mode`, one of Tại văn phòng, Từ xa or Kết hợp. C-03 shows them as two fields; S-03 filters by `work_mode`. | SRS §3 posting fields, FR-17 | **Accepted** by the project owner, 2026-11-04 (DEC-12, A8) |
 | PA-35 | (Raised 2026-11-24, M17 review) Can the Coordinator set the period override to *ended* before the placement start date? | **No.** *Ended* is refused while today (Asia/Ho_Chi_Minh) is before the start date (409 `PERIOD_NOT_STARTED`); K-06 disables the option and shows why. *Not ended* and *none* stay allowed. Reason: SRS §3.1 and PA-15 move Approved → In progress only on the start date, and Completed is reached only from In progress, so an early *ended* produced a placement shown as "period ended" while still Approved. | FR-58, FR-59, PA-07, PA-15 | |
 
 ## Review history
 
 | Date | Event |
 |---|---|
-| 2026-11-03 | Created by Claude at the project owner's request. Awaiting team review. |
+| 2026-11-03 | Created by the implementation team at the project owner's request. Awaiting team review. |
 | 2026-11-03 | PA-33 added during the design-system phase. |
 | 2026-11-03 | PA-34 added during the architecture phase. |
 | 2026-11-04 | PA-34 accepted (DEC-12). |

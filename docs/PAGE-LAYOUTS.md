@@ -1,8 +1,8 @@
 # SIMS — Page Layout Specifications
 
-> Prompt 3 deliverable, 2026-11-03. It covers **all 31 inventory screens** (5 X, 9 S, 5 C, 4 L, 8 K). No screen or feature is added. Tokens and rules are in [DESIGN.md](../DESIGN.md); components in [COMPONENT-INVENTORY.md](COMPONENT-INVENTORY.md).
+> Step 3 deliverable, 2026-11-03. It covers **all 31 inventory screens** (5 X, 9 S, 5 C, 4 L, 8 K). No screen or feature is added. Tokens and rules are in [DESIGN.md](../DESIGN.md); components in [COMPONENT-INVENTORY.md](COMPONENT-INVENTORY.md).
 > **When each part ships:** a screen is first built in its inventory increment, and later FRs join it in their own SRS increment (DEC-06; schedule in [REQUIREMENT_COVERAGE_BASELINE.md §2a](REQUIREMENT_COVERAGE_BASELINE.md)). Regions marked *(I3)* or *(I4)* below do not render, and leave no placeholder, until that increment.
-> **Labels:** (S) Should, (C) Could, PA-xx a proposed answer pending team review. Routes are **proposals**; Prompt 4 (architecture) confirms them.
+> **Labels:** (S) Should, (C) Could, PA-xx a proposed answer pending team review. Routes are **proposals**; Step 4 (architecture) confirms them.
 > **Permissions:** the layouts show what each role can see. Enforcement is server-side on every call (FR-03); a hidden control is never the only protection.
 
 ## 1. Page templates
@@ -330,7 +330,7 @@ Should screens appear in the sidebar only once they are built (DEC-06: no placeh
   - Row link: K-06.
 - **"Needs attention" (Cần chú ý):** period ended and not *Hoàn thành*.
 
-### K-06 Quản lý thực tập · `/dpv/thuc-tap/:id` · T3 (reference sketch: `.impeccable/mocks/decision/assigned.html`) · I2; rows I3–I4 · Must · FR-75, FR-32 (I2); FR-33 (S), FR-77 handling (I3); FR-59, FR-56 (S) (I4)
+### K-06 Quản lý thực tập · `/dpv/thuc-tap/:id` · T3 · I2; rows I3–I4 · Must · FR-75, FR-32 (I2); FR-33 (S), FR-77 handling (I3); FR-59, FR-56 (S) (I4)
 - **Main column:** the `DossierCover`, then `Tabs`: Tiến độ, Mốc công việc, Tài liệu và báo cáo, Đánh giá, Lịch sử thao tác (`AuditList`).
 - **Rail:**
   - An attention `Notice`, when one applies.

@@ -1,5 +1,5 @@
 /**
- * One Vietnamese label per audited action, shared by the X-03 log and the K-06 "Lịch sử thao tác" (CLAUDE.md rule 2:
+ * One Vietnamese label per audited action, shared by the X-03 log and the K-06 "Lịch sử thao tác" (project rule 2:
  * consistent terminology). Both lists show the same action with the same words.
  */
 export const ACTION_LABELS = {
